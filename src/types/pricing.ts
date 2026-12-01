@@ -217,6 +217,16 @@ export interface LaserConfig {
   mdf9mm: number;
   psCristal2mm: number;
   psCristal3mm: number;
+  /*
+   * Adesivo aplicado no VERSO da peça (acrílico com adesivo atrás). É um
+   * adicional por m², sobre a mesma área do corte — não é material de corte,
+   * por isso fica fora da lista `itens` em vez de virar mais dois "materiais"
+   * que o vendedor poderia escolher no lugar do acrílico.
+   */
+  /** adesivo impresso comum, R$/m² */
+  adesivoImpressoM2: number;
+  /** adesivo transparente com laminação branca, R$/m² */
+  adesivoLaminadoM2: number;
   notaFiscalPercentual: number;
   // Lista editável de materiais (com categoria), semeada por migrateConfig.
   itens?: ProductVariation[];
@@ -447,6 +457,9 @@ export const defaultConfig: PricingConfig = {
     mdf9mm: 520.0,
     psCristal2mm: 380.0,
     psCristal3mm: 490.0,
+    // adesivo no verso (preços do Étto, 01/12/26)
+    adesivoImpressoM2: 90.0,
+    adesivoLaminadoM2: 120.0,
     notaFiscalPercentual: 9.31,
   },
   dtf: {

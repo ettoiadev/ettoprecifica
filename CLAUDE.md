@@ -113,6 +113,15 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Adesivo no verso na aba Laser (01/12/26)
+A pedido do Étto ("às vezes nós fazemos acrílico com adesivo no verso"). Bloco **Adesivo no verso** logo abaixo da lista de materiais: *Sem adesivo* / *Adesivo impresso* (comum, **R$90/m²**) / *Adesivo laminado* (transparente com laminação branca, **R$120/m²**). Editável em **Configurações > Produtos > Laser** (`adesivoImpressoM2`/`adesivoLaminadoM2`).
+- **Não entrou na lista `itens` de propósito.** Ali o vendedor escolhe UM material de corte; o adesivo é **adicional**, vai junto com o acrílico, não no lugar dele. Virar mais dois "materiais" na mesma lista faria escolher adesivo **desmarcar** o acrílico.
+- **Cobra a MESMA área do corte** (`área total × R$/m²`), nos dois modos de medida — medida da peça (já multiplicada pela quantidade) e pelo arquivo (área do encaixe). Entra **antes da NF**, porque é produto; só o deslocamento é repasse e fica fora dela.
+- **Zero não vira adesivo de graça**: adesivo escolhido com preço zerado retém o orçamento com aviso âmbar nas duas colunas, em vez de somar R$0,00 em silêncio. Mesmo critério da pintura da Letra Caixa.
+- A composição do orçamento passou a separar **Corte** e **Adesivo**; a cópia para o cliente ganha a linha do adesivo, e a descrição na cotação leva o sufixo ("+ adesivo laminado no verso").
+- Conferido na interface: Acrílico Colorido 3mm (R$390/m²), 0,80×0,09 m = 0,072 m² → **R$30,71** sem adesivo · **R$37,79** com impresso · **R$40,15** com laminado; 3 peças com impresso **R$113,37**, e **R$103,68** com a nota desligada.
+- **Teste**: `.playwright/teste-laser-adesivo.mjs`.
+
 ## Pintura automotiva (PU) na Letra Caixa (11/11/26)
 Box **Pintura automotiva (PU)** na aba Letra Caixa, **só no PVC**: *Sem pintura* / *Tinta simples* (cor padrão) / *Tinta especial* (cor sob encomenda). Conta em `src/lib/precoLetraCaixa.ts` (`precoM2Pintura`/`custoPintura`), editável em **Configurações > Produtos > Letra Caixa**.
 

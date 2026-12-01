@@ -28,6 +28,7 @@ const TESTES = [
   ['teste-parcelamento.mjs', [], true],
   ['teste-letra-caixa-preco.mjs', [], true],
   ['teste-pintura-letra-caixa.mjs', [], true],
+  ['teste-laser-adesivo.mjs', [], true],
   ['teste-folgas.mjs', [], false],
   ['teste-sobreposicao.mjs', [], false],
   ['teste-encaixe-ui.mjs', [], false],

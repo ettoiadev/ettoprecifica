@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Copy, PlusCircle } from 'lucide-react';
+import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
 import { formatCurrency, ALIQUOTA_NF, LaserConfig, ProductVariation } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
@@ -26,6 +26,26 @@ interface Props {
 // laser — ver PERFIL_LASER).
 type ModoMedida = 'manual' | 'arquivo';
 
+/*
+ * Adesivo no VERSO da peça (acrílico com adesivo atrás, 01/12/26). É adicional
+ * por m² sobre a MESMA área do corte, não um material de corte — por isso fica
+ * num bloco próprio e não na lista `itens`, onde o vendedor o escolheria no
+ * lugar do acrílico em vez de junto com ele.
+ */
+type TipoAdesivo = 'sem' | 'impresso' | 'laminado';
+
+const ADESIVO_LABEL: Record<TipoAdesivo, string> = {
+  sem: 'Sem adesivo',
+  impresso: 'Adesivo impresso',
+  laminado: 'Adesivo laminado',
+};
+
+const ADESIVO_AJUDA: Record<TipoAdesivo, string> = {
+  sem: 'só a peça cortada',
+  impresso: 'impresso comum, aplicado no verso',
+  laminado: 'transparente com laminação branca',
+};
+
 
 const LaserManualCalculator: React.FC<Props> = ({ config }) => {
   const deslocamento = useDeslocamentoCep();
@@ -37,6 +57,7 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
   const [quantidade, setQuantidade] = useState<number>(1);
   const [incluirNota, setIncluirNota] = useState<boolean>(true);
   const [modo, setModo] = useState<ModoMedida>('manual');
+  const [adesivo, setAdesivo] = useState<TipoAdesivo>('sem');
   const enc = useEncaixeSvg(PERFIL_LASER);
 
   const { addItem } = useCotacao();
@@ -71,18 +92,32 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
   const opcaoSel = opcoes.find((o) => o.id === material) ?? opcoes[0];
   const precoM2 = opcaoSel?.price ?? 0;
 
+  const precoAdesivoM2 = (t: TipoAdesivo): number =>
+    t === 'impresso' ? config.adesivoImpressoM2 : t === 'laminado' ? config.adesivoLaminadoM2 : 0;
+  const adesivoM2 = precoAdesivoM2(adesivo);
+  /*
+   * Adesivo escolhido com preço zerado em Configurações não pode virar adesivo
+   * de graça: o orçamento sairia mais barato que o serviço, em silêncio. Então
+   * o preço fica retido e a tela avisa.
+   */
+  const adesivoIncompleto = adesivo !== 'sem' && adesivoM2 <= 0;
+
   const calc = useMemo(() => {
-    if (!entradaValida) return null;
+    if (!entradaValida || adesivoIncompleto) return null;
     const areaUnit = usaArquivo ? areaArquivo : larguraNum * alturaNum;
     const areaTotal = usaArquivo ? areaArquivo : areaUnit * qtd;
-    const produtoSemNota = precoM2 * areaTotal;
+    const corte = precoM2 * areaTotal;
+    // o adesivo cobre a MESMA área da peça cortada, e entra antes da NF: é
+    // produto, não repasse (o deslocamento é que é repasse e fica fora dela)
+    const custoAdesivo = adesivoM2 * areaTotal;
+    const produtoSemNota = corte + custoAdesivo;
     const desloc = incluirDeslocamento ? custoDeslocamentoNum : 0;
     const semNota = produtoSemNota + desloc;
     const comNota = produtoSemNota * (1 + ALIQUOTA_NF / 100) + desloc;
     const descontoNota = comNota - semNota;
     const final = incluirNota ? comNota : semNota;
-    return { areaUnit, areaTotal, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
-  }, [entradaValida, usaArquivo, areaArquivo, larguraNum, alturaNum, qtd, precoM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota]);
+    return { areaUnit, areaTotal, corte, custoAdesivo, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
+  }, [entradaValida, adesivoIncompleto, usaArquivo, areaArquivo, larguraNum, alturaNum, qtd, precoM2, adesivoM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota]);
 
   const temPreco = !!calc && calc.final > 0;
 
@@ -90,8 +125,9 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
     const medida = usaArquivo
       ? `${areaArquivo.toFixed(3)}m² (${enc.areaOcupada?.totalPecas ?? 0} peças)`
       : `${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`;
-    return `Laser ${opcaoSel?.label ?? ''} ${medida}`;
-  }, [opcaoSel, usaArquivo, areaArquivo, enc.areaOcupada, larguraNum, alturaNum, qtd]);
+    const comAdesivo = adesivo === 'sem' ? '' : ` + ${ADESIVO_LABEL[adesivo].toLowerCase()} no verso`;
+    return `Laser ${opcaoSel?.label ?? ''} ${medida}${comAdesivo}`;
+  }, [opcaoSel, usaArquivo, areaArquivo, enc.areaOcupada, larguraNum, alturaNum, qtd, adesivo]);
 
   const parc = useParcelamento(calc?.final ?? 0);
 
@@ -101,8 +137,10 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
     const medida = usaArquivo
       ? `Material: ${areaArquivo.toFixed(2)} m²`
       : `Medida: ${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m — ${qtd} un`;
+    const linhaAdesivo = adesivo === 'sem' ? '' : `
+${ADESIVO_LABEL[adesivo]} no verso — ${ADESIVO_AJUDA[adesivo]}`;
     const texto = `${opcaoSel?.label ?? 'Laser'}
-${medida}
+${medida}${linhaAdesivo}
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -184,6 +222,39 @@ ${parc.linhaCopia}` : ''}`;
             )}
           </div>
 
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-3">Adesivo no verso</label>
+            <div className="grid grid-cols-1 gap-3">
+              {(['sem', 'impresso', 'laminado'] as const).map((t) => {
+                const v = precoAdesivoM2(t);
+                return (
+                  <OptionChip
+                    key={t}
+                    onClick={() => setAdesivo(t)}
+                    active={adesivo === t}
+                    variant="indigo"
+                  >
+                    <ChipProduto
+                      label={ADESIVO_LABEL[t]}
+                      descricao={ADESIVO_AJUDA[t]}
+                      preco={t === 'sem' ? '—' : v > 0 ? formatCurrency(v) : 'preço não definido'}
+                      unidade={t !== 'sem' && v > 0 ? '/m²' : undefined}
+                    />
+                  </OptionChip>
+                );
+              })}
+            </div>
+            {adesivoIncompleto && (
+              <div className="flex items-start gap-2 mt-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>
+                  Este adesivo está sem preço em Configurações &gt; Produtos &gt; Laser. Enquanto
+                  estiver zerado o orçamento não sai — o adesivo não pode entrar de graça.
+                </span>
+              </div>
+            )}
+          </div>
+
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
             Emitir com nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
           </CalcCheckbox>
@@ -203,6 +274,14 @@ ${parc.linhaCopia}` : ''}`;
                 ? 'Envie o arquivo e organize as peças na chapa para ver o preço.'
                 : 'Informe as dimensões para ver o preço.'}
             </p>
+          ) : adesivoIncompleto ? (
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>
+                Adesivo escolhido sem preço definido — veja o aviso ao lado. O orçamento fica retido
+                até o valor ser preenchido em Configurações.
+              </span>
+            </div>
           ) : temPreco && calc && opcaoSel ? (
             <div className="space-y-4">
               <div className="bg-white rounded-lg border border-gray-200 p-4">
@@ -243,6 +322,21 @@ ${parc.linhaCopia}` : ''}`;
                     {qtd > 1 && (
                       <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{calc.areaTotal.toFixed(3)} m²</span></div>
                     )}
+                  </>
+                )}
+                {calc.custoAdesivo > 0 && (
+                  <>
+                    <div className="flex justify-between text-sm text-gray-600 pt-1 border-t border-gray-200">
+                      {/* o R$/m² do corte já aparece acima em "Preço/m²" */}
+                      <span>Corte:</span>
+                      <span>{formatCurrency(calc.corte)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm text-gray-600">
+                      <span>
+                        {ADESIVO_LABEL[adesivo]} ({formatCurrency(adesivoM2)}/m²):
+                      </span>
+                      <span>{formatCurrency(calc.custoAdesivo)}</span>
+                    </div>
                   </>
                 )}
                 {incluirDeslocamento && calc.desloc > 0 && (

@@ -66,7 +66,12 @@ export const settingsConfig: ConfigSectionData[] = [
     // Materiais de Laser na lista abaixo (LIST_MANAGERS.laser).
     title: 'Laser',
     section: 'laser',
-    fields: [],
+    fields: [
+      // adicional por m² sobre a área cortada; não é material de corte, por
+      // isso não entra na lista de materiais
+      { key: 'adesivoImpressoM2', label: 'Adesivo no verso — impresso comum', unit: 'm²' },
+      { key: 'adesivoLaminadoM2', label: 'Adesivo no verso — laminado branco', unit: 'm²' },
+    ],
   },
   {
     title: 'Toldo',
