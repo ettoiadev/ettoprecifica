@@ -33,6 +33,8 @@ const TESTES = [
   ['teste-menu-estruturas.mjs', [], true],
   ['teste-dificuldade-recorte.mjs', [], true],
   ['teste-dificuldade-ui.mjs', [], true],
+  ['teste-paleta.mjs', [], true],
+  ['teste-layout.mjs', [], true],
   ['teste-folgas.mjs', [], false],
   ['teste-sobreposicao.mjs', [], false],
   ['teste-encaixe-ui.mjs', [], false],

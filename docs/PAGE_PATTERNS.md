@@ -152,3 +152,22 @@ utilidade real, nunca "grade de cards" preenchendo espaço. Referência de tom
 (não de conteúdo) para quando isso existir: os `SummaryTile` do OrbynAdmin —
 card simples, `label` pequeno + valor grande em `tabular-nums`, sem ícone
 decorativo, sem cor de fundo colorida.
+
+## Atualização de 05/12/26 — o resumo acompanha a rolagem
+
+O CALCULATOR PAGE continua sendo *título → grid de 2 colunas: entradas |
+painel "Orçamento"*, com duas mudanças:
+
+1. **A grade é 60/40, não 50/50**:
+   `grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6 lg:gap-8`.
+   O formulário precisa de mais espaço que o resumo.
+2. **O painel leva `painel-orcamento scrollbar-fina`** junto das classes de
+   aparência. É o que o faz acompanhar a rolagem a partir de `lg` — sem isso,
+   numa aba de lista longa o preço sai da tela.
+
+Calculadora nova: copiar a casca de uma existente (`LonaCalculator` é a mais
+simples) em vez de escrever a grade na mão — as duas coisas acima vêm junto.
+
+O título de **subtipo** dentro da página (quando houver) é
+`text-base font-semibold text-foreground`, nunca `text-2xl`: o título da página
+já está acima dele. A descrição da aba é `text-sm text-muted-foreground max-w-3xl`.

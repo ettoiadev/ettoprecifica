@@ -113,6 +113,33 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Reforma visual — etapa 4 (05/12/26)
+Pedido aberto do Étto, com autonomia sobre identidade, navegação, densidade e tipografia. **Nenhum preço, regra de negócio, Edge Function ou contrato da skill foi tocado** — a prova disso é que as 18 verificações que já existiam continuaram passando sem uma única alteração de valor esperado. Detalhes de design em **`docs/DESIGN_SYSTEM.md §6.6`**; ponto de retorno na tag `antes-do-layout-2026-12-05`.
+
+**O defeito central era o preço sair da tela.** O painel "Orçamento" ficava no alto da coluna da direita; na aba Laser, com 16 materiais, descer para escolher o material deixava o número que a tela inteira existe para mostrar a 900px de distância. Hoje ele **acompanha a rolagem** a partir de **`md` (768px)** (`.painel-orcamento` em `index.css`, aplicado nas 15 calculadoras por uma troca de classe, com contagem de elementos antes/depois). Tem `max-height` e rolagem interna: sem o teto, um painel mais alto que a janela grudaria pelo topo e o rodapé ficaria inalcançável. **Abaixo de 768px NÃO gruda** — em coluna única comeria metade do celular.
+- **768px e não 1024px porque o iPad de balcão em pé tem 768–834px.** Com o corte em `lg`, o aparelho em que o app mais é usado caía na coluna única do celular e o preço voltava para o fim da página — ou seja, a correção não alcançava justamente quem mais precisava dela.
+- A coluna estreita que isso cria (239px a 768px) obrigou duas coisas a ceder junto. As **linhas do parcelamento** deixam o valor descer para a linha de baixo (`flex-wrap` + `whitespace-nowrap`) em vez de quebrar "Seu cliente paga" em três linhas, uma palavra por linha. E as listas de **Laser e Gráfica** passaram a contar colunas pela largura da **coluna**, não da janela: `grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]` no lugar de `sm:grid-cols-2`. Breakpoint de janela é a medida errada para uma grade que vive dentro de uma coluna — a 768px a lista do Laser caía em 2 colunas de ~205px dentro de uma coluna de 425px, e "Acrílico Espelhado Rosé 2mm" quebrava em três linhas encostando no preço. Hoje o tablet fica em 1 coluna e o desktop segue em 2, que é a exceção já documentada dessas duas abas.
+
+**Chrome de 148px para ~101px, e agora fixo por inteiro.** Marca (`h-14`) e abas (`h-11`) são duas barras empilhadas, ambas `sticky`. Antes só a marca grudava e as abas sumiam ao rolar lista longa. A altura mora em `--chrome-h` porque o painel grudado precisa do mesmo número — cravado nos dois lugares, sai de sincronia no primeiro ajuste.
+
+**A seleção passou a ser `primary`; o índigo saiu.** A lista de materiais inteira era pastel índigo e o escolhido ficava só um tom acima. Agora o não-selecionado é neutro e o selecionado é o único colorido — e a tela deixou de ter três acentos disputando atenção. Como isso fez "Adesivos / Etiquetas" ficar idêntico a "Acrílico 3mm", nasceu o **`Segmentado`**: navegação entre sub-calculadoras tem forma própria, chip colorido significa só "material escolhido".
+
+**A transição global de 300ms era o que fazia o app parecer lento.** Havia `transition: ... 300ms` no seletor `*` — todo elemento da página. O realce do botão levava 0,3s e o chip demorava a confirmar o toque; num balcão, batendo em quatro opções seguidas, isso acumula. Hoje são **120ms**, só nos elementos que mudam de estado, mais um bloco `prefers-reduced-motion`.
+
+**Paleta de comandos (Ctrl+K)** — `PaletaComandos.tsx`, com sinônimos de balcão ("banner" acha Lona, "maquininha" acha Cartão de crédito). `cmdk` e `ui/command.tsx` **já estavam instalados e sem uso**: não houve dependência nova para isso.
+- ⚠️ **Duas armadilhas, as duas pegas só no navegador.** O casamento difuso padrão do `cmdk` aceita letras **salteadas**: "toldo" casava "Estruturas" (e-s-T-r-u-t-O) e o Enter abria a aba errada — daí o `filter` próprio. E ele ordena **dentro de cada grupo**, mantendo a ordem dos grupos: mesmo com o filtro certo, "Estruturas" continuava em primeiro por estar num grupo anterior. Por isso abas e sub-abas ficam num grupo só.
+- **O teste puro passou enquanto a tela errava** — a função de ordenação estava correta e o resultado na tela, não. `teste-paleta.mjs` tem as duas partes por causa disso.
+
+**Grade 60/40 em vez de 50/50** nas 15 calculadoras. A 50/50 o nome do material quebrava em duas linhas numa coluna de 268px enquanto o painel de preço sobrava largura; hoje o chip do Laser tem 320px e os de coluna única, 652px.
+
+**Fonte Inter auto-hospedada** (`@fontsource-variable/inter`, **única dependência nova**). Não vem do Google Fonts de propósito: folha externa faria cada carregamento bater em servidor de terceiro, vazando o IP do balcão. O pacote traz 7 subconjuntos, mas o `unicode-range` faz o navegador baixar **só o latino, 47 kB** — conferido, e o teste reprova se subir. `cv11`/`ss01` ligados para o "1" não se confundir com "l" num preço.
+
+**Defeito achado de passagem**: a lista de itens de Configurações mostrava preço como **`R$ 100.00`**, com ponto — era `toFixed(2)` cru, a única parte do app fora do `formatCurrency` pt-BR. Corrigido, e o preço foi para a direita, na mesma leitura de coluna do chip da calculadora.
+
+**Também alinhados**: Configurações e Guia tinham cabeçalho de 80px com `text-2xl` contra 56px do app — abrir Configurações parecia entrar em outro produto. E o `<h2>` de subtipo ("Adesivos", "Placa em PS") era do mesmo tamanho do título da página logo acima.
+
+**Testes novos**: `.playwright/teste-layout.mjs` (chrome fixo e dentro do teto, preço visível depois de rolar 1200px, painel grudado em 768/820/1440 e **solto** em 390, colunas de chip medidas pelas faixas que o CSS Grid criou, 9 abas sem erro de console nem rolagem lateral, fonte local e um arquivo só) e `.playwright/teste-paleta.mjs` (ordenação em 26 destinos, sem navegador, **mais** a conferência na tela). Suíte rápida foi de 18 para **20 testes**.
+
 ## Lista da Gráfica reorganizada (05/12/26)
 O Étto olhou o bloco de impressão e pediu para organizar melhor, sugerindo **ordenar da gramatura menor para a maior**. A ordem ficou a **escada de preço** (decisão dele, consultado entre as duas), mas o diagnóstico mudou: o problema não era a ordem.
 

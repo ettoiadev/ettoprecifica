@@ -369,13 +369,13 @@ ${parc.linhaCopia}` : ''}`;
   return (
     <div className="p-4 sm:p-6">
       <div className="mb-6">
-        <p className="text-gray-600">
+        <p className="text-sm text-muted-foreground max-w-3xl">
           Escolha o material. PVC é por m² da placa; ACM, galvanizado, inox e impressão 3D são por
           altura da letra × nº de caracteres (com correção de largura). Preço do motor de precificação.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6 lg:gap-8">
         {/* Entradas */}
         <div className="space-y-6">
           <div>
@@ -624,7 +624,7 @@ ${parc.linhaCopia}` : ''}`;
         <div className="space-y-6">
           {usaArquivo && <EncaixeVisual enc={enc} />}
 
-          <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 sm:p-6">
+          <div className="painel-orcamento scrollbar-fina bg-gray-50 rounded-xl border border-gray-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Orçamento</h3>
 
           {!entradaValida ? (

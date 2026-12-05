@@ -94,9 +94,13 @@ const Linha: React.FC<{ rotulo: string; children: React.ReactNode; forte?: boole
   children,
   forte,
 }) => (
-  <div className="flex justify-between gap-3 text-sm">
-    <span className={forte ? 'font-medium text-gray-900' : 'text-gray-600'}>{rotulo}</span>
-    <span className={`text-right tabular-nums ${forte ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>
+  <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+    <span className={`whitespace-nowrap ${forte ? 'font-medium text-gray-900' : 'text-gray-600'}`}>
+      {rotulo}
+    </span>
+    <span
+      className={`ml-auto text-right tabular-nums whitespace-nowrap ${forte ? 'font-semibold text-gray-900' : 'text-gray-600'}`}
+    >
       {children}
     </span>
   </div>

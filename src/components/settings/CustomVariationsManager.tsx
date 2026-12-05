@@ -3,7 +3,7 @@ import { Plus, Pencil, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { ProductVariation } from '../../types/pricing';
+import { ProductVariation, formatCurrency } from '../../types/pricing';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -178,9 +178,9 @@ const CustomVariationsManager: React.FC<CustomVariationsManagerProps> = ({
                   </Button>
                 </div>
               )}
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 {showCategory && variation.category && (
-                  <div className="text-[10px] uppercase tracking-wide text-blue-600 font-semibold">
+                  <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
                     {variation.category}
                   </div>
                 )}
@@ -190,14 +190,30 @@ const CustomVariationsManager: React.FC<CustomVariationsManagerProps> = ({
                 {showDescription && variation.description && (
                   <div className="text-xs text-gray-500">{variation.description}</div>
                 )}
-                <div className="text-xs text-gray-500">
-                  R$ {variation.price.toFixed(2)} / {variation.unit || 'm²'}
-                  {showMinPrice && (
-                    <span className="ml-2 text-gray-400">
-                      · mín. R$ {(variation.minPrice ?? 20).toFixed(2)}
-                    </span>
-                  )}
+              </div>
+              {/*
+                * Preço à direita, na mesma leitura de coluna do chip da
+                * calculadora (`ChipProduto`). Antes ficava no fim de uma
+                * terceira linha de texto cinza, do mesmo tamanho da descrição
+                * — é o número que o vendedor vem conferir aqui, e era o mais
+                * difícil de achar na lista.
+                *
+                * E saía como `R$ 100.00`, com PONTO: era `toFixed(2)` cru, a
+                * única parte do app que não passava pelo `formatCurrency`
+                * pt-BR. Num app de preço em real, isso é erro, não detalhe.
+                */}
+              <div className="shrink-0 text-right pl-3 pr-1">
+                <div className="text-sm font-semibold text-gray-900 tabular-nums">
+                  {formatCurrency(variation.price)}
+                  <span className="text-xs font-normal text-gray-500">
+                    /{variation.unit || 'm²'}
+                  </span>
                 </div>
+                {showMinPrice && (
+                  <div className="text-xs text-gray-500 tabular-nums">
+                    mín. {formatCurrency(variation.minPrice ?? 20)}
+                  </div>
+                )}
               </div>
               <div className="flex gap-1">
                 <Button

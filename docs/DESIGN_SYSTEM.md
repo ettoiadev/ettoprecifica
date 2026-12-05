@@ -69,7 +69,7 @@ convergido nas ~20 calculadoras (não é proposta nova, é o que já funciona):
 | Papel | Cor | Uso |
 |---|---|---|
 | Ação primária / preço de venda | `primary` / `blue-600` | Botão principal, valor final em destaque, item selecionado |
-| Seleção / item ativo (chips de material) | `indigo-50`↔`indigo-100` (fundo) + `indigo-400`↔`indigo-800` (texto/borda) | Botões de tipo/material em Adesivos, Placas, Fachada, Laser |
+| Seleção / item ativo (chips de material) | `primary` (borda + `ring-1`) sobre `primary/[0.07]` | Botões de tipo/material em Adesivos, Placas, Fachada, Laser, DTF, Lona — **trocado do índigo em 05/12/26, ver §6.6** |
 | Aviso / desconto sem nota fiscal | `amber-50`↔`amber-800` | Alertas do motor, "sem nota fiscal — desconto de X" |
 | Informação secundária positiva | `green-600` | Nota de "preço unitário" quando há quantidade > 1 |
 | Destrutivo / erro | `red-600` / `destructive` | Excluir, erro de cálculo, campo inválido |
@@ -99,6 +99,23 @@ saturado cheio:
 "bg-amber-500/10 text-amber-600"       // atenção / estoque baixo / pendente
 "bg-rose-500/10 text-rose-600"         // erro / esgotado / cancelado
 ```
+
+## 3.4 Fonte
+
+**Inter Variable, auto-hospedada** (`@fontsource-variable/inter`, importada em
+`src/index.css`). Não vem do Google Fonts de propósito: uma folha externa faria
+cada carregamento bater num servidor de terceiro — vazando o IP do balcão para
+ele — e pisca texto sem fonte quando a internet da loja oscila.
+
+O pacote traz 7 subconjuntos de idioma, mas o `unicode-range` faz o navegador
+baixar **só o latino (47 kB)**; os outros ficam no `dist` sem nunca serem
+pedidos. `.playwright/teste-layout.mjs` reprova se esse número subir.
+
+Dois ajustes de legibilidade numérica, que é o que esta tela faz o dia inteiro:
+- `font-feature-settings: 'cv11','ss01'` no `body` — o "1" ganha serifa de base
+  e o "l" fica reto, que é o que separa **1** de **l** num preço.
+- `font-variant-numeric: tabular-nums` nos preços e campos numéricos: a vírgula
+  alinha sozinha e a coluna de valores se lê de cima a baixo.
 
 ## 4. Tipografia
 
@@ -230,6 +247,92 @@ que ficou de fora em `UI_COMPONENT_INVENTORY.md §3`.
   necessidade real (busca dentro do select, opção com ícone/descrição rica).
 - **Componentes mortos** (`UI_COMPONENT_INVENTORY.md §4`) não foram migrados —
   são histórico, mexer neles só aumentaria o diff sem efeito em produção.
+
+### 6.6 Reforma visual de 05/12/26 (etapa 4)
+
+Pedido aberto do Étto ("melhorar o layout", com autonomia sobre identidade,
+navegação, densidade e tipografia). O que mudou e **por quê** — a razão importa
+mais que a regra, porque é ela que diz quando a regra não vale:
+
+**O painel "Orçamento" gruda** (`.painel-orcamento`, em `index.css`, aplicado
+nas 15 calculadoras). Era o pior defeito de uso do app: o painel ficava no alto
+da coluna da direita e saía da tela assim que o vendedor descia para escolher o
+material — na aba Laser, com 16 materiais, o número que a tela inteira existe
+para mostrar ficava a 900px de distância. A partir de **`md` (768px)** ele
+acompanha a rolagem, com `max-height` e rolagem interna (sem o teto, um painel
+mais alto que a janela grudaria pelo topo e o rodapé ficaria inalcançável).
+**Abaixo de 768px ele NÃO gruda**: em coluna única ocuparia metade do celular.
+
+O corte é 768px e **não** 1024px porque o **iPad de balcão em pé tem 768–834px**
+— com o corte em `lg`, justamente o aparelho em que o app mais é usado caía na
+coluna única do celular e o preço voltava para o fim da página. Na coluna
+estreita que isso cria (239px a 768px), duas coisas precisaram ceder junto: as
+linhas do parcelamento passaram a deixar o valor descer para a linha de baixo
+em vez de quebrar o rótulo palavra a palavra, e as listas longas deixaram de
+contar colunas pela janela (ver abaixo).
+
+**As listas de Laser e Gráfica contam colunas pela largura da COLUNA**, com
+`grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]` em vez de `sm:grid-cols-2`.
+Breakpoint de **janela** é a medida errada para uma grade que vive dentro de
+uma coluna: a 768px a lista do Laser caía em 2 colunas de ~205px dentro de uma
+coluna de 425px, e "Acrílico Espelhado Rosé 2mm" quebrava em três linhas
+encostando no preço. Com `auto-fill` o tablet fica em 1 coluna e o desktop
+continua em 2 — que é a exceção já documentada dessas duas abas.
+
+**O chrome é fixo e mais baixo: 148px → ~101px.** Marca (`h-14`) e abas
+(`h-11`) são duas barras fixas empilhadas. Antes só a marca grudava, e rolar
+uma lista longa fazia as abas sumirem. A altura vive em `--chrome-h`
+(`index.css`) porque o painel grudado precisa do mesmo número — cravado nos
+dois lugares, sai de sincronia no primeiro ajuste.
+
+**Seleção usa `primary`, não mais índigo.** A lista inteira de materiais era
+pastel índigo e o escolhido ficava um tom acima; numa lista de 16, achar o
+selecionado exigia procurar. Pior, a tela tinha três acentos disputando atenção
+(azul do preço, azul do botão, índigo dos chips). Agora o não-selecionado é
+neutro e **o selecionado é o único colorido**. A tabela do §3.2 continua
+valendo; só o índigo saiu dela.
+
+**`Segmentado` (`CalcControls.tsx`) para trocar de sub-calculadora ou de modo.**
+Depois que a seleção virou `primary`, "Adesivos / Etiquetas" ficou idêntico a
+"Acrílico 3mm" — e são coisas diferentes: um troca a tela (navegação), o outro
+é um valor do orçamento. Moldura única com pastilha branca sobre o escolhido.
+Usado em Adesivos, Placas e Estruturas.
+
+**Transição global de 300ms removida.** Havia `transition: ... 300ms` no
+seletor `*`, isto é, em todo elemento da página: o realce do botão levava 0,3s
+e o chip demorava a confirmar o toque. Num balcão, onde o vendedor bate em
+quatro opções seguidas, isso acumula e lê como app lento. Hoje são **120ms** e
+só nos elementos que mudam de estado por interação, mais um bloco
+`prefers-reduced-motion`.
+
+**Paleta de comandos (Ctrl+K)** — `PaletaComandos.tsx`. São 9 abas, 4 sub-abas e
+13 seções de Configurações; chegar a "Cartão de crédito" era Configurações →
+rolar → clicar. Os itens têm sinônimos de balcão ("banner" acha Lona,
+"maquininha" acha Cartão de crédito). ⚠️ **Dois detalhes que custaram defeito**:
+o casamento difuso padrão do `cmdk` aceita letras salteadas e punha
+"Estruturas" na frente de "Toldo" (daí o `filter` próprio); e ele ordena
+**dentro de cada grupo**, mantendo a ordem dos grupos — por isso abas e
+sub-abas estão num grupo só.
+
+**Grade 60/40 em vez de 50/50** nas 15 calculadoras
+(`lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]`). O formulário precisa de mais
+espaço que o resumo: a 50/50 o nome do material quebrava em duas linhas numa
+coluna de 268px enquanto o painel de preço sobrava largura. É a proporção que
+os padrões de checkout usam (formulário 2/3, resumo 1/3).
+
+**Hierarquia de título corrigida.** O `<h2>` de subtipo ("Adesivos", "Placa em
+PS") era `text-2xl font-bold` — do mesmo tamanho do título da página logo
+acima. Virou `text-base font-semibold`. A descrição da aba, que é o texto menos
+importante da tela, era o mais largo e em corpo cheio: virou `text-sm
+text-muted-foreground max-w-3xl`.
+
+**Configurações e Guia agora têm o mesmo cabeçalho do app** (56px,
+`text-base`). Eram 80px com `text-2xl`, e abrir Configurações parecia entrar em
+outro produto. E a lista de itens de Configurações mostrava preço como
+`R$ 100.00` — `toFixed(2)` cru, a única parte do app fora do `formatCurrency`
+pt-BR; agora usa o mesmo formatador, alinhado à direita como no chip.
+
+Coberto por `.playwright/teste-layout.mjs` e `.playwright/teste-paleta.mjs`.
 
 ## 7. Regra de decisão
 

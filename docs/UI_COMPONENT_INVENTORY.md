@@ -184,3 +184,17 @@ existia antes.
 - Ao adicionar uma seção nova ao inventário, manter o mesmo formato de tabela
   (Componente | Local/Usos | Onde | Veredito) para o arquivo continuar
   varrível por outro agente.
+
+## Componentes criados em 05/12/26 (reforma visual)
+
+| Componente | Arquivo | Para quê |
+|---|---|---|
+| `Segmentado` | `calculators/CalcControls.tsx` | Trocar de **sub-calculadora ou modo** (Adesivos/Etiquetas, Placa PS/ACM, os 4 de Estruturas). Não usar para escolher material — esse é o `OptionChip`. |
+| `PaletaComandos` | `components/PaletaComandos.tsx` | Ctrl+K: pula para qualquer aba, sub-aba ou seção de Configurações. `abrirPaleta()` abre de qualquer lugar por evento, sem passar estado por prop. |
+| `.painel-orcamento` | `src/index.css` (utilitário) | Faz o painel "Orçamento" acompanhar a rolagem a partir de `lg`. Já aplicado nas 15 calculadoras. |
+
+**`cmdk` e `ui/command.tsx` deixaram de ser código morto** — estavam instalados
+pelo scaffold, sem nenhum consumidor, e agora sustentam a paleta. `CommandDialog`
+ganhou `commandProps` para repassar um `filter` próprio ao `Command`.
+
+**`@fontsource-variable/inter` é a única dependência nova** da reforma.

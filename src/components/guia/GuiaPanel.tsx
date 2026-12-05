@@ -141,17 +141,18 @@ const GuiaPanel: React.FC<Props> = ({ onClose }) => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Cabeçalho */}
-      <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-sm">
+      {/* mesma altura e peso do cabeçalho da aplicação e do de Configurações */}
+      <div className="sticky top-0 z-50 bg-background/85 backdrop-blur-xl border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4 py-5">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 rounded-lg bg-primary">
-                <BookOpen className="w-6 h-6 text-primary-foreground" />
+          <div className="flex items-center justify-between gap-4 h-14">
+            <div className="flex items-center gap-2.5">
+              <div className="grid place-items-center w-8 h-8 rounded-lg bg-primary shrink-0">
+                <BookOpen className="w-[18px] h-[18px] text-primary-foreground" />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">Guia</h1>
+              <h1 className="text-base font-semibold tracking-tight text-foreground">Guia</h1>
             </div>
-            <Button variant="outline" onClick={onClose} aria-label="Fechar guia" className="shrink-0">
-              <X className="w-4 h-4 md:mr-2" />
+            <Button variant="ghost" size="sm" onClick={onClose} aria-label="Fechar guia" className="h-9 shrink-0">
+              <X className="w-4 h-4 md:mr-1.5" />
               <span className="hidden md:inline">Fechar</span>
             </Button>
           </div>

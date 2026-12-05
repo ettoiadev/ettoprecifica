@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PricingConfig } from '../../types/pricing';
-import { OptionChip } from './CalcControls';
+import { Segmentado } from './CalcControls';
 import FachadaManualCalculator from './FachadaManualCalculator';
 import ToldoCalculator from './ToldoCalculator';
 import LuminosoCalculator from './LuminosoCalculator';
@@ -51,13 +51,13 @@ const EstruturasCalculator: React.FC<Props> = ({ config, inicial }) => {
     <div>
       <div className="px-4 sm:px-6 pt-4 sm:pt-6">
         <label className="block text-sm font-medium text-gray-700 mb-3">Tipo de estrutura</label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
-          {TIPOS.map((t) => (
-            <OptionChip key={t.id} onClick={() => setTipo(t.id)} active={tipo === t.id} variant="neutral">
-              {t.label}
-            </OptionChip>
-          ))}
-        </div>
+        <Segmentado<TipoEstrutura>
+          aria="Tipo de estrutura"
+          className="max-w-2xl"
+          valor={tipo}
+          onChange={setTipo}
+          opcoes={TIPOS.map((t) => ({ id: t.id, label: t.label }))}
+        />
       </div>
 
       {tipo === 'fachada' && <FachadaManualCalculator config={config.fachada} />}

@@ -229,14 +229,14 @@ ${parc.linhaCopia}` : ''}`;
   return (
     <div className="p-4 sm:p-6">
       <div className="mb-6">
-        <p className="text-gray-600">
+        <p className="text-sm text-muted-foreground max-w-3xl">
           Cortina e articulado são cobrados por metro linear da largura; o fixo, por metro
           quadrado. A emenda da lona é calculada a partir da largura aproveitável do rolo. Preços
           definidos em Configurações.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6 lg:gap-8">
         <div className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Tipo de toldo</label>
@@ -375,7 +375,7 @@ ${parc.linhaCopia}` : ''}`;
           <DeslocamentoField {...deslocamento} />
         </div>
 
-        <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 sm:p-6">
+        <div className="painel-orcamento scrollbar-fina bg-gray-50 rounded-xl border border-gray-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Orçamento</h3>
 
           {!entradaValida ? (

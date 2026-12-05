@@ -21,22 +21,32 @@ export const selectClass =
 
 type ChipVariant = 'indigo' | 'neutral';
 
-const CHIP_BASE = 'px-4 py-3 rounded-lg border text-sm font-medium transition-colors';
+/*
+ * A SELEÇÃO USA A COR PRIMÁRIA, não mais o lavanda (05/12/26).
+ *
+ * Antes a lista inteira de materiais era pastel índigo e o item escolhido só
+ * ficava um tom acima — numa lista de 16 (o Laser), achar qual estava
+ * selecionado exigia procurar. Pior: a tela passava a ter três acentos
+ * disputando atenção (azul do preço, azul do botão, índigo dos chips), e o
+ * `DESIGN_SYSTEM` diz que cor tem função, não decoração.
+ *
+ * Agora o não-selecionado é neutro e o selecionado é o único colorido, na
+ * mesma cor `primary` que o §3.2 já reservava para "item selecionado". O anel
+ * de 1px engrossa a borda sem mover o conteúdo — borda mais grossa empurraria
+ * o texto 1px e a lista "tremeria" a cada troca.
+ */
+const CHIP_BASE =
+  'px-4 py-3 rounded-lg border text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed';
+
+const ATIVO = 'bg-primary/[0.07] border-primary ring-1 ring-primary text-foreground';
+const INATIVO = 'bg-card border-border text-gray-700 hover:bg-accent hover:border-gray-300';
 
 const CHIP_VARIANTS: Record<ChipVariant, { base: string; active: string; idle: string }> = {
   // Lista de produto/material (Adesivos, Placas, Fachada, Laser, DTF, Lona…):
-  // caixa pastel com nome + preço, alinhada à esquerda.
-  indigo: {
-    base: 'text-left',
-    active: 'bg-indigo-100 border-indigo-400 text-indigo-800 shadow-sm',
-    idle: 'bg-indigo-50/60 border-indigo-200 text-gray-700 hover:bg-indigo-100/70',
-  },
+  // caixa com nome + preço, alinhada à esquerda.
+  indigo: { base: 'text-left', active: ATIVO, idle: INATIVO },
   // Seletor de modo/tipo (ACM x Lona, PS x ACM, forma, faces…): rótulo curto.
-  neutral: {
-    base: '',
-    active: 'bg-blue-50 border-blue-300 text-blue-700',
-    idle: 'border-gray-300 text-gray-700 hover:bg-gray-50',
-  },
+  neutral: { base: '', active: ATIVO, idle: INATIVO },
 };
 
 interface OptionChipProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
@@ -152,7 +162,13 @@ export const CalcCheckbox: React.FC<CalcCheckboxProps> = ({
         onCheckedChange(!checked);
       }}
       className={cn(
-        'flex gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer',
+        'flex gap-3 p-3 border rounded-lg cursor-pointer',
+        // marcada fica visivelmente diferente: numa tela com três caixas
+        // ("nota fiscal", "deslocamento", "solda"), saber quais estão ligadas
+        // de relance é o que evita orçamento saindo sem um item
+        checked
+          ? 'bg-primary/[0.05] border-primary/40'
+          : 'border-gray-200 hover:bg-accent',
         description ? 'items-start' : 'items-center',
         className
       )}
@@ -172,3 +188,67 @@ export const CalcCheckbox: React.FC<CalcCheckboxProps> = ({
     </div>
   );
 };
+
+interface SegmentadoProps<T extends string> {
+  opcoes: { id: T; label: string }[];
+  valor: T;
+  onChange: (id: T) => void;
+  /** rótulo acessível do grupo (ex.: "Tipo de estrutura") */
+  aria: string;
+  className?: string;
+}
+
+/**
+ * Controle segmentado — para trocar de SUB-CALCULADORA ou de MODO, não para
+ * escolher um material.
+ *
+ * Existe porque os dois usavam o mesmo chip e passaram a ficar idênticos
+ * depois que a seleção virou `primary` (05/12/26). São coisas diferentes:
+ * "Adesivos / Etiquetas" troca a tela inteira (é navegação), enquanto
+ * "Acrílico 3mm" é um valor do orçamento. O segmentado — moldura única,
+ * pastilha branca sobre o escolhido — é a forma que o usuário já lê como
+ * "escolha uma destas visões", e libera o chip colorido para significar
+ * só uma coisa: material selecionado.
+ *
+ * Mantém `aria-pressed` em cada botão: é como a suíte de testes encontra a
+ * opção ativa, e descreve bem o estado para leitor de tela.
+ */
+export function Segmentado<T extends string>({
+  opcoes,
+  valor,
+  onChange,
+  aria,
+  className,
+}: SegmentadoProps<T>) {
+  return (
+    <div
+      role="group"
+      aria-label={aria}
+      className={cn(
+        'grid grid-cols-2 gap-1 p-1 rounded-lg bg-muted border border-border',
+        opcoes.length > 2 ? 'sm:grid-cols-4' : 'sm:grid-cols-2',
+        className
+      )}
+    >
+      {opcoes.map((o) => {
+        const ativo = o.id === valor;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={ativo}
+            onClick={() => onChange(o.id)}
+            className={cn(
+              'h-9 px-3 rounded-md text-sm font-medium',
+              ativo
+                ? 'bg-card text-primary shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

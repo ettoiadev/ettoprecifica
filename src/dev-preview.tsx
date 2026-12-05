@@ -16,6 +16,7 @@ import ModernCalculatorWrapper from './components/ModernCalculatorWrapper';
 import CotacaoBar from './components/CotacaoBar';
 import SettingsPanel from './components/SettingsPanel';
 import GuiaPanel from './components/guia/GuiaPanel';
+import PaletaComandos from './components/PaletaComandos';
 import AdesivosCalculator from './components/calculators/AdesivosCalculator';
 import LonaCalculator from './components/calculators/LonaCalculator';
 import PlacasCalculator from './components/calculators/PlacasCalculator';
@@ -60,6 +61,7 @@ const Preview: React.FC = () => {
   const [activeTab, setActiveTab] = useState(params.get('tab') || 'placas');
   const [showSettings, setShowSettings] = useState(params.get('settings') === '1');
   const [showGuia, setShowGuia] = useState(params.get('guia') === '1');
+  const [secaoConfig, setSecaoConfig] = useState<string | undefined>(params.get('secao') || undefined);
   const [config, setConfig] = useState<PricingConfig>(migrateConfig(defaultConfig));
 
   const render = () => {
@@ -98,6 +100,7 @@ const Preview: React.FC = () => {
         config={config}
         onSave={(c) => { setConfig(c); setShowSettings(false); }}
         onClose={() => setShowSettings(false)}
+        secaoInicial={secaoConfig}
       />
     );
   }
@@ -105,11 +108,16 @@ const Preview: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <ModernHeader
-        onSettingsClick={() => setShowSettings(true)}
+        onSettingsClick={() => { setSecaoConfig(undefined); setShowSettings(true); }}
         onGuiaClick={() => setShowGuia(true)}
       />
+      <PaletaComandos
+        onIrParaAba={setActiveTab}
+        onAbrirConfiguracoes={(secao) => { setSecaoConfig(secao); setShowSettings(true); }}
+        onAbrirGuia={() => setShowGuia(true)}
+      />
       <ModernTabs activeTab={SUB_ESTRUTURA[activeTab] ? 'estruturas' : activeTab} onTabChange={setActiveTab} />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
         <ModernCalculatorWrapper title={TITLES[activeTab]}>{render()}</ModernCalculatorWrapper>
       </div>
       <CotacaoBar />

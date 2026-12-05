@@ -14,6 +14,12 @@ interface Props {
   config: PricingConfig;
   onSave: (config: PricingConfig) => void;
   onClose: () => void;
+  /**
+   * Seção já aberta ao entrar. A paleta de comandos (Ctrl+K) usa isto para
+   * levar direto a "Cartão de crédito" ou "Gráfica", em vez de abrir sempre
+   * em Adesivos e deixar o vendedor procurar na lista.
+   */
+  secaoInicial?: string;
 }
 
 const GERAL = '__geral__';
@@ -30,10 +36,10 @@ const SECTION_GROUPS: { label: string; sections: string[] }[] = [
 
 const PRODUTO_SECTIONS: string[] = [];
 
-const SettingsPanel: React.FC<Props> = ({ config, onSave, onClose }) => {
+const SettingsPanel: React.FC<Props> = ({ config, onSave, onClose, secaoInicial }) => {
   const [editConfig, setEditConfig] = useState(convertConfigToCurrency(config));
   const [search, setSearch] = useState('');
-  const [activeSection, setActiveSection] = useState('adesivo');
+  const [activeSection, setActiveSection] = useState(secaoInicial || 'adesivo');
 
   const handleSave = () => {
     const numericConfig = convertCurrencyToNumbers(editConfig);
@@ -199,7 +205,7 @@ const SettingsPanel: React.FC<Props> = ({ config, onSave, onClose }) => {
 
         <div className="flex flex-col md:flex-row gap-6">
           {/* Navegação lateral (desktop) */}
-          <nav aria-label="Seções de configuração" className="hidden md:block md:w-56 md:shrink-0 md:sticky md:top-24 self-start space-y-4">
+          <nav aria-label="Seções de configuração" className="hidden md:block md:w-56 md:shrink-0 md:sticky md:top-[4.5rem] self-start space-y-4">
             {filteredGroups.map(group => (
               <div key={group.label}>
                 <div className="px-3 mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">

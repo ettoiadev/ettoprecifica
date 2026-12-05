@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AdesivoConfig, EtiquetasConfig } from '../../types/pricing';
 import AdesivoManualCalculator from './AdesivoManualCalculator';
-import { OptionChip } from './CalcControls';
+import { Segmentado } from './CalcControls';
 import EtiquetasCalculator from './EtiquetasCalculator';
 
 // Aba unificada "Adesivos": um seletor de tipo no topo escolhe entre
@@ -24,14 +24,16 @@ const AdesivosCalculator: React.FC<Props> = ({ config, etiquetasConfig }) => {
     <div>
       <div className="px-6 pt-6">
         <label className="block text-sm font-medium text-gray-700 mb-3">Tipo</label>
-        <div className="grid grid-cols-2 gap-3 max-w-sm">
-          <OptionChip onClick={() => setTipoAdesivo('adesivo')} active={tipoAdesivo === 'adesivo'} variant="neutral">
-            Adesivos
-          </OptionChip>
-          <OptionChip onClick={() => setTipoAdesivo('etiquetas')} active={tipoAdesivo === 'etiquetas'} variant="neutral">
-            Etiquetas
-          </OptionChip>
-        </div>
+        <Segmentado<'adesivo' | 'etiquetas'>
+          aria="Tipo"
+          className="max-w-sm"
+          valor={tipoAdesivo}
+          onChange={setTipoAdesivo}
+          opcoes={[
+            { id: 'adesivo' as const, label: 'Adesivos' },
+            { id: 'etiquetas' as const, label: 'Etiquetas' },
+          ]}
+        />
       </div>
 
       {tipoAdesivo === 'adesivo' && <AdesivoManualCalculator config={config} />}

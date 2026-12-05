@@ -51,6 +51,8 @@ build de produção (o `vite build` gera só `index.html`).
 | `teste-menu-estruturas.mjs` | produto sumir ao agrupar abas, menu voltar a estourar, sombra de rolagem mentir |
 | `teste-dificuldade-recorte.mjs` | dificuldade virar R$ 0,00, não escalar com a quantidade, "simples" cobrar algo (sem navegador) |
 | `teste-dificuldade-ui.mjs` | caixa de dificuldade em adesivo impresso, bancada entrar depois da NF, resíduo ao trocar de tipo |
+| `teste-paleta.mjs` | paleta Ctrl+K: ordenação em 26 destinos (sem navegador) **e** na tela — digitar o nome tem que abrir aquela aba |
+| `teste-layout.mjs` | chrome fixo e dentro do teto de altura, preço visível depois de rolar, painel solto no celular, fonte local |
 | `teste-folgas.mjs` | folga real entre peças/borda menor que a pedida |
 | `teste-sobreposicao.mjs` | peça em cima de peça (preço menor que o real) |
 | `teste-encaixe-ui.mjs` | fluxo de arquivo → encaixe → preço, ponta a ponta |

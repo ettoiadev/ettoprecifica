@@ -158,13 +158,13 @@ ${parc.linhaCopia}` : ''}`;
   return (
     <div className="p-4 sm:p-6">
       <div className="mb-6">
-        <p className="text-gray-600">
+        <p className="text-sm text-muted-foreground max-w-3xl">
           Corte a laser por m², conforme o material. Informe a medida da peça ou envie o arquivo
           vetorial para cobrar pelo material que o corte consome. Preços definidos em Configurações.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6 lg:gap-8">
         <div className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Como medir o material</label>
@@ -209,7 +209,7 @@ ${parc.linhaCopia}` : ''}`;
                 {grupos.map(([cat, itens]) => (
                   <div key={cat}>
                     <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">{cat}</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
                       {itens.map((o) => (
                         <OptionChip key={o.id} onClick={() => setMaterial(o.id)} active={material === o.id} variant="indigo">
                           <ChipProduto label={o.label} descricao={o.description} preco={formatCurrency(o.price)} unidade="/m²" />
@@ -265,7 +265,7 @@ ${parc.linhaCopia}` : ''}`;
         <div className="space-y-6">
           {usaArquivo && <EncaixeVisual enc={enc} />}
 
-          <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 sm:p-6">
+          <div className="painel-orcamento scrollbar-fina bg-gray-50 rounded-xl border border-gray-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Orçamento</h3>
 
           {!entradaValida ? (

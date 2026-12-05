@@ -15,6 +15,7 @@ import ModernHeader from '../components/ModernHeader';
 import ModernTabs from '../components/ModernTabs';
 import ModernCalculatorWrapper from '../components/ModernCalculatorWrapper';
 import CotacaoBar from '../components/CotacaoBar';
+import PaletaComandos from '../components/PaletaComandos';
 import { ParcelamentoProvider } from '../contexts/ParcelamentoContext';
 import { PricingConfig, defaultConfig } from '../types/pricing';
 import { migrateConfig } from '../utils/productOptions';
@@ -26,6 +27,8 @@ const Index = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('adesivos');
   const [showSettings, setShowSettings] = useState(false);
+  // seção que Configurações abre; a paleta de comandos leva direto a uma
+  const [secaoConfig, setSecaoConfig] = useState<string | undefined>();
   const [showGuia, setShowGuia] = useState(false);
   const [config, setConfig] = useState<PricingConfig>(migrateConfig(defaultConfig));
 
@@ -170,6 +173,7 @@ const Index = () => {
         config={config}
         onSave={saveConfig}
         onClose={() => setShowSettings(false)}
+        secaoInicial={secaoConfig}
       />
     );
   }
@@ -184,15 +188,22 @@ const Index = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <ModernHeader
-        onSettingsClick={() => setShowSettings(true)}
+        onSettingsClick={() => { setSecaoConfig(undefined); setShowSettings(true); }}
         onGuiaClick={() => setShowGuia(true)}
+      />
+
+      {/* Ctrl+K: pula para qualquer aba, sub-aba ou seção de Configurações */}
+      <PaletaComandos
+        onIrParaAba={setActiveTab}
+        onAbrirConfiguracoes={(secao) => { setSecaoConfig(secao); setShowSettings(true); }}
+        onAbrirGuia={() => setShowGuia(true)}
       />
 
       {/* Tab Navigation */}
       <ModernTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
       {/* Calculator Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
         <ModernCalculatorWrapper title={getTabTitle()}>
           {renderCalculator()}
         </ModernCalculatorWrapper>

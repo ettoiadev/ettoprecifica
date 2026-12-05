@@ -1,3 +1,11 @@
+/*
+ * Inter auto-hospedada (@fontsource-variable). NÃO vem do Google Fonts de
+ * propósito: uma folha externa faria cada carregamento do app bater num
+ * servidor de terceiro (e vazar IP do balcão para ele), além de piscar texto
+ * sem fonte quando a loja estiver com internet ruim. O pacote entra no bundle.
+ */
+@import '@fontsource-variable/inter';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -34,6 +42,15 @@
 
     --radius: 0.5rem;
 
+    /*
+     * Altura do chrome fixo (marca + abas). O painel "Orçamento" gruda logo
+     * abaixo dele, e a faixa de abas precisa saber onde a linha da marca
+     * termina. Como as duas pontas leem a mesma variável, mudar a altura do
+     * cabeçalho não desalinha o painel — era o tipo de número que, cravado nos
+     * dois lugares, sai de sincronia no primeiro ajuste.
+     */
+    --chrome-h: 6.75rem;
+
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 215 100% 45%;
@@ -43,22 +60,80 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 215 100% 45%;
   }
+
+  @media (max-width: 639px) {
+    :root {
+      /* no celular a marca e as abas são mais baixas */
+      --chrome-h: 6rem;
+    }
+  }
 }
 
 @layer base {
   * {
     @apply border-border;
-    transition: 
-      background-color 300ms ease,
-      color 300ms ease,
-      border-color 300ms ease,
-      box-shadow 300ms ease;
+  }
+
+  /*
+   * Antes havia `transition: ... 300ms` no seletor `*`, ou seja, em TODO
+   * elemento da página. Dava a impressão de interface lenta: o realce do botão
+   * levava 0,3s para aparecer e o chip de material demorava a confirmar o
+   * toque — num balcão, onde o vendedor bate em quatro opções seguidas, isso
+   * acumula. Agora a transição é curta (120ms) e só nos elementos que de fato
+   * mudam de estado por interação. Quem precisa de outro tempo pede na classe.
+   */
+  a,
+  button,
+  [role='checkbox'],
+  [role='tab'],
+  input,
+  select,
+  textarea,
+  summary {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    /*
+     * `cv11` deixa o "1" com serifa de base e o "l" reto, que é o que separa
+     * 1 de l num preço; `ss01` arruma o "a". Detalhe pequeno que importa numa
+     * tela cheia de número.
+     */
+    font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /*
+   * Todo número de dinheiro e medida sai com algarismo de largura fixa: numa
+   * lista de preços, a vírgula alinha sozinha e a coluna fica legível de cima
+   * a baixo. Sem isso o "1" é mais estreito e a coluna serrilha.
+   */
+  .tabular,
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Custom scrollbar */
@@ -66,9 +141,43 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+
+  /*
+   * Barra de rolagem fina nos painéis que rolam por dentro (o "Orçamento"
+   * grudado, a lista de seções de Configurações). A padrão do Windows tem
+   * 17px e come a largura do painel.
+   */
+  .scrollbar-fina {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  .scrollbar-fina::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-fina::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 9999px;
+  }
+
+  .scrollbar-fina::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /*
+   * Foco visível e consistente em tudo que recebe teclado. O padrão do
+   * navegador some em alguns componentes do Radix, e sem ele não dá para
+   * operar a tela sem mouse.
+   */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 }
 
@@ -88,5 +197,29 @@
   /* Input styling com acento azul do tema — usado em BudgetObservationsSettings/SettingsPanel */
   .input-enhanced {
     @apply bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20;
+  }
+
+  /*
+   * O painel "Orçamento" das 15 calculadoras. Gruda abaixo do chrome a partir
+   * de `md` (768px), para o preço continuar à vista enquanto o vendedor rola
+   * a lista de materiais — antes ele ficava no alto da coluna da direita e
+   * sumia da tela, que era o pior defeito de uso do app: a tela inteira
+   * existe para mostrar esse número.
+   *
+   * 768px e NÃO 1024px porque o iPad de balcão em pé tem 768–834px: com o
+   * corte em `lg` ele caía na coluna única do celular e o preço voltava para
+   * o fim da página — justamente no aparelho em que o app mais é usado.
+   *
+   * `max-height` + rolagem interna porque o painel cresce (composição,
+   * parcelamento, dois botões): sem o teto, um painel mais alto que a janela
+   * grudaria pelo topo e o rodapé dele ficaria inalcançável.
+   */
+  @media (min-width: 768px) {
+    .painel-orcamento {
+      position: sticky;
+      top: calc(var(--chrome-h) + 1rem);
+      max-height: calc(100vh - var(--chrome-h) - 2rem);
+      overflow-y: auto;
+    }
   }
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PlacaPSConfig, PlacaACMConfig } from '../../types/pricing';
 import PlacaPSManualCalculator from './PlacaPSManualCalculator';
-import { OptionChip } from './CalcControls';
+import { Segmentado } from './CalcControls';
 import PlacaACMManualCalculator from './PlacaACMManualCalculator';
 
 // Aba unificada "Placas": um seletor de tipo no topo escolhe entre Placa PS e
@@ -22,12 +22,15 @@ const PlacasCalculator: React.FC<Props> = ({ configPS, configACM }) => {
       <div className="px-6 pt-6">
         <label className="block text-sm font-medium text-gray-700 mb-3">Tipo de placa</label>
         <div className="grid grid-cols-2 gap-3 max-w-md">
-          <OptionChip onClick={() => setTipoPlaca('ps')} active={tipoPlaca === 'ps'} variant="neutral">
-            Placa PS
-          </OptionChip>
-          <OptionChip onClick={() => setTipoPlaca('acm')} active={tipoPlaca === 'acm'} variant="neutral">
-            Placa ACM
-          </OptionChip>
+          <Segmentado<TipoPlaca>
+            aria="Tipo de placa"
+            valor={tipoPlaca}
+            onChange={setTipoPlaca}
+            opcoes={[
+              { id: 'ps' as const, label: 'Placa PS' },
+              { id: 'acm' as const, label: 'Placa ACM' },
+            ]}
+          />
         </div>
       </div>
 
