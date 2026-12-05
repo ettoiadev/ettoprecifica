@@ -48,6 +48,7 @@ build de produção (o `vite build` gera só `index.html`).
 | `teste-pintura-letra-caixa.mjs` | pintura somada antes do piso (tinta de graça) |
 | `teste-laser-adesivo.mjs` | adesivo de verso fora do preço ou fora da NF |
 | `teste-grafica.mjs` | folha e m² se misturarem, dobra técnica em formato que não a tem, limite de 0,61 m da impressora |
+| `teste-menu-estruturas.mjs` | produto sumir ao agrupar abas, menu voltar a estourar, sombra de rolagem mentir |
 | `teste-folgas.mjs` | folga real entre peças/borda menor que a pedida |
 | `teste-sobreposicao.mjs` | peça em cima de peça (preço menor que o real) |
 | `teste-encaixe-ui.mjs` | fluxo de arquivo → encaixe → preço, ponta a ponta |

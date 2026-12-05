@@ -113,6 +113,25 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Menu agrupado: aba “Estruturas” (05/12/26)
+O menu chegou a **12 abas** e a última (Gráfica) ficava **cortada no meio da palavra** numa tela de 1450px. A faixa sempre rolou de lado, mas nada sinalizava isso — parecia defeito, não conteúdo escondido. Foi assim que o Étto viu o problema.
+
+**Fachada, Toldo, Luminoso e Cavaletes viraram sub-abas de “Estruturas”** (`EstruturasCalculator.tsx`) — de 12 para **9 abas**, que cabem sem rolar em 1366px. São a mesma família: produto fabricado/instalado, não material impresso.
+
+**É o mesmo invólucro fino de Placas e Adesivos**, não um padrão novo: seletor de chips no topo troca a calculadora de baixo, e **nenhuma lógica de cálculo foi tocada** — cada componente continua com a config e a Edge Function que já tinha.
+
+**Por que NÃO menu suspenso** (a alternativa que o Étto aventou): é interação nova e pior no tablet de balcão — o app evita `Select` do Radix de propósito para não perder o toque nativo (`docs/DESIGN_SYSTEM.md §6.5`). O chip fica visível: dá para ver onde se está e trocar com um toque; o dropdown esconde as opções e custa dois toques sempre.
+
+**Letra Caixa ficou de FORA, apesar de ser da mesma família.** É letreiro fabricado e instalado, mais parecido com Fachada e Luminoso do que Cavaletes — mas é das abas mais usadas, e enterrá-la custaria um toque a mais em todo orçamento. **Decisão do Étto**, consultado antes de implementar, entre três agrupamentos possíveis.
+
+**Sombra de rolagem na faixa de abas** (`ModernTabs.tsx`): aparece **só quando há aba fora da tela daquele lado**, medindo `scrollWidth`/`scrollLeft` num listener de `scroll` + `resize`. Sombra fixa mentiria no desktop, onde as 9 abas cabem inteiras. **Não é decoração** (que o DESIGN_SYSTEM proíbe) — é a única pista de que existe aba escondida; mesma classe de exceção do `backdrop-blur` nos headers fixos. A folga de 1px evita que sub-pixel de zoom/DPI acenda a sombra numa faixa que já está no fim.
+
+**Os 4 produtos continuam endereçáveis por `?tab=toldo`, `?tab=luminoso` etc.** no `dev-preview`: o grupo abre já no tipo pedido (`inicial`). Sem isso, ~6 arquivos da suíte quebrariam — `teste-toldo.mjs` e `teste-fachada.mjs` apontam diretamente para esses nomes.
+
+**Defeito de teste corrigido junto**: `teste-celular.mjs` conferia “toda aba mostra o nome” contando **qualquer botão com ícone** (pegava Guia e Configurações) e comparando com o tamanho da lista de URLs do próprio teste. Com o agrupamento essa lista passou a ter mais entradas que o menu, e o teste reprovou **sem haver defeito na tela**. Agora conta só os botões dentro da faixa e exige que **todos** tenham rótulo — que é a regra de verdade.
+
+**Teste**: `.playwright/teste-menu-estruturas.mjs` — 9 abas, cabe em 1366px sem rolar, os 4 produtos alcançáveis dentro do grupo, Letra Caixa fora dele, link direto funcionando, e a sombra acendendo/apagando conforme a rolagem.
+
 ## Offset 180g em A4 e A3 (05/12/26, pedido de cliente)
 Não existia na tabela — só havia sulfite 90g, couché 210g e fotográfico 180g. **A4 R$3,00 · A3 R$5,50 · R$45,00/m²** na lista por medida.
 

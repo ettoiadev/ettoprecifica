@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 
-const TABS = ['adesivos', 'lona', 'placas', 'fachada', 'toldo', 'letra-caixa', 'vidro', 'luminoso', 'laser', 'dtf', 'cavaletes', 'grafica'];
+const TABS = ['adesivos', 'lona', 'placas', 'estruturas', 'fachada', 'toldo', 'luminoso', 'cavaletes', 'letra-caixa', 'vidro', 'laser', 'dtf', 'grafica'];
 const browser = await chromium.launch();
 let falhas = 0;
 

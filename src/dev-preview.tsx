@@ -19,20 +19,18 @@ import GuiaPanel from './components/guia/GuiaPanel';
 import AdesivosCalculator from './components/calculators/AdesivosCalculator';
 import LonaCalculator from './components/calculators/LonaCalculator';
 import PlacasCalculator from './components/calculators/PlacasCalculator';
-import FachadaManualCalculator from './components/calculators/FachadaManualCalculator';
-import ToldoCalculator from './components/calculators/ToldoCalculator';
+import EstruturasCalculator, { TipoEstrutura } from './components/calculators/EstruturasCalculator';
 import LetraCaixaCalculator from './components/calculators/LetraCaixaCalculator';
 import VidroCalculator from './components/calculators/VidroCalculator';
-import LuminosoCalculator from './components/calculators/LuminosoCalculator';
 import LaserManualCalculator from './components/calculators/LaserManualCalculator';
 import DtfManualCalculator from './components/calculators/DtfManualCalculator';
-import CavaletesCalculator from './components/calculators/CavaletesCalculator';
 import GraficaCalculator from './components/calculators/GraficaCalculator';
 
 const TITLES: Record<string, string> = {
   adesivos: 'Calculadora de Adesivos',
   lona: 'Calculadora de Lona',
   placas: 'Calculadora de Placas',
+  estruturas: 'Fachada, Toldo, Luminoso e Cavaletes',
   fachada: 'Calculadora de Fachada Simples',
   toldo: 'Calculadora de Toldo',
   'letra-caixa': 'Calculadora de Letra Caixa',
@@ -44,6 +42,19 @@ const TITLES: Record<string, string> = {
   grafica: 'Calculadora de Gráfica Rápida',
 };
 
+/*
+ * Os quatro produtos que viraram sub-abas de "Estruturas" continuam
+ * endereçáveis por `?tab=toldo`, `?tab=luminoso` etc. A suíte de navegador
+ * aponta para eles por esses nomes, e agrupar a UI não pode quebrar o acesso
+ * direto — abre o grupo já no tipo pedido.
+ */
+const SUB_ESTRUTURA: Record<string, TipoEstrutura> = {
+  fachada: 'fachada',
+  toldo: 'toldo',
+  luminoso: 'luminoso',
+  cavaletes: 'cavaletes',
+};
+
 const Preview: React.FC = () => {
   const params = new URLSearchParams(window.location.search);
   const [activeTab, setActiveTab] = useState(params.get('tab') || 'placas');
@@ -52,6 +63,9 @@ const Preview: React.FC = () => {
   const [config, setConfig] = useState<PricingConfig>(migrateConfig(defaultConfig));
 
   const render = () => {
+    if (activeTab === 'estruturas' || SUB_ESTRUTURA[activeTab]) {
+      return <EstruturasCalculator config={config} inicial={SUB_ESTRUTURA[activeTab]} />;
+    }
     switch (activeTab) {
       case 'adesivos':
         return <AdesivosCalculator config={config.adesivo} etiquetasConfig={config.etiquetas} />;
@@ -59,22 +73,14 @@ const Preview: React.FC = () => {
         return <LonaCalculator config={config.lona} />;
       case 'placas':
         return <PlacasCalculator configPS={config.placaPS} configACM={config.placaACM} />;
-      case 'fachada':
-        return <FachadaManualCalculator config={config.fachada} />;
-      case 'toldo':
-        return <ToldoCalculator config={config.toldo} />;
       case 'letra-caixa':
         return <LetraCaixaCalculator config={config.letraCaixa} />;
       case 'vidro':
         return <VidroCalculator />;
-      case 'luminoso':
-        return <LuminosoCalculator config={config.luminoso} fullConfig={config} />;
       case 'laser':
         return <LaserManualCalculator config={config.laser} />;
       case 'dtf':
         return <DtfManualCalculator config={config.dtf} />;
-      case 'cavaletes':
-        return <CavaletesCalculator />;
       case 'grafica':
         return <GraficaCalculator config={config.grafica} />;
       default:
@@ -102,7 +108,7 @@ const Preview: React.FC = () => {
         onSettingsClick={() => setShowSettings(true)}
         onGuiaClick={() => setShowGuia(true)}
       />
-      <ModernTabs activeTab={activeTab} onTabChange={setActiveTab} />
+      <ModernTabs activeTab={SUB_ESTRUTURA[activeTab] ? 'estruturas' : activeTab} onTabChange={setActiveTab} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <ModernCalculatorWrapper title={TITLES[activeTab]}>{render()}</ModernCalculatorWrapper>
       </div>

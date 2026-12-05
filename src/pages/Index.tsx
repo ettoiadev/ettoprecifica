@@ -3,14 +3,11 @@ import React, { useState, useEffect } from 'react';
 import AdesivosCalculator from '../components/calculators/AdesivosCalculator';
 import LonaCalculator from '../components/calculators/LonaCalculator';
 import PlacasCalculator from '../components/calculators/PlacasCalculator';
-import FachadaManualCalculator from '../components/calculators/FachadaManualCalculator';
-import ToldoCalculator from '../components/calculators/ToldoCalculator';
+import EstruturasCalculator from '../components/calculators/EstruturasCalculator';
 import LetraCaixaCalculator from '../components/calculators/LetraCaixaCalculator';
 import VidroCalculator from '../components/calculators/VidroCalculator';
-import LuminosoCalculator from '../components/calculators/LuminosoCalculator';
 import LaserManualCalculator from '../components/calculators/LaserManualCalculator';
 import DtfManualCalculator from '../components/calculators/DtfManualCalculator';
-import CavaletesCalculator from '../components/calculators/CavaletesCalculator';
 import GraficaCalculator from '../components/calculators/GraficaCalculator';
 import SettingsPanel from '../components/SettingsPanel';
 import GuiaPanel from '../components/guia/GuiaPanel';
@@ -128,14 +125,11 @@ const Index = () => {
       'adesivos': 'Calculadora de Adesivos',
       'lona': 'Calculadora de Lona',
       'placas': 'Calculadora de Placas',
-      'fachada': 'Calculadora de Fachada Simples',
-      'toldo': 'Calculadora de Toldo',
+      'estruturas': 'Fachada, Toldo, Luminoso e Cavaletes',
       'letra-caixa': 'Calculadora de Letra Caixa',
       'vidro': 'Calculadora de Vidro Temperado',
-      'luminoso': 'Calculadora de Luminoso',
       'laser': 'Calculadora de Laser',
       'dtf': 'Calculadora de DTF',
-      'cavaletes': 'Calculadora de Cavaletes',
       'grafica': 'Calculadora de Gráfica Rápida',
     };
     return titles[activeTab];
@@ -149,22 +143,16 @@ const Index = () => {
         return <LonaCalculator config={config.lona} />;
       case 'placas':
         return <PlacasCalculator configPS={config.placaPS} configACM={config.placaACM} />;
-      case 'fachada':
-        return <FachadaManualCalculator config={config.fachada} />;
-      case 'toldo':
-        return <ToldoCalculator config={config.toldo} />;
+      case 'estruturas':
+        return <EstruturasCalculator config={config} />;
       case 'letra-caixa':
         return <LetraCaixaCalculator config={config.letraCaixa} />;
       case 'vidro':
         return <VidroCalculator />;
-      case 'luminoso':
-        return <LuminosoCalculator config={config.luminoso} fullConfig={config} />;
       case 'laser':
         return <LaserManualCalculator config={config.laser} />;
       case 'dtf':
         return <DtfManualCalculator config={config.dtf} />;
-      case 'cavaletes':
-        return <CavaletesCalculator />;
       case 'grafica':
         return <GraficaCalculator config={config.grafica} />;
       default:

@@ -8,7 +8,7 @@
 // site publicado e atrapalhando justamente quem confere um Preview Deploy.
 import { chromium } from 'playwright';
 
-const TABS = ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes','grafica'];
+const TABS = ['adesivos','lona','placas','estruturas','fachada','toldo','luminoso','cavaletes','letra-caixa','vidro','laser','dtf','grafica'];
 const LARGURAS = [[390, 'celular'], [768, 'tablet'], [1440, 'desktop']];
 const MIN_CAMPO = 100; // px: abaixo disso "0.00" fica apertado para o dedo
 const b = await chromium.launch();
@@ -32,7 +32,7 @@ for (const [w, nome] of LARGURAS) {
 
 // 2) no celular, campo e rotulo de aba precisam ser usaveis
 console.log('\nno celular (390px)');
-console.log('  ' + 'aba'.padEnd(13) + 'menor campo'.padEnd(14) + 'abas com rotulo');
+console.log('  ' + 'aba'.padEnd(13) + 'menor campo'.padEnd(14) + 'abas do menu com rotulo');
 for (const tab of TABS) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(`http://localhost:8080/dev-preview.html?tab=${tab}`, { waitUntil: 'networkidle' });
@@ -41,20 +41,30 @@ for (const tab of TABS) {
     const campos = [...document.querySelectorAll('input[type=number]')]
       .map((e) => Math.round(e.getBoundingClientRect().width))
       .filter((w) => w > 0);
-    const abas = [...document.querySelectorAll('button')].filter((e) => e.querySelector('svg'));
+    /*
+      * Só os botões DENTRO da faixa de abas. Antes pegava qualquer botão com
+      * ícone, o que incluía Guia e Configurações, e o total era comparado com o
+      * tamanho da lista de URLs deste teste -- que desde o agrupamento de
+      * 05/12/26 tem mais entradas que o menu (as sub-abas de Estruturas são
+      * endereçáveis mas não aparecem no menu). Agora a regra é a de verdade:
+      * TODA aba do menu mostra o nome, não só o ícone.
+      */
+    const faixa = document.querySelector('.overflow-x-auto');
+    const abas = faixa ? [...faixa.querySelectorAll('button')] : [];
     return {
       menor: campos.length ? Math.min(...campos) : null,
+      abas: abas.length,
       comRotulo: abas.filter((e) => (e.innerText || '').trim().length > 0).length,
     };
   });
   const okCampo = r.menor === null || r.menor >= MIN_CAMPO;
-  // as 11 abas do menu precisam mostrar o nome, nao so o icone
-  const okAbas = r.comRotulo >= TABS.length;
+  // toda aba do menu precisa mostrar o nome, nao so o icone
+  const okAbas = r.abas > 0 && r.comRotulo === r.abas;
   if (!okCampo || !okAbas) ruim++;
   console.log(
     '  ' + tab.padEnd(13) +
     (r.menor === null ? '-' : `${r.menor}px ${okCampo ? '' : 'APERTADO'}`).padEnd(14) +
-    `${r.comRotulo}${okAbas ? '' : ' POUCAS'}`
+    `${r.comRotulo} de ${r.abas}${okAbas ? '' : ' POUCAS'}`
   );
   await p.close();
 }
