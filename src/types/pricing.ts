@@ -518,9 +518,22 @@ export const defaultConfig: PricingConfig = {
     folhas: [
       // --- Impressão em formato de escritório (o que mais sai no balcão) ---
       { id: 'a4Sulfite', label: 'Impressão A4 — sulfite 90g', description: 'colorida, papel comum', price: 2.5, unit: 'folha', category: 'Impressão A4 / A3' },
+      /*
+       * Offset 180g (05/12/26, pedido de cliente). É papel SEM revestimento,
+       * a mesma família do sulfite — o que a MLPrint vende em bobina de 610 mm
+       * com esse nome é “sulfite para plotter 180g” (610 × 25 m, R$103,06 =
+       * R$6,76/m²). Sai da bobina com 2,7% de sobra: cabem 2 A4 a cada 21 cm
+       * (297+297 = 594 dos 610 mm) e 2 A3 a cada 42 cm.
+       *
+       * Preço posto ENTRE o sulfite 90g e o couché 210g, que é onde o papel
+       * está: a escada de preço da categoria tem que subir junto com o papel,
+       * senão o vendedor acha o mesmo serviço mais barato por outro caminho.
+       */
+      { id: 'a4Offset180', label: 'Impressão A4 — offset 180g', description: 'sem revestimento, encorpado', price: 3.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a4Couche', label: 'Impressão A4 — couché 210g', description: 'papel brilho encorpado, quase cartão', price: 4.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a4Foto', label: 'Impressão A4 — fotográfico 180g', description: 'foto glossy', price: 5.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a3Sulfite', label: 'Impressão A3 — sulfite 90g', description: 'colorida, papel comum', price: 4.5, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a3Offset180', label: 'Impressão A3 — offset 180g', description: 'sem revestimento, encorpado', price: 5.5, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a3Couche', label: 'Impressão A3 — couché 210g', description: 'papel brilho encorpado, quase cartão', price: 7.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a3Foto', label: 'Impressão A3 — fotográfico 180g', description: 'foto glossy', price: 9.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a3PlusFoto', label: 'Impressão A3+ — fotográfico 180g', description: '32,9 × 48,3 cm (limite da bandeja)', price: 12.0, unit: 'folha', category: 'Impressão A4 / A3' },
@@ -557,6 +570,7 @@ export const defaultConfig: PricingConfig = {
     ],
     rolo: [
       { id: 'sulfite90', label: 'Sulfite 90g', description: 'projeto, rascunho, pôster simples', price: 28.0, unit: 'm²' },
+      { id: 'offset180', label: 'Offset / sulfite 180g', description: 'sem revestimento, encorpado', price: 45.0, unit: 'm²' },
       { id: 'fotoGlossy180', label: 'Fotográfico glossy 180g', description: 'brilho, uso geral', price: 75.0, unit: 'm²' },
       { id: 'fotoMatte108', label: 'Fotográfico matte 108g', description: 'fosco, sem reflexo · conferir estoque do fornecedor', price: 80.0, unit: 'm²' },
       { id: 'fotoPremium260', label: 'Fotográfico premium 260g', description: 'microporoso, alta qualidade', price: 130.0, unit: 'm²' },

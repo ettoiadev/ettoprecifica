@@ -113,6 +113,25 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Offset 180g em A4 e A3 (05/12/26, pedido de cliente)
+Não existia na tabela — só havia sulfite 90g, couché 210g e fotográfico 180g. **A4 R$3,00 · A3 R$5,50 · R$45,00/m²** na lista por medida.
+
+**“Offset” e “sulfite” são a mesma família** (papel sem revestimento): o que a MLPrint vende em bobina de 610 mm com 180g se chama “sulfite para plotter”, e é o papel que a cliente pediu. Se alguém exigir offset certificado em folha, aí é resma, não bobina.
+
+**As duas rotas custam praticamente o mesmo** — por isso a escolha é operacional, não de preço:
+- **bobina** 610 × 25 m × 180g, R$103,06 = **R$6,76/m²** → A4 **R$0,43**, A3 **R$0,87** (cabem 2 A4 a cada 21 cm e 2 A3 a cada 42 cm; **2,7% de sobra**)
+- **resma** A4 offset 180g, 500 folhas a ~R$201 → **R$0,40/folha**
+
+⚠️ **A bandeja segura só 5 folhas de papel que não seja comum** (a Epson especifica 50 folhas de papel comum, 5 dos demais; espessura de 0,12 a 0,27 mm, e offset 180g dá ~0,22 mm, então **cabe**). Num pedido de 100 A4 pela resma seriam **20 recargas** — imprimir da bobina e refilar é mais rápido. A rota da bobina é a que a tabela assume.
+
+**O preço foi posto ENTRE o sulfite 90g e o couché 210g**, que é onde o papel está. A escada da categoria tem que subir junto com a qualidade do papel, senão o vendedor acha o mesmo serviço mais barato por outro caminho — **e isso virou teste** (`teste-grafica.mjs` confere a ordem dos quatro papéis em A4 e em A3, lendo a tela):
+| | sulfite 90g | **offset 180g** | couché 210g | foto 180g |
+|---|---|---|---|---|
+| A4 | 2,50 | **3,00** | 4,00 | 5,00 |
+| A3 | 4,50 | **5,50** | 7,00 | 9,00 |
+
+Margem: **6,6×** no A4 e **6,1×** no A3 sobre papel + tinta — em linha com o resto da tabela.
+
 ## Custo do papel CONFERIDO no site da MLPrint (05/12/26)
 O Étto perguntou se os custos de papel batiam com a venda. **Fui ler o site** em vez de repetir a anotação — e três coisas estavam erradas. Bobinas de **610 mm**, preço à vista/Pix:
 

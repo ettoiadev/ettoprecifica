@@ -48,6 +48,39 @@ await p.getByLabel('Quantidade de folhas').fill('10');
 await p.waitForTimeout(400);
 confere('A4 sulfite, 10 folhas', await preco(), 'R$ 27,34');
 
+console.log('\noffset 180g (A4 e A3) e a escada de preco do papel');
+/*
+ * A escada tem que subir junto com a qualidade do papel. Se o offset 180g
+ * ficasse abaixo do sulfite 90g, ou acima do couche 210g, o vendedor acharia
+ * o mesmo servico mais barato por outro caminho.
+ */
+{
+  const escada = await p.evaluate(() =>
+    [...document.querySelectorAll('button[aria-pressed]')]
+      .map((b) => b.innerText.replace(/\n/g, ' '))
+      .filter((t) => /Impressão A[34]/.test(t)));
+  const posA4 = (t) => escada.findIndex((x) => x.includes(t));
+  confere('A4: sulfite < offset < couche < foto',
+    posA4('A4 — sulfite') < posA4('A4 — offset') &&
+    posA4('A4 — offset') < posA4('A4 — couché') &&
+    posA4('A4 — couché') < posA4('A4 — fotográfico'), true);
+  confere('A3: sulfite < offset < couche < foto',
+    posA4('A3 — sulfite') < posA4('A3 — offset') &&
+    posA4('A3 — offset') < posA4('A3 — couché') &&
+    posA4('A3 — couché') < posA4('A3 — fotográfico'), true);
+}
+await chip('A4 — offset 180g').click();
+await p.getByLabel('Quantidade de folhas').fill('1');
+await p.waitForTimeout(400);
+confere('A4 offset 180g, 1 folha (3,00)', await preco(), 'R$ 3,28');
+await p.getByLabel('Quantidade de folhas').fill('100');
+await p.waitForTimeout(400);
+confere('A4 offset 180g, 100 folhas', await preco(), 'R$ 328,05');
+await chip('A3 — offset 180g').click();
+await p.getByLabel('Quantidade de folhas').fill('1');
+await p.waitForTimeout(400);
+confere('A3 offset 180g, 1 folha (5,50)', await preco(), 'R$ 6,01');
+
 console.log('\nprancha de projeto e dobra tecnica');
 await p.getByLabel('Quantidade de folhas').fill('1');
 await chip('Plotagem A1 — colorida').click();
