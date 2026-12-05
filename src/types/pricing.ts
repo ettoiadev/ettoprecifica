@@ -536,8 +536,24 @@ export const defaultConfig: PricingConfig = {
       { id: 'plotA1Cor', label: 'Plotagem A1 — colorida', description: '59,4 × 84,1 cm', price: 14.0, unit: 'folha', category: 'Plotagem de projeto' },
       { id: 'plotA0Traco', label: 'Plotagem A0 — traço', description: '84,1 × 118,9 cm, P&B', price: 15.0, unit: 'folha', category: 'Plotagem de projeto' },
       { id: 'plotA0Cor', label: 'Plotagem A0 — colorida', description: '84,1 × 118,9 cm', price: 19.0, unit: 'folha', category: 'Plotagem de projeto' },
-      // --- Diversos ---
-      { id: 'papelSeda', label: 'Papel seda impresso 50 × 70 cm', description: 'papel leve: confirmar teste na máquina', price: 6.0, unit: 'folha', category: 'Diversos' },
+      /*
+       * Papel seda (05/12/26, com o custo real do Étto). A bobina de 600 mm ×
+       * 50 m × 40 g custou R$45 no Mercado Livre = R$1,50/m². Cortando a cada
+       * 50 cm dá EXATAMENTE 100 folhas de 60 × 50 cm, a R$0,45 de papel cada.
+       *
+       * A medida é 60 × 50 porque 60 cm é a largura da bobina e cabe nos 61 cm
+       * da impressora. (A semente anterior era 50 × 70 cm — não imprimia: 70 cm
+       * passa da largura da máquina.)
+       *
+       * As faixas são TRÊS ITENS, não uma regra de quantidade: o app não tem
+       * faixa de preço em aba nenhuma, e o vendedor escolhe a faixa no chip.
+       * Volume não é onde ele compete — o anúncio do ML vende 100 folhas
+       * personalizadas a R$0,91/folha (offset/flexo em escala). O que ele vende
+       * é tiragem pequena, no mesmo dia, sem mínimo.
+       */
+      { id: 'sedaAvulso', label: 'Papel seda impresso 60 × 50 cm — até 24 folhas', description: '0,30 m² por folha · tiragem pequena', price: 4.0, unit: 'folha', category: 'Papel seda' },
+      { id: 'seda25', label: 'Papel seda impresso 60 × 50 cm — 25 a 99 folhas', description: '0,30 m² por folha', price: 3.0, unit: 'folha', category: 'Papel seda' },
+      { id: 'seda100', label: 'Papel seda impresso 60 × 50 cm — 100 ou mais', description: '100 folhas = 1 bobina inteira de 50 m', price: 2.0, unit: 'folha', category: 'Papel seda' },
     ],
     rolo: [
       { id: 'sulfite90', label: 'Sulfite 90g', description: 'projeto, rascunho, pôster simples', price: 28.0, unit: 'm²' },
@@ -546,6 +562,20 @@ export const defaultConfig: PricingConfig = {
       { id: 'fotoPremium260', label: 'Fotográfico premium 260g', description: 'microporoso, alta qualidade', price: 130.0, unit: 'm²' },
       { id: 'adesivoFoto130', label: 'Adesivo fotográfico 130g', description: 'autoadesivo brilho', price: 110.0, unit: 'm²' },
       { id: 'adesivoVinil', label: 'Adesivo vinil', description: 'para recorte e aplicação', price: 90.0, unit: 'm²' },
+      /*
+       * Papel seda em rolo, cobrado por m² como os demais. Com a bobina de
+       * 60 cm, 1 metro linear = 0,60 m² = R$6,00 — que é o mesmo que 2 folhas
+       * de 60 × 50 a R$3,00. As duas tabelas têm que fechar, senão existiriam
+       * dois preços para o mesmo papel.
+       */
+      { id: 'sedaRolo', label: 'Papel seda impressa — rolo 60 cm', description: '1 m linear = 0,60 m² = R$ 6,00', price: 10.0, unit: 'm²' },
+      /*
+       * Sem esta linha, a bobina inteira saía MAIS CARA pelo rolo (50 m =
+       * 30 m² × R$10 = R$300) do que pelas 100 folhas que ela rende (R$200) —
+       * mesmo papel, mesmo trabalho, dois preços. R$6,67/m² × 0,30 m² dá
+       * exatamente os R$2,00 da faixa de 100 folhas.
+       */
+      { id: 'sedaRoloVolume', label: 'Papel seda impressa — rolo 60 cm, acima de 20 m', description: '1 m linear = R$ 4,00 · bate com a faixa de 100 folhas', price: 6.67, unit: 'm²' },
     ],
     dobraTecnicaFolha: 1.5,
     /*
