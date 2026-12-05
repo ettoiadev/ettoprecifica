@@ -552,8 +552,24 @@ export const defaultConfig: PricingConfig = {
    */
   grafica: {
     folhas: [
-      // --- Impressão em formato de escritório (o que mais sai no balcão) ---
-      { id: 'a4Sulfite', label: 'Impressão A4 — sulfite 90g', description: 'colorida, papel comum', price: 2.5, unit: 'folha', category: 'Impressão A4 / A3' },
+      /*
+       * Impressão em formato de escritório — o que mais sai no balcão.
+       *
+       * São DUAS categorias (A4 e A3/A3+), não um bloco de 9 (05/12/26, a
+       * pedido do Étto). Num bloco só, o rótulo de todo chip começava com
+       * "Impressão A4 — " e o nome útil do papel caía para a segunda linha; e
+       * não havia separação visível entre os dois tamanhos. Com a categoria
+       * dizendo o tamanho, o rótulo fica só o papel.
+       *
+       * A ordem é a ESCADA DE PREÇO, não a gramatura. As duas quase coincidem
+       * e discordam em um par: couché 210g (R$4) vem antes do fotográfico 180g
+       * (R$5). Gramatura não é o que encarece papel, revestimento é — tanto
+       * que o couché 210g custa MAIS por m² (R$11,99) que o foto glossy 180g
+       * (R$10,79), e mesmo assim o mercado paga mais pelo "foto". Ordenar por
+       * gramatura faria o preço subir para 5,00 e voltar para 4,00 no meio da
+       * lista. Decisão do Étto em 05/12/26, consultado entre as duas ordens.
+       */
+      { id: 'a4Sulfite', label: 'Sulfite 90g', description: 'colorida, papel comum', price: 2.5, unit: 'folha', category: 'Impressão A4' },
       /*
        * Offset 180g (05/12/26, pedido de cliente). É papel SEM revestimento,
        * a mesma família do sulfite — o que a MLPrint vende em bobina de 610 mm
@@ -565,26 +581,30 @@ export const defaultConfig: PricingConfig = {
        * está: a escada de preço da categoria tem que subir junto com o papel,
        * senão o vendedor acha o mesmo serviço mais barato por outro caminho.
        */
-      { id: 'a4Offset180', label: 'Impressão A4 — offset 180g', description: 'sem revestimento, encorpado', price: 3.0, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a4Couche', label: 'Impressão A4 — couché 210g', description: 'papel brilho encorpado, quase cartão', price: 4.0, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a4Foto', label: 'Impressão A4 — fotográfico 180g', description: 'foto glossy', price: 5.0, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a3Sulfite', label: 'Impressão A3 — sulfite 90g', description: 'colorida, papel comum', price: 4.5, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a3Offset180', label: 'Impressão A3 — offset 180g', description: 'sem revestimento, encorpado', price: 5.5, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a3Couche', label: 'Impressão A3 — couché 210g', description: 'papel brilho encorpado, quase cartão', price: 7.0, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a3Foto', label: 'Impressão A3 — fotográfico 180g', description: 'foto glossy', price: 9.0, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a3PlusFoto', label: 'Impressão A3+ — fotográfico 180g', description: '32,9 × 48,3 cm (limite da bandeja)', price: 12.0, unit: 'folha', category: 'Impressão A4 / A3' },
-      // --- Etiquetas adesivas (foco inicial do Étto) ---
-      { id: 'etiquetaA4', label: 'Etiqueta adesiva A4', description: 'folha inteira, sem recorte', price: 15.0, unit: 'folha', category: 'Etiquetas adesivas' },
-      { id: 'etiquetaA4Recorte', label: 'Etiqueta adesiva A4 — com recorte', description: 'folha recortada no formato', price: 22.0, unit: 'folha', category: 'Etiquetas adesivas' },
-      { id: 'etiquetaA3', label: 'Etiqueta adesiva A3', description: 'folha inteira, sem recorte', price: 25.0, unit: 'folha', category: 'Etiquetas adesivas' },
-      { id: 'etiquetaA3Recorte', label: 'Etiqueta adesiva A3 — com recorte', description: 'folha recortada no formato', price: 35.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'a4Offset180', label: 'Offset 180g', description: 'sem revestimento, encorpado', price: 3.0, unit: 'folha', category: 'Impressão A4' },
+      { id: 'a4Couche', label: 'Couché 210g', description: 'papel brilho encorpado, quase cartão', price: 4.0, unit: 'folha', category: 'Impressão A4' },
+      { id: 'a4Foto', label: 'Fotográfico 180g', description: 'foto glossy', price: 5.0, unit: 'folha', category: 'Impressão A4' },
+      { id: 'a3Sulfite', label: 'Sulfite 90g', description: 'colorida, papel comum', price: 4.5, unit: 'folha', category: 'Impressão A3 e A3+' },
+      { id: 'a3Offset180', label: 'Offset 180g', description: 'sem revestimento, encorpado', price: 5.5, unit: 'folha', category: 'Impressão A3 e A3+' },
+      { id: 'a3Couche', label: 'Couché 210g', description: 'papel brilho encorpado, quase cartão', price: 7.0, unit: 'folha', category: 'Impressão A3 e A3+' },
+      { id: 'a3Foto', label: 'Fotográfico 180g', description: 'foto glossy', price: 9.0, unit: 'folha', category: 'Impressão A3 e A3+' },
+      { id: 'a3PlusFoto', label: 'Fotográfico 180g — A3+', description: '32,9 × 48,3 cm (limite da bandeja)', price: 12.0, unit: 'folha', category: 'Impressão A3 e A3+' },
+      /*
+       * Etiquetas adesivas (foco inicial do Étto). Mesma regra dos blocos de
+       * impressão: a categoria já diz "Etiqueta adesiva", então o rótulo é só
+       * o que distingue um item do outro. Preço crescente.
+       */
+      { id: 'etiquetaA4', label: 'A4 — sem recorte', description: 'folha inteira', price: 15.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'etiquetaA4Recorte', label: 'A4 — com recorte', description: 'recortada no formato', price: 22.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'etiquetaA3', label: 'A3 — sem recorte', description: 'folha inteira', price: 25.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'etiquetaA3Recorte', label: 'A3 — com recorte', description: 'recortada no formato', price: 35.0, unit: 'folha', category: 'Etiquetas adesivas' },
       // --- Plotagem de projeto (arquitetos/engenheiros) ---
-      { id: 'plotA2Traco', label: 'Plotagem A2 — traço', description: '42 × 59,4 cm, P&B', price: 7.0, unit: 'folha', category: 'Plotagem de projeto' },
-      { id: 'plotA2Cor', label: 'Plotagem A2 — colorida', description: '42 × 59,4 cm', price: 9.0, unit: 'folha', category: 'Plotagem de projeto' },
-      { id: 'plotA1Traco', label: 'Plotagem A1 — traço', description: '59,4 × 84,1 cm, P&B', price: 10.0, unit: 'folha', category: 'Plotagem de projeto' },
-      { id: 'plotA1Cor', label: 'Plotagem A1 — colorida', description: '59,4 × 84,1 cm', price: 14.0, unit: 'folha', category: 'Plotagem de projeto' },
-      { id: 'plotA0Traco', label: 'Plotagem A0 — traço', description: '84,1 × 118,9 cm, P&B', price: 15.0, unit: 'folha', category: 'Plotagem de projeto' },
-      { id: 'plotA0Cor', label: 'Plotagem A0 — colorida', description: '84,1 × 118,9 cm', price: 19.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA2Traco', label: 'A2 — traço', description: '42 × 59,4 cm, P&B', price: 7.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA2Cor', label: 'A2 — colorida', description: '42 × 59,4 cm', price: 9.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA1Traco', label: 'A1 — traço', description: '59,4 × 84,1 cm, P&B', price: 10.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA1Cor', label: 'A1 — colorida', description: '59,4 × 84,1 cm', price: 14.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA0Traco', label: 'A0 — traço', description: '84,1 × 118,9 cm, P&B', price: 15.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA0Cor', label: 'A0 — colorida', description: '84,1 × 118,9 cm', price: 19.0, unit: 'folha', category: 'Plotagem de projeto' },
       /*
        * Papel seda (05/12/26, com o custo real do Étto). A bobina de 600 mm ×
        * 50 m × 40 g custou R$45 no Mercado Livre = R$1,50/m². Cortando a cada
@@ -600,9 +620,9 @@ export const defaultConfig: PricingConfig = {
        * personalizadas a R$0,91/folha (offset/flexo em escala). O que ele vende
        * é tiragem pequena, no mesmo dia, sem mínimo.
        */
-      { id: 'sedaAvulso', label: 'Papel seda impresso 60 × 50 cm — até 24 folhas', description: '0,30 m² por folha · tiragem pequena', price: 4.0, unit: 'folha', category: 'Papel seda' },
-      { id: 'seda25', label: 'Papel seda impresso 60 × 50 cm — 25 a 99 folhas', description: '0,30 m² por folha', price: 3.0, unit: 'folha', category: 'Papel seda' },
-      { id: 'seda100', label: 'Papel seda impresso 60 × 50 cm — 100 ou mais', description: '100 folhas = 1 bobina inteira de 50 m', price: 1.5, unit: 'folha', category: 'Papel seda' },
+      { id: 'sedaAvulso', label: 'Até 24 folhas', description: '60 × 50 cm · 0,30 m² por folha · tiragem pequena', price: 4.0, unit: 'folha', category: 'Papel seda' },
+      { id: 'seda25', label: '25 a 99 folhas', description: '60 × 50 cm · 0,30 m² por folha', price: 3.0, unit: 'folha', category: 'Papel seda' },
+      { id: 'seda100', label: '100 ou mais folhas', description: '60 × 50 cm · 100 folhas = 1 bobina inteira de 50 m', price: 1.5, unit: 'folha', category: 'Papel seda' },
     ],
     rolo: [
       { id: 'sulfite90', label: 'Sulfite 90g', description: 'projeto, rascunho, pôster simples', price: 28.0, unit: 'm²' },

@@ -113,6 +113,22 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Lista da Gráfica reorganizada (05/12/26)
+O Étto olhou o bloco de impressão e pediu para organizar melhor, sugerindo **ordenar da gramatura menor para a maior**. A ordem ficou a **escada de preço** (decisão dele, consultado entre as duas), mas o diagnóstico mudou: o problema não era a ordem.
+
+**Dois defeitos reais, e nenhum deles era a ordem:**
+- **Todo rótulo começava com o mesmo prefixo** — "Impressão A4 — sulfite 90g", "Etiqueta adesiva A4", "Plotagem A1 — colorida", "Papel seda impresso 60 × 50 cm — 100 ou mais". O prefixo repetia **o que o título da categoria já dizia** e empurrava o nome útil do papel para a segunda linha do chip. Hoje o rótulo é só o que distingue um item do outro: `Sulfite 90g`, `A4 — com recorte`, `A1 — colorida`, `100 ou mais folhas`.
+- **A4 e A3 eram um bloco só de 9 itens**, sem separação. Viraram **"Impressão A4"** e **"Impressão A3 e A3+"**. A ordem do array **não mudou** — os quatro A4 já vinham antes dos cinco A3, então partir a categoria nesse ponto bastou.
+
+Medido: altura média do chip **91px → 74px**, e os que quebram em duas linhas **22 de 22 → 12 de 22**. Continua em **2 colunas** (22 itens em 5 categorias — mesma exceção documentada do Laser; em uma coluna passaria de 1600px).
+
+**Por que a escada de preço e não a gramatura.** As duas quase coincidem e discordam em **um par**: couché 210g (R$4,00) vem antes do fotográfico 180g (R$5,00). Gramatura não é o que encarece papel — **revestimento é**. Tanto que o couché 210g custa **mais** por m² (R$11,99) que o foto glossy 180g (R$10,79), e mesmo assim o mercado paga mais pelo "foto". Ordenar por gramatura faria o preço subir para 5,00 e **voltar** para 4,00 no meio da lista.
+- O papel seda é a exceção proposital: lá o preço **desce** (4,00 → 3,00 → 1,50) porque é faixa de volume, não de qualidade. O teste só exige escada crescente nos dois blocos de impressão.
+
+**`separarGraficaIntocada()` alcança quem já salvou** (em `productOptions.ts`). A aba subiu no mesmo dia, então é bem possível que exista config salva — sem isso ele continuaria vendo o bloco antigo e acharia que o pedido não foi atendido. A troca é **por item** e só acontece se o rótulo ainda for exatamente o padrão antigo: se o vendedor renomeou, o nome dele fica. É mais conservador que o critério da Fachada (`reordenarFachadaIntocada`), que olha a lista inteira — aqui um item renomeado não impede os outros de serem corrigidos.
+
+**O teste precisou endereçar o chip por (categoria, rótulo)**: com o prefixo fora, **"Sulfite 90g" existe duas vezes na tela**. `mapaChips()` lê o cabeçalho da categoria logo acima da grade de cada chip. ⚠️ A categoria vem de `textContent`, que **não aplica o `uppercase` do CSS** — comparar com `'IMPRESSÃO A4'` não casa; o valor é o da config. Ganhou também a verificação de que **o preço sobe a cada linha**, lendo o R$ do chip: antes só a ordem dos nomes era conferida, e mexer num preço em Configurações poderia deixar a escada errada com a ordem certa.
+
 ## Nível de dificuldade do recorte (05/12/26)
 A pedido do Étto, depois de um trabalho real de **20 adesivos de um logo cheio de letras** que demorou para limpar, cortar e mascarar. Caixa **"Nível de dificuldade"** nos três produtos de recorte: **Refletivo** (manual) e **Recorte 1 Cor / 2 Cores** (motor). Quatro níveis: *Simples* (0) / *Médio* / *Complexo* / *Muito complexo*. A conta fica em `src/lib/dificuldadeRecorte.ts`, fora do componente de propósito — é a parte que vira dinheiro, então precisa ser testável sem navegador (mesmo critério do `precoLetraCaixa.ts`).
 

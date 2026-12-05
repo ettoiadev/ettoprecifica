@@ -167,6 +167,55 @@ const reordenarFachadaIntocada = (itens: ProductVariation[]): ProductVariation[]
   return nova.length === itens.length ? (nova as ProductVariation[]) : itens;
 };
 
+/*
+ * Gráfica (05/12/26): a categoria "Impressão A4 / A3" virou duas — "Impressão
+ * A4" e "Impressão A3 e A3+" — e os rótulos perderam o prefixo repetido
+ * ("Impressão A4 — sulfite 90g" → "Sulfite 90g"). A ordem do array não mudou:
+ * os quatro A4 já vinham antes dos cinco A3, então partir a categoria nesse
+ * ponto basta.
+ *
+ * Sem isto, quem já salvou a config (a aba subiu hoje, então é bem possível)
+ * continuaria vendo o bloco antigo e acharia que o pedido não foi atendido.
+ *
+ * A troca é POR ITEM e só acontece se o rótulo ainda for exatamente o padrão
+ * antigo — se o vendedor renomeou, o nome dele fica. Mais conservador que o
+ * critério da Fachada, que olha a lista inteira: aqui um item renomeado não
+ * impede os outros oito de serem corrigidos.
+ */
+const GRAFICA_RENOMEIA: Record<string, { antigo: string; label: string; category: string }> = {
+  a4Sulfite: { antigo: 'Impressão A4 — sulfite 90g', label: 'Sulfite 90g', category: 'Impressão A4' },
+  a4Offset180: { antigo: 'Impressão A4 — offset 180g', label: 'Offset 180g', category: 'Impressão A4' },
+  a4Couche: { antigo: 'Impressão A4 — couché 210g', label: 'Couché 210g', category: 'Impressão A4' },
+  a4Foto: { antigo: 'Impressão A4 — fotográfico 180g', label: 'Fotográfico 180g', category: 'Impressão A4' },
+  a3Sulfite: { antigo: 'Impressão A3 — sulfite 90g', label: 'Sulfite 90g', category: 'Impressão A3 e A3+' },
+  a3Offset180: { antigo: 'Impressão A3 — offset 180g', label: 'Offset 180g', category: 'Impressão A3 e A3+' },
+  a3Couche: { antigo: 'Impressão A3 — couché 210g', label: 'Couché 210g', category: 'Impressão A3 e A3+' },
+  a3Foto: { antigo: 'Impressão A3 — fotográfico 180g', label: 'Fotográfico 180g', category: 'Impressão A3 e A3+' },
+  a3PlusFoto: { antigo: 'Impressão A3+ — fotográfico 180g', label: 'Fotográfico 180g — A3+', category: 'Impressão A3 e A3+' },
+  // As outras três categorias tinham o mesmo prefixo repetido; a categoria
+  // dela já diz o que o rótulo repetia. Aqui a categoria não muda.
+  etiquetaA4: { antigo: 'Etiqueta adesiva A4', label: 'A4 — sem recorte', category: 'Etiquetas adesivas' },
+  etiquetaA4Recorte: { antigo: 'Etiqueta adesiva A4 — com recorte', label: 'A4 — com recorte', category: 'Etiquetas adesivas' },
+  etiquetaA3: { antigo: 'Etiqueta adesiva A3', label: 'A3 — sem recorte', category: 'Etiquetas adesivas' },
+  etiquetaA3Recorte: { antigo: 'Etiqueta adesiva A3 — com recorte', label: 'A3 — com recorte', category: 'Etiquetas adesivas' },
+  plotA2Traco: { antigo: 'Plotagem A2 — traço', label: 'A2 — traço', category: 'Plotagem de projeto' },
+  plotA2Cor: { antigo: 'Plotagem A2 — colorida', label: 'A2 — colorida', category: 'Plotagem de projeto' },
+  plotA1Traco: { antigo: 'Plotagem A1 — traço', label: 'A1 — traço', category: 'Plotagem de projeto' },
+  plotA1Cor: { antigo: 'Plotagem A1 — colorida', label: 'A1 — colorida', category: 'Plotagem de projeto' },
+  plotA0Traco: { antigo: 'Plotagem A0 — traço', label: 'A0 — traço', category: 'Plotagem de projeto' },
+  plotA0Cor: { antigo: 'Plotagem A0 — colorida', label: 'A0 — colorida', category: 'Plotagem de projeto' },
+  sedaAvulso: { antigo: 'Papel seda impresso 60 × 50 cm — até 24 folhas', label: 'Até 24 folhas', category: 'Papel seda' },
+  seda25: { antigo: 'Papel seda impresso 60 × 50 cm — 25 a 99 folhas', label: '25 a 99 folhas', category: 'Papel seda' },
+  seda100: { antigo: 'Papel seda impresso 60 × 50 cm — 100 ou mais', label: '100 ou mais folhas', category: 'Papel seda' },
+};
+
+const separarGraficaIntocada = (itens: ProductVariation[]): ProductVariation[] =>
+  itens.map((i) => {
+    const novo = GRAFICA_RENOMEIA[i.id];
+    if (!novo || i.label !== novo.antigo) return i;
+    return { ...i, label: novo.label, category: novo.category };
+  });
+
 // Seções que têm lista editável `itens` (semeadas por migrateConfig).
 const ITENS_BASE: Record<string, ItemBase[]> = {
   adesivo: ADESIVO_BASE,
@@ -247,6 +296,16 @@ export const migrateConfig = (config: PricingConfig): PricingConfig => {
     next.fachada = {
       ...(fachada as object),
       itens: reordenarFachadaIntocada(fachada.itens as ProductVariation[]),
+    } as never;
+  }
+
+  // Mesma ideia na Gráfica: separar A4 de A3 e encurtar os rótulos só vale
+  // para config nova se quem já salvou não for alcançado aqui.
+  const grafica = next.grafica as unknown as Record<string, unknown> | undefined;
+  if (grafica && Array.isArray(grafica.folhas)) {
+    next.grafica = {
+      ...(grafica as object),
+      folhas: separarGraficaIntocada(grafica.folhas as ProductVariation[]),
     } as never;
   }
 

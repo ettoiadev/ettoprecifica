@@ -37,11 +37,33 @@ const preco = async () => {
   return (await el.innerText()).replace(/\s+/g, ' ').trim();
 };
 const chip = (nome) => p.locator('button[aria-pressed]', { hasText: nome }).first();
+/*
+ * Depois que A4 e A3 viraram categorias separadas (05/12/26), o rotulo do chip
+ * e so o papel -- "Sulfite 90g" existe DUAS vezes na tela. Entao o chip desses
+ * dois blocos e endereçado por (categoria, rotulo): le o cabecalho da
+ * categoria que esta logo acima da grade onde o chip mora.
+ */
+const mapaChips = () =>
+  p.evaluate(() =>
+    [...document.querySelectorAll('button[aria-pressed]')].map((b, i) => ({
+      i,
+      cat: (b.closest('div.grid')?.previousElementSibling?.textContent || '').trim(),
+      txt: b.innerText.replace(/\n/g, ' '),
+    })));
+const chipEm = async (cat, rotulo) => {
+  const achado = (await mapaChips()).find((c) => c.cat === cat && c.txt.includes(rotulo));
+  if (!achado) throw new Error(`chip "${rotulo}" nao encontrado na categoria "${cat}"`);
+  return p.locator('button[aria-pressed]').nth(achado.i);
+};
+// como estao na config: o MAIUSCULO da tela e `uppercase` do CSS, e
+// textContent nao aplica text-transform
+const A4 = 'Impressão A4';
+const A3 = 'Impressão A3 e A3+';
 const temTexto = async (t) => (await p.locator(`text=${t}`).count()) > 0;
 
 console.log('modo POR FOLHA (padrao ao abrir)');
 confere('A4 sulfite, 1 folha', await preco(), 'R$ 2,73');
-confere('o chip anuncia /folha', /R\$\s*2,50/.test(await chip('Impressão A4 — sulfite 90g').innerText()), true);
+confere('o chip anuncia /folha', /R\$\s*2,50/.test(await (await chipEm(A4, 'Sulfite 90g')).innerText()), true);
 confere('dobra tecnica NAO aparece no A4', await temTexto('Dobra técnica ABNT'), false);
 
 await p.getByLabel('Quantidade de folhas').fill('10');
@@ -55,35 +77,49 @@ console.log('\noffset 180g (A4 e A3) e a escada de preco do papel');
  * o mesmo servico mais barato por outro caminho.
  */
 {
-  const escada = await p.evaluate(() =>
-    [...document.querySelectorAll('button[aria-pressed]')]
-      .map((b) => b.innerText.replace(/\n/g, ' '))
-      .filter((t) => /Impressão A[34]/.test(t)));
-  const posA4 = (t) => escada.findIndex((x) => x.includes(t));
-  confere('A4: sulfite < offset < couche < foto',
-    posA4('A4 — sulfite') < posA4('A4 — offset') &&
-    posA4('A4 — offset') < posA4('A4 — couché') &&
-    posA4('A4 — couché') < posA4('A4 — fotográfico'), true);
-  confere('A3: sulfite < offset < couche < foto',
-    posA4('A3 — sulfite') < posA4('A3 — offset') &&
-    posA4('A3 — offset') < posA4('A3 — couché') &&
-    posA4('A3 — couché') < posA4('A3 — fotográfico'), true);
+  const mapa = await mapaChips();
+  const ordem = (cat) => mapa.filter((c) => c.cat === cat).map((c) => c.txt);
+  const pos = (cat, t) => ordem(cat).findIndex((x) => x.includes(t));
+  const sobe = (cat) =>
+    pos(cat, 'Sulfite 90g') >= 0 &&
+    pos(cat, 'Sulfite 90g') < pos(cat, 'Offset 180g') &&
+    pos(cat, 'Offset 180g') < pos(cat, 'Couché 210g') &&
+    pos(cat, 'Couché 210g') < pos(cat, 'Fotográfico 180g');
+  confere('A4: sulfite < offset < couche < foto', sobe(A4), true);
+  confere('A3: sulfite < offset < couche < foto', sobe(A3), true);
+  /*
+   * E o PRECO tem que subir de fato, nao so a ordem dos nomes: le o R$ de cada
+   * chip do bloco e exige sequencia crescente. Sem isto, mexer num preco em
+   * Configuracoes poderia deixar a escada errada com a ordem certa.
+   */
+  const crescente = (cat) => {
+    const vals = ordem(cat).map((t) => {
+      const m = t.match(/R\$\s*([\d.]+,\d{2})/);
+      return m ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) : NaN;
+    });
+    return vals.length > 0 && vals.every((v, i) => i === 0 || v > vals[i - 1]);
+  };
+  confere('A4: o preco sobe a cada linha', crescente(A4), true);
+  confere('A3: o preco sobe a cada linha', crescente(A3), true);
+  // os dois blocos existem de fato e separam os tamanhos
+  confere('A4 tem os 4 papeis', ordem(A4).length, 4);
+  confere('A3 tem 4 papeis + o A3+', ordem(A3).length, 5);
 }
-await chip('A4 — offset 180g').click();
+await (await chipEm(A4, 'Offset 180g')).click();
 await p.getByLabel('Quantidade de folhas').fill('1');
 await p.waitForTimeout(400);
 confere('A4 offset 180g, 1 folha (3,00)', await preco(), 'R$ 3,28');
 await p.getByLabel('Quantidade de folhas').fill('100');
 await p.waitForTimeout(400);
 confere('A4 offset 180g, 100 folhas', await preco(), 'R$ 328,05');
-await chip('A3 — offset 180g').click();
+await (await chipEm(A3, 'Offset 180g')).click();
 await p.getByLabel('Quantidade de folhas').fill('1');
 await p.waitForTimeout(400);
 confere('A3 offset 180g, 1 folha (5,50)', await preco(), 'R$ 6,01');
 
 console.log('\nprancha de projeto e dobra tecnica');
 await p.getByLabel('Quantidade de folhas').fill('1');
-await chip('Plotagem A1 — colorida').click();
+await (await chipEm('Plotagem de projeto', 'A1 — colorida')).click();
 await p.waitForTimeout(400);
 confere('A1 colorida, 1 folha', await preco(), 'R$ 15,31');
 confere('dobra tecnica aparece na plotagem', await temTexto('Dobra técnica ABNT'), true);
@@ -103,7 +139,7 @@ await p.locator('text=Emitir com nota fiscal').first().click();
 await p.waitForTimeout(300);
 
 // trocar para um item sem dobra tem que DESLIGAR a dobra, nao carregar o valor
-await chip('Impressão A4 — sulfite 90g').click();
+await (await chipEm(A4, 'Sulfite 90g')).click();
 await p.waitForTimeout(400);
 // 10,00 x 1,0935 da 10,934999... em ponto flutuante, nao 10,935 exato: o
 // arredondamento cai para 10,93. Mesmo comportamento das outras abas manuais.
