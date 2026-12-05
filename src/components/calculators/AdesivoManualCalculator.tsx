@@ -1,10 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Copy, PlusCircle } from 'lucide-react';
+import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
 import { formatCurrency, ALIQUOTA_NF, AdesivoConfig, ProductVariation } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
 import DeslocamentoField from './DeslocamentoField';
 import AdesivoRecorteEngineCalculator from './AdesivoRecorteEngineCalculator';
+import {
+  DificuldadeBox,
+  NivelDificuldade,
+  custoDificuldade,
+  dificuldadeIncompleta,
+  DIFICULDADE_LABEL,
+} from './DificuldadeRecorte';
 import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
@@ -43,6 +50,7 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
   const [altura, setAltura] = useState<string>('');
   const [quantidade, setQuantidade] = useState<number>(1);
   const [incluirMascara, setIncluirMascara] = useState<boolean>(false);
+  const [dificuldade, setDificuldade] = useState<NivelDificuldade>('simples');
   // Nota fiscal ligada por padrão: o preço aparece SEMPRE com a alíquota embutida.
   const [incluirNota, setIncluirNota] = useState<boolean>(true);
 
@@ -69,27 +77,42 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
   // Só os adesivos de recorte oferecem máscara de transferência.
   const mascaraDisponivel = RECORTE_IDS.has(opcaoSel?.id ?? '');
   const aplicarMascara = mascaraDisponivel && incluirMascara;
+  /*
+   * A dificuldade acompanha o recorte: é ele que tem bancada de limpar e
+   * mascarar. Os adesivos impressos saem da máquina prontos. Mesmo conjunto
+   * de ids da máscara — o único manual que é recorte hoje é o refletivo
+   * (recorte 1 cor e 2 cores são o painel do motor, que tem o seu próprio).
+   */
+  const dificuldadeDisponivel = mascaraDisponivel;
+  const custoBancada = dificuldadeDisponivel ? custoDificuldade(config, dificuldade, qtd) : null;
+  const bancadaIncompleta =
+    dificuldadeDisponivel && dificuldadeIncompleta(config, dificuldade, qtd);
 
   const calc = useMemo(() => {
+    if (bancadaIncompleta) return null;
     if (!entradaValida || !opcaoSel) return null;
     const areaUnit = larguraNum * alturaNum;
     const areaTotal = areaUnit * qtd;
     const mascara = aplicarMascara ? mascaraM2 * areaTotal : 0;
-    const produtoSemNota = precoM2 * areaTotal + mascara;
+    // bancada entra como produto (antes da NF); só o deslocamento é repasse
+    const bancada = custoBancada?.total ?? 0;
+    const produtoSemNota = precoM2 * areaTotal + mascara + bancada;
     const desloc = incluirDeslocamento ? custoDeslocamentoNum : 0;
     const semNota = produtoSemNota + desloc;
     const comNota = produtoSemNota * (1 + ALIQUOTA_NF / 100) + desloc;
     const descontoNota = comNota - semNota; // valor exato da alíquota (repasse à parte)
     const final = incluirNota ? comNota : semNota;
-    return { areaUnit, areaTotal, mascara, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
-  }, [entradaValida, opcaoSel, larguraNum, alturaNum, qtd, precoM2, aplicarMascara, mascaraM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota]);
+    return { areaUnit, areaTotal, mascara, bancada, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
+  }, [entradaValida, opcaoSel, larguraNum, alturaNum, qtd, precoM2, aplicarMascara, mascaraM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota, custoBancada, bancadaIncompleta]);
 
   const temPreco = !!calc && calc.final > 0;
 
   const descricao = useMemo(
     () =>
-      `${opcaoSel?.label ?? 'Adesivo'} ${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`,
-    [opcaoSel, larguraNum, alturaNum, qtd]
+      `${opcaoSel?.label ?? 'Adesivo'} ${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m${qtd > 1 ? ` (${qtd}un)` : ''}${
+        custoBancada ? ` · recorte ${DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()}` : ''
+      }`,
+    [opcaoSel, larguraNum, alturaNum, qtd, custoBancada]
   );
 
   const parc = useParcelamento(calc?.final ?? 0);
@@ -174,10 +197,19 @@ ${parc.linhaCopia}` : ''}`;
       </div>
 
       {isEngine ? (
-        <AdesivoRecorteEngineCalculator cores={engineCores} titulo={opcaoSel?.label ?? 'Adesivo de Recorte'} />
+        <AdesivoRecorteEngineCalculator cores={engineCores} titulo={opcaoSel?.label ?? 'Adesivo de Recorte'} config={config} />
       ) : (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="space-y-6">
+          {dificuldadeDisponivel && (
+            <DificuldadeBox
+              config={config}
+              nivel={dificuldade}
+              onChange={setDificuldade}
+              quantidade={qtd}
+            />
+          )}
+
           {mascaraDisponivel && (
             <div>
               <CalcCheckbox checked={incluirMascara} onCheckedChange={setIncluirMascara}>
@@ -196,7 +228,15 @@ ${parc.linhaCopia}` : ''}`;
         <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Orçamento</h3>
 
-          {!entradaValida ? (
+          {bancadaIncompleta ? (
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>
+                Dificuldade escolhida sem tempo ou sem valor/hora — veja o aviso ao lado. O
+                orçamento fica retido até os valores serem preenchidos em Configurações.
+              </span>
+            </div>
+          ) : !entradaValida ? (
             <p className="text-sm text-gray-500">Informe as dimensões para ver o preço.</p>
           ) : temPreco && calc && opcaoSel ? (
             <div className="space-y-4">
@@ -223,6 +263,15 @@ ${parc.linhaCopia}` : ''}`;
                 <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{calc.areaUnit.toFixed(2)} m²</span></div>
                 {qtd > 1 && (
                   <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{calc.areaTotal.toFixed(2)} m²</span></div>
+                )}
+                {calc.bancada > 0 && custoBancada && (
+                  <div className="flex justify-between text-sm text-gray-600">
+                    <span>
+                      Recorte {DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()} (
+                      {custoBancada.minutosPeca.toLocaleString('pt-BR')} min/peça):
+                    </span>
+                    <span>{formatCurrency(calc.bancada)}</span>
+                  </div>
                 )}
                 {aplicarMascara && calc.mascara > 0 && (
                   <div className="flex justify-between text-sm text-gray-600"><span>Máscara de transferência:</span><span>{formatCurrency(calc.mascara)}</span></div>

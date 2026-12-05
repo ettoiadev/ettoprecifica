@@ -69,6 +69,18 @@ const PINTURA_NUMEROS = new Set([
   'pinturaMultiplicador',
 ]);
 
+/*
+ * Minutos de bancada por peça na dificuldade do recorte: é tempo, não
+ * dinheiro. Sem isto apareceriam como "R$ 8,00" em Configurações. A mesma
+ * lista existe em `configUtils.ts`, que converte config <-> texto.
+ * `acabamentoHora` FICA DE FORA de propósito: aquele é R$/hora, é moeda.
+ */
+const DIFICULDADE_MINUTOS = new Set([
+  'dificuldadeMedioMin',
+  'dificuldadeComplexoMin',
+  'dificuldadeMuitoComplexoMin',
+]);
+
 interface ConfigSectionProps {
   title: string;
   section: string;
@@ -141,6 +153,9 @@ const ConfigSection = React.memo<ConfigSectionProps>(({ title, section, fields, 
     // Pintura da Letra Caixa: litros, m²/L, demãos e multiplicador são número
     // puro. Sem isto apareceriam como "R$ 0,90", "R$ 9,00", "R$ 2,50".
     if (sectionName === 'letraCaixa' && PINTURA_NUMEROS.has(fieldKey)) {
+      return true;
+    }
+    if (sectionName === 'adesivo' && DIFICULDADE_MINUTOS.has(fieldKey)) {
       return true;
     }
     return false;

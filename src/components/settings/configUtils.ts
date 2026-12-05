@@ -49,6 +49,16 @@ const isMeasurementField = (section: string, field: string) => {
   ) {
     return true;
   }
+  /*
+   * Minutos de bancada por peça (dificuldade do recorte) são tempo, não
+   * dinheiro. `acabamentoHora` fica de fora: é R$/hora, é moeda.
+   */
+  if (
+    section === 'adesivo' &&
+    ['dificuldadeMedioMin', 'dificuldadeComplexoMin', 'dificuldadeMuitoComplexoMin'].includes(field)
+  ) {
+    return true;
+  }
   return false;
 };
 

@@ -113,6 +113,29 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Nível de dificuldade do recorte (05/12/26)
+A pedido do Étto, depois de um trabalho real de **20 adesivos de um logo cheio de letras** que demorou para limpar, cortar e mascarar. Caixa **"Nível de dificuldade"** nos três produtos de recorte: **Refletivo** (manual) e **Recorte 1 Cor / 2 Cores** (motor). Quatro níveis: *Simples* (0) / *Médio* / *Complexo* / *Muito complexo*. A conta fica em `src/lib/dificuldadeRecorte.ts`, fora do componente de propósito — é a parte que vira dinheiro, então precisa ser testável sem navegador (mesmo critério do `precoLetraCaixa.ts`).
+
+**É TEMPO, não multiplicador do preço — esse é o ponto principal.** O R$/m² (e o preço do motor) cobre vinil e corte, que dependem da **área**. Limpar e mascarar dependem do **número de detalhes**: dois adesivos de 60×30 cm, um com uma palavra e outro com um logo de 90 caracteres, gastam a **mesma chapa** e tempos de bancada completamente diferentes. Multiplicar o preço cheio encareceria o vinil junto — e o vinil não fica mais caro porque o desenho é difícil.
+- `custo = minutos do nível × quantidade ÷ 60 × acabamentoHora`. **A quantidade multiplica**, porque o trabalho é por peça: foi exatamente o caso dos 20 adesivos.
+- ⚠️ **Os cinco números são PREMISSA MINHA, não dado do Étto** — `acabamentoHora` **R$60/h**, e **+3 / +8 / +15 min** por peça. Editáveis em **Configurações > Produtos > Adesivos**. A conta inteira aparece na tela ("20 peças × 8 min = 160 min (2,67 h) a R$ 60,00/h = R$ 160,00") para ele conferir cada passo e calibrar.
+- **Não achei campo equivalente documentado no HoldPrint nem no Mubisys** (as duas referências que ele pediu). As calculadoras de vinil do mercado usam multiplicador de 1,0 a 1,5 sobre a **mão de obra**, não sobre o total, e as oficinas mais cuidadosas cobram por **"pick point"** (número de pontos a limpar). Cobrar por ponto é exato demais para balcão — ninguém conta 300 pontos com o cliente esperando. O nível com minutos por peça é o meio-termo: mesma ideia, numa pergunta que o vendedor responde olhando a arte.
+
+**Ordem das operações, que é o que protege o orçamento:**
+- No motor, a bancada entra **DEPOIS** do `preco_final` que a skill devolveu — o app **nunca recalcula** a saída do motor, só soma por cima (mesmo critério do adesivo no verso do Laser).
+- Entra **ANTES da nota fiscal**, porque é produto, não repasse. A alíquota é a da aba: `ALIQUOTA_NF` 9,35% no refletivo (manual) e `ALIQUOTA_NF_MOTOR` 9,31% no 1/2 cores — assim o desconto de "sem nota" continua sendo exatamente a alíquota do total.
+- **Zero não vira dificuldade de graça**: qualquer um dos números zerado faz `custoDificuldade` devolver `null`, e aí o **orçamento inteiro fica retido** com aviso âmbar nas duas colunas. Dificuldade escolhida que não entra no preço sairia mais barata que o serviço, em silêncio.
+- *Simples* é a linha de base e **nunca cobra nada** — não é "nível 1 com um minutinho", é zero. Quem nunca mexer na caixa paga exatamente o que pagava antes.
+
+**Os minutos são medida, não dinheiro**: os três campos `dificuldade*Min` entraram em `isMeasurementField` nos **dois** lugares (`ConfigSection.tsx` e `configUtils.ts`), senão apareceriam como "R$ 3,00". `acabamentoHora` fica **fora** dessa lista de propósito — é R$/hora, é moeda.
+
+**Não entrou no "Adesivo corte contorno"** (`blackout`) nem nos impressos: ali o corte segue o contorno do desenho, não há vazado para limpar. Se o Étto quiser, é só somar o id ao conjunto.
+
+Conferido na interface: Refletivo 0,60×0,30 × 20 un a R$130/m² → simples **R$511,76** · médio **R$577,37** · complexo **R$686,72** · muito complexo **R$839,81**; 1 peça complexa **R$34,34**; complexo sem nota **R$628,00**; o impresso não tem a caixa e segue em **R$393,66**.
+- **Testes**: `.playwright/teste-dificuldade-recorte.mjs` (20 casos **sem navegador**, via esbuild: simples nunca cobra, R$60/h = R$1/min, os 5 campos zerados, minuto fracionado, R$120/h dobrando) e `.playwright/teste-dificuldade-ui.mjs` (interface: os 4 níveis no refletivo, a caixa existindo nos dois tipos do motor, e o impresso sem ela).
+
+**Defeito de teste corrigido junto**: `teste-parcelamento.mjs` contava a caixa de parcelamento e o preço em **duas chamadas separadas** ao navegador. Em Cavaletes — produto de preço fechado, que mostra valor sozinho assim que o motor responde — o preço chegava **entre as duas contagens** e o teste reprovava com "preço SEM CAIXA" **sem haver defeito na tela**. Conferido abrindo a aba 6 vezes: preço e caixa nunca aparecem um sem o outro, porque saem do mesmo `precos` no mesmo render. Hoje os dois números saem de um `evaluate` só — do mesmo instante.
+
 ## Menu agrupado: aba “Estruturas” (05/12/26)
 O menu chegou a **12 abas** e a última (Gráfica) ficava **cortada no meio da palavra** numa tela de 1450px. A faixa sempre rolou de lado, mas nada sinalizava isso — parecia defeito, não conteúdo escondido. Foi assim que o Étto viu o problema.
 

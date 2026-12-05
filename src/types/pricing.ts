@@ -35,6 +35,32 @@ export interface AdesivoConfig {
   // adesivos de recorte (1 cor, 2 cores e refletivo). Editável em Configurações;
   // some para os demais tipos.
   mascaraTransferenciaM2: number;
+  /*
+   * DIFICULDADE DO RECORTE (05/12/26, a pedido do Étto depois de um trabalho
+   * de 20 adesivos de um logo cheio de letras).
+   *
+   * O preço por m² (e o do motor) cobre o vinil e o corte, que dependem da
+   * ÁREA. Mas limpar (weeding) e mascarar dependem do número de detalhes, não
+   * do tamanho: dois adesivos de 60×30 cm, um com uma palavra e outro com um
+   * logo de 90 caracteres, gastam a mesma chapa e tempos de bancada muito
+   * diferentes. Por isso a dificuldade entra como TEMPO, não como
+   * multiplicador do preço cheio — multiplicar o total encareceria o vinil,
+   * que não fica mais caro porque o desenho é difícil.
+   *
+   * Custo = minutos do nível × quantidade ÷ 60 × `acabamentoHora`.
+   *
+   * O nível "Simples" é SEMPRE zero e não tem campo: é a linha de base que o
+   * preço por m² já cobre. Um "simples" configurável convidaria a cobrar duas
+   * vezes a mesma bancada.
+   */
+  /** R$ por hora de bancada (limpeza e mascaramento) do recorte */
+  acabamentoHora: number;
+  /** minutos extras POR PEÇA no nível Médio */
+  dificuldadeMedioMin: number;
+  /** minutos extras POR PEÇA no nível Complexo */
+  dificuldadeComplexoMin: number;
+  /** minutos extras POR PEÇA no nível Muito complexo */
+  dificuldadeMuitoComplexoMin: number;
   // Lista editável de tipos de adesivo (nome, descrição, preço e ordem),
   // gerenciada em Configurações. Semeada por migrateConfig a partir dos campos
   // acima (preserva preços já salvos). A calculadora renderiza a partir dela.
@@ -378,6 +404,16 @@ export const defaultConfig: PricingConfig = {
     imaCarroAdesivado: 420.0,
     notaFiscalPercentual: 20.0,
     mascaraTransferenciaM2: 30.0,
+    /*
+     * ⚠️ Os cinco números abaixo são PREMISSA minha, não dado do Étto —
+     * é o primeiro lugar onde mexer se o preço sair torto.
+     * A R$60/h cada minuto vale R$1, então "8 min" é "R$8 por peça": foi
+     * escolhido assim de propósito, para ele conferir de cabeça.
+     */
+    acabamentoHora: 60.0,
+    dificuldadeMedioMin: 3.0,
+    dificuldadeComplexoMin: 8.0,
+    dificuldadeMuitoComplexoMin: 15.0,
   },
   lona: {
     bannerSemAcabamento: 100.0,

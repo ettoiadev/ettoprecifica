@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF_MOTOR, AdesivoConfig } from '../../types/pricing';
 import { supabase } from '../../lib/supabase/client';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
@@ -9,6 +9,13 @@ import { CalcCheckbox, OptionChip, selectClass } from './CalcControls';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { useParcelamento, ParcelamentoBox } from './Parcelamento';
+import {
+  DificuldadeBox,
+  NivelDificuldade,
+  custoDificuldade,
+  dificuldadeIncompleta,
+  DIFICULDADE_LABEL,
+} from './DificuldadeRecorte';
 import { toast } from 'sonner';
 
 // Painel de Adesivo de RECORTE precificado pelo MOTOR da skill (calc_adesivo_recorte
@@ -55,6 +62,13 @@ interface Props {
   cores: 1 | 2;
   // Rótulo do tipo (vem da lista editável), usado na descrição/cópia.
   titulo: string;
+  /*
+   * Só para o nível de dificuldade do recorte: o PREÇO continua vindo
+   * inteiro do motor. A bancada (limpar/mascarar) é calculada aqui e somada
+   * por fora, como a pintura da Letra Caixa — o app não recalcula nada que a
+   * skill já devolveu.
+   */
+  config: AdesivoConfig;
 }
 
 const USO_LABEL: Record<string, string> = {
@@ -66,7 +80,7 @@ const USO_LABEL: Record<string, string> = {
 const num = (v: number | string | undefined | null): number => Number(v ?? 0);
 
 
-const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo }) => {
+const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config }) => {
   const [materiais, setMateriais] = useState<Material[]>([]);
   const [produto, setProduto] = useState<string>('');
   const [modo, setModo] = useState<'medida' | 'linear'>('medida');
@@ -77,6 +91,7 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo }) => {
   // Aproveitamento do vinil fixo em 100% (a pedido do Étto) — sem opções na UI.
   const percentual = 100;
   const [comMascara, setComMascara] = useState<boolean>(false);
+  const [dificuldade, setDificuldade] = useState<NivelDificuldade>('simples');
   const [produtoCor2, setProdutoCor2] = useState<string>('');
   const [percentualCor2, setPercentualCor2] = useState<number>(90);
   const [incluirNota, setIncluirNota] = useState<boolean>(true);
@@ -167,17 +182,34 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo }) => {
 
   // preco_final/preco_final_com_nota já vêm prontos do motor (mínimo de projeto e
   // escolha do motor já aplicados lá). final = escolha da caixa de NF.
+  const custoBancada = custoDificuldade(config, dificuldade, qtd);
+  /*
+   * Dificuldade escolhida que não vira preço sairia mais barata que o serviço,
+   * em silêncio. Então o orçamento fica retido até os números existirem.
+   */
+  const bancadaIncompleta = dificuldadeIncompleta(config, dificuldade, qtd);
+
   const precos = useMemo(() => {
-    if (!result) return null;
-    const semNota = num(result.preco_final);
-    const comNota = num(result.preco_final_com_nota);
+    if (!result || bancadaIncompleta) return null;
+    /*
+     * A bancada entra DEPOIS do motor, nunca dentro: `preco_final` já vem com
+     * mínimo de projeto e escolha de motor aplicados lá, e mexer nisso seria
+     * recalcular preço da skill. Na versão com nota ela leva a alíquota DO
+     * MOTOR (9,31%), que é a mesma embutida em `preco_final_com_nota` — assim
+     * o desconto de "sem nota" continua sendo exatamente a alíquota do total.
+     */
+    const bancada = custoBancada?.total ?? 0;
+    const semNota = num(result.preco_final) + bancada;
+    const comNota =
+      num(result.preco_final_com_nota) + bancada * (1 + ALIQUOTA_NF_MOTOR / 100);
     return {
       semNota,
       comNota,
       descontoNota: comNota - semNota,
+      bancada,
       final: incluirNota ? comNota : semNota,
     };
-  }, [result, incluirNota]);
+  }, [result, incluirNota, custoBancada, bancadaIncompleta]);
 
   const materiaisPorUso = useMemo(() => {
     const grupos: Record<string, Material[]> = {};
@@ -211,7 +243,9 @@ ${parc.linhaCopia}` : ''}`;
   const handleAddCotacao = () => {
     if (!result || !precos || !result.produto_encontrado) return;
     addItem({
-      descricao: `${titulo} ${medidaTexto}${comMascara ? ' + máscara' : ''}`,
+      descricao: `${titulo} ${medidaTexto}${comMascara ? ' + máscara' : ''}${
+        dificuldade === 'simples' ? '' : ` · recorte ${DIFICULDADE_LABEL[dificuldade].toLowerCase()}`
+      }`,
       precoSemNota: precos.semNota,
       precoComNota: precos.comNota,
     });
@@ -362,6 +396,13 @@ ${parc.linhaCopia}` : ''}`;
           Máscara de transferência (papel)
         </CalcCheckbox>
 
+        <DificuldadeBox
+          config={config}
+          nivel={dificuldade}
+          onChange={setDificuldade}
+          quantidade={qtd}
+        />
+
         <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
           Emitir com nota fiscal
         </CalcCheckbox>
@@ -432,6 +473,15 @@ ${parc.linhaCopia}` : ''}`;
                       <span>{formatCurrency(num(result.custo_registro_2cores))}</span>
                     </div>
                   </>
+                )}
+                {precos.bancada > 0 && custoBancada && (
+                  <div className="flex justify-between text-sm text-gray-600">
+                    <span>
+                      Recorte {DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()} (
+                      {custoBancada.minutosPeca.toLocaleString('pt-BR')} min/peça):
+                    </span>
+                    <span>{formatCurrency(precos.bancada)}</span>
+                  </div>
                 )}
                 {result.usa_mascara && (
                   <div className="flex justify-between text-sm text-gray-600">

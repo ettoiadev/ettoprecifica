@@ -73,10 +73,19 @@ for (const tab of TABS) {
   const p = await b.newPage({ viewport: { width: 1440, height: 1200 } });
   await p.goto(`http://localhost:8080/dev-preview.html?tab=${tab}`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(250);
-  const estado = async () => ({
-    caixa: await p.locator('#parcelas-cartao').count(),
-    preco: await p.locator('.text-3xl').count(),
-  });
+  /*
+   * Os dois numeros tem que sair do MESMO instante. Contar em duas chamadas
+   * separadas reprovava Cavaletes de vez em quando: e produto de preco fechado,
+   * o motor responde sozinho, e o preco chegava ENTRE as duas contagens --
+   * "preco SEM CAIXA" sem haver defeito na tela (conferido abrindo a aba 6
+   * vezes: preco e caixa nunca aparecem um sem o outro, porque saem do mesmo
+   * `precos` no mesmo render).
+   */
+  const estado = () =>
+    p.evaluate(() => ({
+      caixa: document.querySelectorAll('#parcelas-cartao').length,
+      preco: document.querySelectorAll('.text-3xl').length,
+    }));
   const antes = await estado();
   // preenche o que houver de medida para fazer aparecer preco
   const campos = await p.locator('input[type=number]').all();

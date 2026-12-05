@@ -31,6 +31,8 @@ const TESTES = [
   ['teste-laser-adesivo.mjs', [], true],
   ['teste-grafica.mjs', [], true],
   ['teste-menu-estruturas.mjs', [], true],
+  ['teste-dificuldade-recorte.mjs', [], true],
+  ['teste-dificuldade-ui.mjs', [], true],
   ['teste-folgas.mjs', [], false],
   ['teste-sobreposicao.mjs', [], false],
   ['teste-encaixe-ui.mjs', [], false],

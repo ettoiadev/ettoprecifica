@@ -24,6 +24,15 @@ export const settingsConfig: ConfigSectionData[] = [
     section: 'adesivo',
     fields: [
       { key: 'mascaraTransferenciaM2', label: 'Máscara de transferência (recorte)', unit: 'm²' },
+      /*
+       * Dificuldade do recorte: tempo de bancada (limpar/mascarar) por peça,
+       * em MINUTOS, vezes o valor/hora. "Simples" não tem campo — é zero por
+       * definição, a linha de base que o preço por m² já cobre.
+       */
+      { key: 'acabamentoHora', label: 'Bancada do recorte — valor por hora', unit: 'h' },
+      { key: 'dificuldadeMedioMin', label: 'Dificuldade Médio', unit: 'min/peça' },
+      { key: 'dificuldadeComplexoMin', label: 'Dificuldade Complexo', unit: 'min/peça' },
+      { key: 'dificuldadeMuitoComplexoMin', label: 'Dificuldade Muito complexo', unit: 'min/peça' },
     ],
   },
   {
