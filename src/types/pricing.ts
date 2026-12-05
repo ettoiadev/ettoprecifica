@@ -553,7 +553,7 @@ export const defaultConfig: PricingConfig = {
        */
       { id: 'sedaAvulso', label: 'Papel seda impresso 60 × 50 cm — até 24 folhas', description: '0,30 m² por folha · tiragem pequena', price: 4.0, unit: 'folha', category: 'Papel seda' },
       { id: 'seda25', label: 'Papel seda impresso 60 × 50 cm — 25 a 99 folhas', description: '0,30 m² por folha', price: 3.0, unit: 'folha', category: 'Papel seda' },
-      { id: 'seda100', label: 'Papel seda impresso 60 × 50 cm — 100 ou mais', description: '100 folhas = 1 bobina inteira de 50 m', price: 2.0, unit: 'folha', category: 'Papel seda' },
+      { id: 'seda100', label: 'Papel seda impresso 60 × 50 cm — 100 ou mais', description: '100 folhas = 1 bobina inteira de 50 m', price: 1.5, unit: 'folha', category: 'Papel seda' },
     ],
     rolo: [
       { id: 'sulfite90', label: 'Sulfite 90g', description: 'projeto, rascunho, pôster simples', price: 28.0, unit: 'm²' },
@@ -571,11 +571,11 @@ export const defaultConfig: PricingConfig = {
       { id: 'sedaRolo', label: 'Papel seda impressa — rolo 60 cm', description: '1 m linear = 0,60 m² = R$ 6,00', price: 10.0, unit: 'm²' },
       /*
        * Sem esta linha, a bobina inteira saía MAIS CARA pelo rolo (50 m =
-       * 30 m² × R$10 = R$300) do que pelas 100 folhas que ela rende (R$200) —
-       * mesmo papel, mesmo trabalho, dois preços. R$6,67/m² × 0,30 m² dá
-       * exatamente os R$2,00 da faixa de 100 folhas.
+       * 30 m² × R$10 = R$300) do que pelas 100 folhas que ela rende — mesmo
+       * papel, mesmo trabalho, dois preços. R$5,00/m² × 0,30 m² dá
+       * exatamente os R$1,50 da faixa de 100 folhas, sem desvio de centavos.
        */
-      { id: 'sedaRoloVolume', label: 'Papel seda impressa — rolo 60 cm, acima de 20 m', description: '1 m linear = R$ 4,00 · bate com a faixa de 100 folhas', price: 6.67, unit: 'm²' },
+      { id: 'sedaRoloVolume', label: 'Papel seda impressa — rolo 60 cm, acima de 20 m', description: '1 m linear = R$ 3,00 · bate com a faixa de 100 folhas', price: 5.0, unit: 'm²' },
     ],
     dobraTecnicaFolha: 1.5,
     /*

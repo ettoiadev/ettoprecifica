@@ -113,6 +113,24 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Custo de tinta REAL do parque de máquinas (05/12/26)
+Informado pelo Étto. Serve de referência para conferir margem — **não é config, e o app não calcula preço por custo**: a tabela da aba Gráfica foi montada por preço de MERCADO, e o custo só diz se a margem fecha.
+
+**Epson SureColor T3170x** — bulk com tinta **pigmentada Melani (RJET)**, **R$160/litro = R$0,16/mL**. É a máquina de produção de tudo nessa aba.
+
+**Consumo por m²**: a Epson não publica mL/m² (diz só que "varia"). Os números abaixo saem de uma apresentação técnica da linha T-Series que traz **três trabalhos de exemplo em 6 sq ft (0,5574 m²): 0,63 / 1,08 / 5,17 mL** — dividindo pela área:
+| cobertura | mL/m² | custo |
+|---|---|---|
+| traço / CAD P&B | 1,13 | **R$ 0,18/m²** |
+| colorida de projeto | 1,94 | **R$ 0,31/m²** |
+| cobertura cheia (pôster/foto) | 9,27 | **R$ 1,48/m²** |
+
+⚠️ **São trabalhos de exemplo, não rendimento garantido.** A própria máquina registra tinta e área por trabalho (e o histórico completo fica no **Epson LFP Accounting Tool**) — é de lá que sai o número real, se algum dia a margem apertar.
+
+**A tinta é pequena perto do papel, e isso é a conclusão útil.** Conferindo a tabela inteira com esses números, a venda fica entre **4,8× e 17,7×** o insumo — as mais magras são A3 couché (4,8×), foto premium 260g (4,9×) e A4 couché (5,3×); as mais gordas, A4/A3 sulfite (17,7× e 16,0×), onde o que limita é o tempo de balcão, não o material. **Nenhum preço precisou mudar por causa disso** — exceto o papel seda (abaixo).
+
+**Epson L1250** (tinta original Epson, refil T544 de 65 mL a ~R$55–60 = **~R$0,85/mL**): **5,3× mais cara por mL** que a Melani. Não é alternativa de custo — tudo que couber na T3170x sai mais barato nela. O L1250 serve de **reserva** e para não prender a plotter num A4 avulso. ⚠️ A tinta dele é **corante, não pigmentada**: não é resistente à água nem à luz como a da T3170x — não usar em etiqueta adesiva, nada que seja manuseado ou que vá para fora.
+
 ## Papel seda com custo real, 60 × 50 cm (05/12/26)
 O Étto comprou a **bobina 600 mm × 50 m × 40 g por R$45** no Mercado Livre e pediu o preço de venda. Substituiu a semente anterior da aba Gráfica.
 
@@ -126,14 +144,14 @@ O Étto comprou a **bobina 600 mm × 50 m × 40 g por R$45** no Mercado Livre e 
 **Por que não dá para copiar o preço do concorrente.** O anúncio do ML vende 100 folhas 50×60 personalizadas por **R$90,99 (R$0,91/folha)**, caindo para R$0,815/folha em 15 unidades. Isso é impressão em escala (offset/flexo), não plotter folha a folha: a R$0,91 sobram R$0,46/folha para tinta, máquina e mão de obra. **O diferencial dele não é volume, é tiragem pequena no mesmo dia, sem mínimo** — o ML exige lote e entrega em dias.
 
 **São TRÊS itens na lista, não uma regra de quantidade.** Nenhuma aba deste app tem faixa de preço; o vendedor escolhe a faixa no chip, igual a qualquer outro item. Isso evita inventar a primeira regra de faixa do sistema por causa de um produto só.
-- até 24 folhas **R$4,00** · 25 a 99 **R$3,00** · 100 ou mais **R$2,00**
-- por m²: rolo 60 cm **R$10,00/m²** (= R$6,00 o metro linear) e **acima de 20 m R$6,67/m²** (= R$4,00 o metro)
+- até 24 folhas **R$4,00** · 25 a 99 **R$3,00** · 100 ou mais **R$1,50**
+- por m²: rolo 60 cm **R$10,00/m²** (= R$6,00 o metro linear) e **acima de 20 m R$5,00/m²** (= R$3,00 o metro)
 
-**A faixa de volume do rolo existe por um defeito real que a conferência pegou**: sem ela, a bobina inteira saía **R$300 pelo rolo** (30 m² × R$10) e **R$200 pelas 100 folhas que ela rende** — mesmo papel, mesmo trabalho, dois preços. R$6,67/m² × 0,30 m² dá exatamente os R$2,00 da faixa de 100. Os 10 centavos de diferença no total são o arredondamento de 20/3.
+**A faixa de volume do rolo existe por um defeito real que a conferência pegou**: sem ela, a bobina inteira saía **R$300 pelo rolo** (30 m² × R$10) e bem menos pelas 100 folhas que ela rende — mesmo papel, mesmo trabalho, dois preços. Hoje R$5,00/m² × 0,30 m² dá exatamente os R$1,50 da faixa de 100, e os dois caminhos fecham no mesmo centavo (R$164,02 com nota).
 
-**Margem na faixa mais apertada** (100 folhas a R$2,00): R$200 de receita, R$45 de papel, ~R$30 de tinta estimada → **~R$125 bruto** por cerca de 1,5 h entre impressão e corte. ⚠️ **O custo de tinta é estimativa minha** (logo leve, cobertura baixa, tinta T49H de 140 mL) — não foi medido na máquina.
+**A faixa de 100 caiu de R$2,00 para R$1,50 quando a tinta virou número real** (05/12/26, ver seção acima). Eu tinha estimado ~R$30 de tinta por bobina; com os R$0,16/mL da Melani e cobertura de logo, são **R$9,30**. A bobina custa **R$54,30** (R$45 de papel + R$9,30 de tinta) e rende 100 folhas — **R$0,54 por folha**. A R$1,50 a folha, 100 folhas dão **R$95,70 de bruto** por ~1,5 h de impressão e corte, e o preço encosta no ML (R$150 contra R$91, com entrega no mesmo dia). O rolo de volume caiu junto, para **R$5,00/m²** — que é exatamente R$1,50 na folha de 0,30 m², **sem o desvio de centavos** que os R$6,67 deixavam.
 
-**Teste**: `.playwright/teste-grafica.mjs` confere as três faixas e prova que rolo e folha fecham no mesmo valor (100 folhas R$218,70 · a mesma bobina pelo rolo R$218,81 · 3 m de rolo = 6 folhas da faixa do meio R$19,68).
+**Teste**: `.playwright/teste-grafica.mjs` confere as três faixas e prova que rolo e folha fecham no mesmo valor (100 folhas **R$164,02** · a mesma bobina pelo rolo **R$164,02** · 3 m de rolo = 6 folhas da faixa do meio R$19,68).
 
 ## Aba Gráfica — gráfica rápida na Epson SureColor T3170x (05/12/26)
 A pedido do Étto, que comprou a máquina. Aba nova **Gráfica** (`grafica`), preço **MANUAL** editável em **Configurações > Produtos > Gráfica**. `GraficaCalculator.tsx` + `GraficaConfig` em `pricing.ts`. **Sem deslocamento** — é serviço de balcão, o cliente retira.
@@ -151,7 +169,7 @@ Os dois caminhos são **coerentes de propósito**: a A1 colorida custa R$14 a fo
 - Por m²: sulfite 90g 28,00 · foto glossy 180g 75,00 · foto matte 108g 80,00 · foto premium 260g 130,00 · adesivo fotográfico 130g 110,00 · adesivo vinil 90,00.
 
 **⚠️ Duas coisas para o Étto decidir:**
-- **Papel seda ganhou preço real em 05/12/26 — ver seção abaixo.** A gramatura (40 g/m², não os ~20 g/m² do seda comum) e o custo vieram da bobina que o Étto comprou. **Imprimir nessa gramatura continua sendo risco de alimentação e de borrão** — precisa de teste na máquina antes do primeiro pedido.
+- **Papel seda ganhou preço real em 05/12/26 — ver seção abaixo**, e a tinta também (R$0,16/mL da Melani). A gramatura (40 g/m², não os ~20 g/m² do seda comum) e o custo vieram da bobina que o Étto comprou. **Imprimir nessa gramatura continua sendo risco de alimentação e de borrão** — precisa de teste na máquina antes do primeiro pedido.
 - **Não há faixa de quantidade (v1).** Toda fonte de mercado que achei tem (Dealgrafica 1–30/31–100, Leoartes em 4 faixas), mas **nenhuma aba deste app tem faixa hoje** — todas são lineares. Somar essa dimensão aqui seria o primeiro caso e merece pedido explícito.
 
 **Decisões de preço:**

@@ -115,7 +115,7 @@ console.log('\npapel seda: as faixas por folha batem com as do rolo');
 /*
  * A bobina de 600 mm x 50 m (R$45, custo R$1,50/m2) rende EXATAMENTE 100
  * folhas de 60 x 50 cm. Se o rolo e a folha divergirem, o mesmo papel tem
- * dois precos: 100 folhas a R$2,00 = R$200, e a bobina pelo rolo tem que dar
+ * dois precos: 100 folhas a R$1,50 = R$150, e a bobina pelo rolo tem que dar
  * o mesmo. Foi por isso que a faixa 'acima de 20 m' existe.
  */
 await chip('Por folha (formato pronto)').click();
@@ -123,7 +123,7 @@ await p.waitForTimeout(300);
 await chip('100 ou mais').click();
 await p.getByLabel('Quantidade de folhas').fill('100');
 await p.waitForTimeout(500);
-confere('100 folhas a R$2,00 (= 1 bobina)', await preco(), 'R$ 218,70');
+confere('100 folhas a R$1,50 (= 1 bobina)', await preco(), 'R$ 164,02');
 
 await chip('Por medida (m²)').click();
 await p.waitForTimeout(300);
@@ -132,8 +132,8 @@ await p.getByLabel('Largura (m)').fill('0.60');
 await p.getByLabel('Altura (m)').fill('50');
 await p.getByLabel('Quantidade').fill('1');
 await p.waitForTimeout(500);
-// 30 m2 x 6,67 = 200,10 -> os 10 centavos sao o arredondamento de 20/3
-confere('a mesma bobina pelo rolo de volume', await preco(), 'R$ 218,81');
+// 30 m2 x R$5,00 = R$150, igualzinho as 100 folhas: R$5,00 x 0,30 = R$1,50 exato
+confere('a mesma bobina pelo rolo de volume', await preco(), 'R$ 164,02');
 
 await chip('Papel seda impressa — rolo 60 cm').first().click();
 await p.getByLabel('Altura (m)').fill('3');
