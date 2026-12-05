@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
 import { formatCurrency, ALIQUOTA_NF, GraficaConfig, ProductVariation } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
-import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
+import { CalcCheckbox, OptionChip, ChipProduto, TituloCategoria } from './CalcControls';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { useParcelamento, ParcelamentoBox } from './Parcelamento';
@@ -241,10 +241,10 @@ ${parc.linhaCopia}` : ''}`;
                 Nenhum item cadastrado — adicione em Configurações &gt; Produtos &gt; Gráfica.
               </span>
             ) : porFolha ? (
-              <div className="space-y-4">
+              <div className="space-y-7">
                 {grupos.map(([cat, itens]) => (
                   <div key={cat}>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">{cat}</div>
+                    <TituloCategoria>{cat}</TituloCategoria>
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
                       {itens.map((o) => (
                         <OptionChip key={o.id} onClick={() => setItemFolha(o.id)} active={itemFolha === o.id} variant="indigo">

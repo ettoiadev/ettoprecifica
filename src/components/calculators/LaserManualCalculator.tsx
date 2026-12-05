@@ -4,7 +4,7 @@ import { formatCurrency, ALIQUOTA_NF, LaserConfig, ProductVariation } from '../.
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
 import DeslocamentoField from './DeslocamentoField';
-import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
+import { CalcCheckbox, OptionChip, ChipProduto, TituloCategoria } from './CalcControls';
 import EncaixeControles from './EncaixeControles';
 import EncaixeVisual from './EncaixeVisual';
 import { useEncaixeSvg, PERFIL_LASER } from '../../hooks/useEncaixeSvg';
@@ -205,10 +205,10 @@ ${parc.linhaCopia}` : ''}`;
             {opcoes.length === 0 ? (
               <span className="text-sm text-gray-500">Nenhum material cadastrado — adicione em Configurações.</span>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-7">
                 {grupos.map(([cat, itens]) => (
                   <div key={cat}>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">{cat}</div>
+                    <TituloCategoria>{cat}</TituloCategoria>
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
                       {itens.map((o) => (
                         <OptionChip key={o.id} onClick={() => setMaterial(o.id)} active={material === o.id} variant="indigo">

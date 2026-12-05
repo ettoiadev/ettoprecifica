@@ -189,6 +189,37 @@ export const CalcCheckbox: React.FC<CalcCheckboxProps> = ({
   );
 };
 
+/**
+ * Cabeçalho de uma categoria dentro de uma lista de produtos (Laser tem 5,
+ * Gráfica tem 5).
+ *
+ * **O defeito era ritmo, não falta de cor** (medido em 05/12/26): os grupos
+ * eram separados por 16px e as linhas de chip DENTRO de um grupo por 12px.
+ * Quatro pixels de diferença — o olho não lê isso como fronteira, então a
+ * lista parecia um bloco contínuo com rótulos soltos no meio. Hoje a
+ * separação entre grupos é 28px, mais que o dobro do intervalo interno, e é
+ * essa proporção que faz a categoria existir visualmente.
+ *
+ * O filete que acompanha o rótulo dá a ele a largura da lista, deixando claro
+ * até onde a categoria vai — a chapa fina horizontal é o que marca "daqui
+ * começa outra coisa" sem acrescentar peso.
+ *
+ * **Por que NÃO uma barra colorida** (a ideia inicial do Étto): a cor neste
+ * app tem função — `primary` quer dizer "este é o item selecionado", e é a
+ * única mancha forte da tela. Uma barra colorida por categoria ou repete a
+ * mesma cor (e aí não informa nada, é decoração, que o DESIGN_SYSTEM proíbe)
+ * ou usa uma cor por categoria, e então o vendedor passa a ver cinco cores
+ * disputando com a única que de fato significa alguma coisa no orçamento.
+ */
+export const TituloCategoria: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="flex items-center gap-3 mb-3">
+    <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 shrink-0">
+      {children}
+    </span>
+    <span aria-hidden className="h-px flex-1 bg-border" />
+  </div>
+);
+
 interface SegmentadoProps<T extends string> {
   opcoes: { id: T; label: string }[];
   valor: T;

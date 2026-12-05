@@ -140,6 +140,17 @@ Pedido aberto do Étto, com autonomia sobre identidade, navegação, densidade e
 
 **Testes novos**: `.playwright/teste-layout.mjs` (chrome fixo e dentro do teto, preço visível depois de rolar 1200px, painel grudado em 768/820/1440 e **solto** em 390, colunas de chip medidas pelas faixas que o CSS Grid criou, 9 abas sem erro de console nem rolagem lateral, fonte local e um arquivo só) e `.playwright/teste-paleta.mjs` (ordenação em 26 destinos, sem navegador, **mais** a conferência na tela). Suíte rápida foi de 18 para **20 testes**.
 
+## Separação das categorias nas listas de produto (05/12/26)
+O Étto pediu "uma separação para melhor definir os tipos de materiais" nas listas com categoria (**Laser**, 3 grupos, e **Gráfica**, 5), e sugeriu **uma barra colorida**.
+
+**O defeito era ritmo, não falta de cor — e isso é mensurável.** Os grupos eram separados por **16px** (`space-y-4`) e as linhas de chip **dentro** de um grupo por **12px** (`gap-3`). Quatro pixels de diferença: o olho não lê isso como fronteira, então a lista parecia um bloco contínuo com rótulos soltos no meio. Pintar o rótulo não mudaria nada disso — continuaria sendo um limite pequeno demais, só que colorido.
+
+**`TituloCategoria`** (em `CalcControls.tsx`): rótulo + **filete** ocupando o resto da linha, e a separação entre grupos subiu para **28px**, mais que o dobro do intervalo interno. É a proporção que faz a categoria existir; o filete dá a ela a largura da lista, mostrando até onde vai. Medido na tela: 28px entre grupos contra 12px do rótulo até os chips dele.
+
+**Por que NÃO a barra colorida.** Neste app a cor tem função: `primary` quer dizer "este é o item selecionado", e é a única mancha forte da tela — foi exatamente o que a reforma de 05/12/26 acabou de arrumar, tirando o índigo que competia com ela. Uma barra por categoria ou repete a mesma cor (e aí não informa nada — é decoração, que o `DESIGN_SYSTEM` proíbe) ou usa uma cor por categoria, e então o vendedor vê cinco cores disputando com a única que significa algo no orçamento.
+
+**Nenhum teste precisou mudar**, inclusive `teste-grafica.mjs`, que endereça chip por (categoria, rótulo) lendo `previousElementSibling.textContent`: o filete é um `<span>` vazio, então o texto do cabeçalho continua sendo só o nome da categoria.
+
 ## Lista da Gráfica reorganizada (05/12/26)
 O Étto olhou o bloco de impressão e pediu para organizar melhor, sugerindo **ordenar da gramatura menor para a maior**. A ordem ficou a **escada de preço** (decisão dele, consultado entre as duas), mas o diagnóstico mudou: o problema não era a ordem.
 
