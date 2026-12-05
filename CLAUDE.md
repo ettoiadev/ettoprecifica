@@ -113,6 +113,37 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Custo do papel CONFERIDO no site da MLPrint (05/12/26)
+O Étto perguntou se os custos de papel batiam com a venda. **Fui ler o site** em vez de repetir a anotação — e três coisas estavam erradas. Bobinas de **610 mm**, preço à vista/Pix:
+
+| bobina | preço | m² | **R$/m²** |
+|---|---|---|---|
+| Sulfite 75g 610×50m | 59,50 | 30,5 | **1,95** |
+| Sulfite 90g 610×50m | 67,70 | 30,5 | **2,22** |
+| Couché 210g 610×30m | 219,33 | 18,3 | **11,99** |
+| Foto glossy 180g 610×30m | 197,50 | 18,3 | **10,79** |
+| Foto matte 108g 610×30m | 208,40 | 18,3 | **11,39** ⚠️ indisponível |
+| Foto microporoso 260g 610×30m | 463,07 | 18,3 | **25,30** |
+| Sulfite adesivo acetinado 145g 610×30m | 197,99 | 18,3 | **10,82** |
+| Couché adesivo 158g 610×50m | 418,35 | 30,5 | **13,72** |
+| Foto adesivo matte 108g 610×30m | 260,76 | 18,3 | **14,25** |
+| Foto adesivo glossy 130g 610×30m | 300,70 | 18,3 | **16,43** |
+| Vinil branco fosco 610×20m | 615,08 | 12,2 | **50,42** |
+| Papel seda 50g 610×90m | 101,90 | 54,9 | **1,86** |
+
+**“X 2"” no nome do produto é o TUBETE, não pacote com 2.** Era a dúvida que motivou a conferência. As fichas dizem “Tubo interno: 2 polegadas” / “Tubete com 2 polegadas de diâmetro”, há itens com `X 3"`, e o único kit de verdade da loja é escrito **“KIT 2 UNIDADES”** por extenso. Ou seja, os preços já eram por bobina — esse ponto estava certo.
+
+**O que estava errado:**
+1. **Couché 170g não existe em bobina de 610 mm.** O que a loja vende é **210g**. Os itens A4/A3 nomeavam um papel que ele não tem como comprar; relabelados para 210g e repreçados (A4 R$3,00→**R$4,00**, A3 R$5,50→**R$7,00**), porque 210g é papel encorpado, quase cartão, e a R$3,00 a margem era **3,9×** — a mais magra da tabela.
+2. **Foto glossy 180g custa R$197,50, não R$161,10.** O valor anterior era **preço promocional** (15% sobre R$189,49) pego numa busca. Custo real **R$10,79/m²** em vez de R$8,80. A R$75/m² ainda dá 6,1× — **preço mantido**.
+3. **Matte 108g está indisponível** na loja (“Ops! Esse produto encontra-se indisponível”, sem preço). O item continua na tabela com aviso na descrição — ele pode comprar em outro lugar.
+
+**O vinil saiu da aba** (era `adesivoVinil`, R$90/m²). A bobina custa **R$50,42/m²**: R$90 dava **1,7×**, contra 4,6× do penúltimo item da tabela. E adesivo impresso **já é produto da aba Adesivos** (R$100–150/m², no processo certo) — manter os dois seria dois preços para o mesmo serviço em abas diferentes. No lugar entrou **Papel adesivo acetinado 145g a R$70/m²** (custo R$10,82, 5,7×), que é o adesivo que de fato sai desta máquina: base papel, tinta aquosa.
+
+**O papel seda dele continua sendo a melhor compra**: os R$45 da bobina 600×50m×40g no Mercado Livre dão **R$1,50/m²**, abaixo dos R$1,86/m² do seda 50g de 610×90m da MLPrint. A faixa de preço não mudou.
+
+⚠️ Preço de loja muda. Esta tabela é de **05/12/26** e serve para conferir margem, não como valor corrente — reconferir antes de mexer em preço por causa de custo.
+
 ## Custo de tinta REAL do parque de máquinas (05/12/26)
 Informado pelo Étto. Serve de referência para conferir margem — **não é config, e o app não calcula preço por custo**: a tabela da aba Gráfica foi montada por preço de MERCADO, e o custo só diz se a margem fecha.
 

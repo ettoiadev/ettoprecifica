@@ -518,10 +518,10 @@ export const defaultConfig: PricingConfig = {
     folhas: [
       // --- Impressão em formato de escritório (o que mais sai no balcão) ---
       { id: 'a4Sulfite', label: 'Impressão A4 — sulfite 90g', description: 'colorida, papel comum', price: 2.5, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a4Couche', label: 'Impressão A4 — couché 170g', description: 'papel brilho, mais corpo', price: 3.0, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a4Couche', label: 'Impressão A4 — couché 210g', description: 'papel brilho encorpado, quase cartão', price: 4.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a4Foto', label: 'Impressão A4 — fotográfico 180g', description: 'foto glossy', price: 5.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a3Sulfite', label: 'Impressão A3 — sulfite 90g', description: 'colorida, papel comum', price: 4.5, unit: 'folha', category: 'Impressão A4 / A3' },
-      { id: 'a3Couche', label: 'Impressão A3 — couché 170g', description: 'papel brilho, mais corpo', price: 5.5, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a3Couche', label: 'Impressão A3 — couché 210g', description: 'papel brilho encorpado, quase cartão', price: 7.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a3Foto', label: 'Impressão A3 — fotográfico 180g', description: 'foto glossy', price: 9.0, unit: 'folha', category: 'Impressão A4 / A3' },
       { id: 'a3PlusFoto', label: 'Impressão A3+ — fotográfico 180g', description: '32,9 × 48,3 cm (limite da bandeja)', price: 12.0, unit: 'folha', category: 'Impressão A4 / A3' },
       // --- Etiquetas adesivas (foco inicial do Étto) ---
@@ -558,10 +558,22 @@ export const defaultConfig: PricingConfig = {
     rolo: [
       { id: 'sulfite90', label: 'Sulfite 90g', description: 'projeto, rascunho, pôster simples', price: 28.0, unit: 'm²' },
       { id: 'fotoGlossy180', label: 'Fotográfico glossy 180g', description: 'brilho, uso geral', price: 75.0, unit: 'm²' },
-      { id: 'fotoMatte108', label: 'Fotográfico matte 108g', description: 'fosco, sem reflexo', price: 80.0, unit: 'm²' },
+      { id: 'fotoMatte108', label: 'Fotográfico matte 108g', description: 'fosco, sem reflexo · conferir estoque do fornecedor', price: 80.0, unit: 'm²' },
       { id: 'fotoPremium260', label: 'Fotográfico premium 260g', description: 'microporoso, alta qualidade', price: 130.0, unit: 'm²' },
       { id: 'adesivoFoto130', label: 'Adesivo fotográfico 130g', description: 'autoadesivo brilho', price: 110.0, unit: 'm²' },
-      { id: 'adesivoVinil', label: 'Adesivo vinil', description: 'para recorte e aplicação', price: 90.0, unit: 'm²' },
+      /*
+       * O vinil branco fosco de jato de tinta foi REMOVIDO daqui em 05/12/26,
+       * na conferência dos preços reais da MLPrint. Dois motivos:
+       *  - a bobina 610 mm × 20 m custa R$615,08 = **R$50,42/m²**, e os R$90/m²
+       *    que estavam aqui davam 1,7× o insumo — o item mais magro da tabela
+       *    por larga margem (o penúltimo era 4,6×);
+       *  - adesivo impresso JÁ é produto da aba **Adesivos** (R$100–150/m²),
+       *    feito no processo certo. Dois preços para o mesmo serviço em duas
+       *    abas é exatamente o que esta tabela existe para evitar.
+       * No lugar entrou o papel adesivo, que é o adesivo que de fato sai desta
+       * máquina (base papel, tinta aquosa) e custa R$10,82/m².
+       */
+      { id: 'adesivoAcetinado145', label: 'Papel adesivo acetinado 145g', description: 'base papel, para etiqueta e rótulo', price: 70.0, unit: 'm²' },
       /*
        * Papel seda em rolo, cobrado por m² como os demais. Com a bobina de
        * 60 cm, 1 metro linear = 0,60 m² = R$6,00 — que é o mesmo que 2 folhas
