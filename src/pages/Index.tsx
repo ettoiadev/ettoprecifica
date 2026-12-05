@@ -11,6 +11,7 @@ import LuminosoCalculator from '../components/calculators/LuminosoCalculator';
 import LaserManualCalculator from '../components/calculators/LaserManualCalculator';
 import DtfManualCalculator from '../components/calculators/DtfManualCalculator';
 import CavaletesCalculator from '../components/calculators/CavaletesCalculator';
+import GraficaCalculator from '../components/calculators/GraficaCalculator';
 import SettingsPanel from '../components/SettingsPanel';
 import GuiaPanel from '../components/guia/GuiaPanel';
 import ModernHeader from '../components/ModernHeader';
@@ -135,6 +136,7 @@ const Index = () => {
       'laser': 'Calculadora de Laser',
       'dtf': 'Calculadora de DTF',
       'cavaletes': 'Calculadora de Cavaletes',
+      'grafica': 'Calculadora de Gráfica Rápida',
     };
     return titles[activeTab];
   };
@@ -163,6 +165,8 @@ const Index = () => {
         return <DtfManualCalculator config={config.dtf} />;
       case 'cavaletes':
         return <CavaletesCalculator />;
+      case 'grafica':
+        return <GraficaCalculator config={config.grafica} />;
       default:
         return <AdesivosCalculator config={config.adesivo} etiquetasConfig={config.etiquetas} />;
     }

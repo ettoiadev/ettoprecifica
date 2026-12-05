@@ -8,7 +8,7 @@
 // site publicado e atrapalhando justamente quem confere um Preview Deploy.
 import { chromium } from 'playwright';
 
-const TABS = ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes'];
+const TABS = ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes','grafica'];
 const LARGURAS = [[390, 'celular'], [768, 'tablet'], [1440, 'desktop']];
 const MIN_CAMPO = 100; // px: abaixo disso "0.00" fica apertado para o dedo
 const b = await chromium.launch();

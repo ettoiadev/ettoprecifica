@@ -46,6 +46,15 @@ const LIST_MANAGERS: Record<string, ListManagerDef[]> = {
   dtf: [
     { key: 'itens', label: 'Tipos de DTF', addLabel: 'Adicionar tipo', unitDefault: 'm', showDescription: true, showReorder: true },
   ],
+  /*
+   * Gráfica tem DUAS listas: formato pronto (por folha) e material por m². São
+   * unidades de cobrança diferentes, então não cabem na mesma lista — o
+   * vendedor não saberia se R$ 28,00 é a folha ou o metro quadrado.
+   */
+  grafica: [
+    { key: 'folhas', label: 'Formatos prontos (R$ por folha)', addLabel: 'Adicionar formato', unitDefault: 'folha', showCategory: true, showDescription: true, showReorder: true },
+    { key: 'rolo', label: 'Materiais por m² (medida livre)', addLabel: 'Adicionar material', unitDefault: 'm²', showDescription: true, showReorder: true },
+  ],
 };
 
 /*

@@ -2,7 +2,7 @@
 // em vez de opinar. Campo sem nome acessivel e defeito real (leitor de tela
 // nao le, e o clique no rotulo nao foca o campo).
 import { chromium } from 'playwright';
-const TABS = ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes'];
+const TABS = ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes','grafica'];
 const b = await chromium.launch();
 const total = { campos: 0, semNome: 0 };
 const detalhe = [];

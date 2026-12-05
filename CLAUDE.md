@@ -113,6 +113,34 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Aba Gráfica — gráfica rápida na Epson SureColor T3170x (05/12/26)
+A pedido do Étto, que comprou a máquina. Aba nova **Gráfica** (`grafica`), preço **MANUAL** editável em **Configurações > Produtos > Gráfica**. `GraficaCalculator.tsx` + `GraficaConfig` em `pricing.ts`. **Sem deslocamento** — é serviço de balcão, o cliente retira.
+
+**São DUAS listas, e isso é o ponto principal.** A gráfica rápida cobra de duas formas, e juntá-las numa lista só obrigaria o vendedor a converter de cabeça — e ninguém saberia se "R$ 28,00" é a folha ou o metro quadrado:
+- **`folhas`** — formato pronto, **por FOLHA**, agrupado por categoria na tela (Impressão A4/A3 · Etiquetas adesivas · Plotagem de projeto · Diversos). É como o balcão pede: "uma A1 colorida".
+- **`rolo`** — material **por M²**, para o pedido que não cai em formato nenhum (faixa, pôster, adesivo recortado). A impressora é de rolo.
+
+Os dois caminhos são **coerentes de propósito**: a A1 colorida custa R$14 a folha, e a área da A1 (0,4995 m²) a R$28/m² de sulfite dá R$13,99. Se divergissem, o vendedor acharia dois preços para o mesmo serviço — coberto por teste.
+
+**Limite da máquina, não config**: `LARGURA_MAX_M = 0,61` (rolo de 24" / 609,6 mm; bandeja de folha avulsa até 11×17" = A3+). O aviso dispara quando os **DOIS** lados passam de 0,61 m — um lado maior é normal (é o comprimento do rolo); só quando nenhum dos dois cabe é que nem girando o arquivo a peça sai da máquina. **É aviso, não trava**: pode ser peça que vai ser emendada ou impressa fora.
+
+**Preços semeados (05/12/26) — meio de mercado em SP, não os mais baratos nem os mais caros.** Pesquisados, não inventados: plotagem A1/A0 (Live Printer, Cmyk, Ello, Alpha Art — A1 colorida R$12–16,50, A0 colorida R$16–20); A4/A3 couché (Dealgrafica, Leoartes); adesivo A4 R$12–31 e A3 R$25–34. Conferidos contra o **custo do insumo em rolo de 610 mm na ML Print**, que é onde ele compra: sulfite 75g R$1,95/m² · fotográfico 180g R$8,80/m² · matte 108g R$11,39/m² · autoadesivo 130g R$16,43/m² · microporoso 260g R$25,30/m².
+- Por folha: A4 sulfite 2,50 · couché 3,00 · foto 5,00; A3 sulfite 4,50 · couché 5,50 · foto 9,00; A3+ foto 12,00; etiqueta A4 15,00 (com recorte 22,00) e A3 25,00 (com recorte 35,00); plotagem A2 traço 7,00 / cor 9,00 · A1 traço 10,00 / cor 14,00 · A0 traço 15,00 / cor 19,00; papel seda 50×70 6,00.
+- Por m²: sulfite 90g 28,00 · foto glossy 180g 75,00 · foto matte 108g 80,00 · foto premium 260g 130,00 · adesivo fotográfico 130g 110,00 · adesivo vinil 90,00.
+
+**⚠️ Duas coisas para o Étto decidir:**
+- **Papel seda é tecnicamente duvidoso nesta máquina** e entrou como item editável para ele decidir, não como recomendação: seda é ~20 g/m², muito abaixo das gramaturas de mídia de plotter, e tinta pigmentada em papel não revestido borra. A descrição do item na tela diz "confirmar teste na máquina".
+- **Não há faixa de quantidade (v1).** Toda fonte de mercado que achei tem (Dealgrafica 1–30/31–100, Leoartes em 4 faixas), mas **nenhuma aba deste app tem faixa hoje** — todas são lineares. Somar essa dimensão aqui seria o primeiro caso e merece pedido explícito.
+
+**Decisões de preço:**
+- **Dobra técnica ABNT** (`dobraTecnicaFolha`, R$1,50/folha) só aparece na categoria **Plotagem de projeto**, e **trocar para um item de outra categoria desliga a caixa** — senão o vendedor cobraria dobra num A4, serviço que não existe. Coberto por teste.
+- **`pedidoMinimo` é 0 no padrão, de propósito.** Um piso de R$10 cravado faria toda impressão pequena sair por R$10 sem ele ter pedido — e o balcão vende A4 avulsa a R$2,50. O campo existe para ele ligar se quiser cobrar atendimento mínimo; quando liga, incide sobre o valor **sem nota** (como o mínimo da Fachada), para o desconto de "sem nota" continuar sendo exatamente a alíquota.
+- **Zero não vira impressão de graça**: item escolhido com preço zerado retém o orçamento com aviso âmbar nas duas colunas, em vez de somar R$0,00 em silêncio. Mesmo critério do adesivo do Laser e da pintura da Letra Caixa.
+- NF `ALIQUOTA_NF` **9,35%** (é preço manual), caixa ligada por padrão, cópia limpa, `ParcelamentoBox`, cotação.
+- As duas listas usam o **`CustomVariationsManager`** que já existia (`LIST_MANAGERS.grafica`, duas entradas), não um editor novo. **Não** passam por `migrateConfig`/`ITENS_BASE`: não há campos planos de preço para semear a partir deles — as listas nascem direto no `defaultConfig`, e o `deepMergeConfig` entrega a seção inteira a quem já tinha config salva.
+- Conferido na interface: A4 sulfite 1 folha **R$2,73** · 10 folhas **R$27,34** · A1 colorida **R$15,31** · com dobra **R$16,95** · 4 folhas com dobra **R$67,80** (sem nota R$62,00); por m²: sulfite 0,60×1,00 **R$18,37** · foto glossy **R$49,21** · 0,80×0,90 dispara o aviso e continua em **R$22,04**.
+- **Teste**: `.playwright/teste-grafica.mjs`. A aba também entrou nas 5 varreduras que percorrem todas as abas (smoke, auditoria-ui, celular, clique-caixa, parcelamento) — passaram a ser **12 abas**.
+
 ## Adesivo no verso na aba Laser (01/12/26)
 A pedido do Étto ("às vezes nós fazemos acrílico com adesivo no verso"). Bloco **Adesivo no verso** logo abaixo da lista de materiais: *Sem adesivo* / *Adesivo impresso* (comum, **R$90/m²**) / *Adesivo laminado* (transparente com laminação branca, **R$120/m²**). Editável em **Configurações > Produtos > Laser** (`adesivoImpressoM2`/`adesivoLaminadoM2`).
 - **Não entrou na lista `itens` de propósito.** Ali o vendedor escolhe UM material de corte; o adesivo é **adicional**, vai junto com o acrílico, não no lugar dele. Virar mais dois "materiais" na mesma lista faria escolher adesivo **desmarcar** o acrílico.

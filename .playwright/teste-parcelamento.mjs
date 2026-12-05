@@ -9,7 +9,7 @@
 // 8,28% disso sao 8,97, sobrando 99,31. A conta certa e dividir por (1 - taxa).
 import { chromium } from 'playwright';
 
-const TABS = ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes'];
+const TABS = ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes','grafica'];
 const b = await chromium.launch();
 let ruim = 0;
 

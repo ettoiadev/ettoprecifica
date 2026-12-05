@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Package, Layers, Building, Umbrella, Type, Shield, Lightbulb, Zap, Shirt, PanelTop } from 'lucide-react';
+import { FileText, Package, Layers, Building, Umbrella, Type, Shield, Lightbulb, Zap, Shirt, PanelTop, Printer } from 'lucide-react';
 interface ModernTabsProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
@@ -20,6 +20,7 @@ const ModernTabs: React.FC<ModernTabsProps> = ({
     { id: 'laser', label: 'Laser', icon: Zap },
     { id: 'dtf', label: 'DTF', icon: Shirt },
     { id: 'cavaletes', label: 'Cavaletes', icon: PanelTop },
+    { id: 'grafica', label: 'Gráfica', icon: Printer },
   ];
   return <div className="bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -257,6 +257,36 @@ export interface EtiquetasConfig {
 }
 
 /*
+ * Gráfica rápida impressa na Epson SureColor T3170x (05/12/26, a pedido do
+ * Étto, que comprou a máquina). Preço MANUAL, editável em Configurações.
+ *
+ * São DUAS listas porque a gráfica rápida cobra de duas formas, e misturá-las
+ * numa só obrigaria o vendedor a converter de cabeça:
+ *  - `folhas`: formato pronto, cobrado POR FOLHA (A4, A3, A3+, prancha de
+ *    projeto A2/A1/A0, etiqueta adesiva). É como o balcão pede: "uma A1
+ *    colorida".
+ *  - `rolo`: material cobrado por M², para medida livre (faixa, pôster,
+ *    adesivo recortado) — a impressora é de rolo, então existe pedido que não
+ *    cai em formato nenhum.
+ * Os dois preços de um mesmo papel são coerentes entre si (A1 colorida R$14 =
+ * R$28/m² de sulfite, a mesma linha da lista por m²), senão o vendedor acharia
+ * caminhos diferentes para o mesmo serviço.
+ *
+ * LARGURA MÁXIMA DE IMPRESSÃO = 0,61 m (rolo de 24" / 609,6 mm). A alimentação
+ * de folha avulsa vai até 11×17" (A3+). Isso não é config: é limite da máquina.
+ */
+export interface GraficaConfig {
+  /** itens de formato pronto, cobrados por FOLHA */
+  folhas?: ProductVariation[];
+  /** materiais cobrados por M², para medida livre */
+  rolo?: ProductVariation[];
+  /** dobra técnica da prancha de projeto (ABNT), por folha */
+  dobraTecnicaFolha: number;
+  /** piso do pedido: abaixo dele cobra-se o mínimo. Zero = sem piso. */
+  pedidoMinimo: number;
+}
+
+/*
  * Toldo (27/10/26, substituiu a aba ACM3D). Três tipos, com unidades de
  * cobrança DIFERENTES: cortina e articulado por METRO LINEAR da largura; fixo
  * por METRO QUADRADO. Preços são campos fixos (três tipos estáveis), não lista
@@ -327,6 +357,7 @@ export interface PricingConfig {
   dtf: DtfConfig;
   etiquetas: EtiquetasConfig;
   toldo: ToldoConfig;
+  grafica: GraficaConfig;
   notaFiscal: NotaFiscalConfig;
   arteFinal: ArteFinalConfig;
   cartaoCredito: CartaoCreditoConfig;
@@ -472,6 +503,58 @@ export const defaultConfig: PricingConfig = {
     precoM2: 100.0,
     minPorUnidade: 0.25,
     notaFiscalPercentual: 9.31,
+  },
+  /*
+   * Preços semeados em 05/12/26 a partir de pesquisa de mercado no estado de
+   * São Paulo (plotagem A0/A1 de Live Printer, Cmyk, Ello e Alpha Art; A4/A3
+   * couché de Dealgrafica e Leoartes; adesivo A4/A3 de lojas de São Paulo) e
+   * do custo do insumo em rolo de 610 mm na ML Print, que é onde o Étto
+   * compra: sulfite 75g R$1,95/m², fotográfico 180g R$8,80/m², matte 108g
+   * R$11,39/m², autoadesivo 130g R$16,43/m², microporoso 260g R$25,30/m².
+   * São valores de MEIO de mercado, não os mais baratos nem os mais caros —
+   * ponto de partida editável, não tabela fechada.
+   */
+  grafica: {
+    folhas: [
+      // --- Impressão em formato de escritório (o que mais sai no balcão) ---
+      { id: 'a4Sulfite', label: 'Impressão A4 — sulfite 90g', description: 'colorida, papel comum', price: 2.5, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a4Couche', label: 'Impressão A4 — couché 170g', description: 'papel brilho, mais corpo', price: 3.0, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a4Foto', label: 'Impressão A4 — fotográfico 180g', description: 'foto glossy', price: 5.0, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a3Sulfite', label: 'Impressão A3 — sulfite 90g', description: 'colorida, papel comum', price: 4.5, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a3Couche', label: 'Impressão A3 — couché 170g', description: 'papel brilho, mais corpo', price: 5.5, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a3Foto', label: 'Impressão A3 — fotográfico 180g', description: 'foto glossy', price: 9.0, unit: 'folha', category: 'Impressão A4 / A3' },
+      { id: 'a3PlusFoto', label: 'Impressão A3+ — fotográfico 180g', description: '32,9 × 48,3 cm (limite da bandeja)', price: 12.0, unit: 'folha', category: 'Impressão A4 / A3' },
+      // --- Etiquetas adesivas (foco inicial do Étto) ---
+      { id: 'etiquetaA4', label: 'Etiqueta adesiva A4', description: 'folha inteira, sem recorte', price: 15.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'etiquetaA4Recorte', label: 'Etiqueta adesiva A4 — com recorte', description: 'folha recortada no formato', price: 22.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'etiquetaA3', label: 'Etiqueta adesiva A3', description: 'folha inteira, sem recorte', price: 25.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'etiquetaA3Recorte', label: 'Etiqueta adesiva A3 — com recorte', description: 'folha recortada no formato', price: 35.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      // --- Plotagem de projeto (arquitetos/engenheiros) ---
+      { id: 'plotA2Traco', label: 'Plotagem A2 — traço', description: '42 × 59,4 cm, P&B', price: 7.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA2Cor', label: 'Plotagem A2 — colorida', description: '42 × 59,4 cm', price: 9.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA1Traco', label: 'Plotagem A1 — traço', description: '59,4 × 84,1 cm, P&B', price: 10.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA1Cor', label: 'Plotagem A1 — colorida', description: '59,4 × 84,1 cm', price: 14.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA0Traco', label: 'Plotagem A0 — traço', description: '84,1 × 118,9 cm, P&B', price: 15.0, unit: 'folha', category: 'Plotagem de projeto' },
+      { id: 'plotA0Cor', label: 'Plotagem A0 — colorida', description: '84,1 × 118,9 cm', price: 19.0, unit: 'folha', category: 'Plotagem de projeto' },
+      // --- Diversos ---
+      { id: 'papelSeda', label: 'Papel seda impresso 50 × 70 cm', description: 'papel leve: confirmar teste na máquina', price: 6.0, unit: 'folha', category: 'Diversos' },
+    ],
+    rolo: [
+      { id: 'sulfite90', label: 'Sulfite 90g', description: 'projeto, rascunho, pôster simples', price: 28.0, unit: 'm²' },
+      { id: 'fotoGlossy180', label: 'Fotográfico glossy 180g', description: 'brilho, uso geral', price: 75.0, unit: 'm²' },
+      { id: 'fotoMatte108', label: 'Fotográfico matte 108g', description: 'fosco, sem reflexo', price: 80.0, unit: 'm²' },
+      { id: 'fotoPremium260', label: 'Fotográfico premium 260g', description: 'microporoso, alta qualidade', price: 130.0, unit: 'm²' },
+      { id: 'adesivoFoto130', label: 'Adesivo fotográfico 130g', description: 'autoadesivo brilho', price: 110.0, unit: 'm²' },
+      { id: 'adesivoVinil', label: 'Adesivo vinil', description: 'para recorte e aplicação', price: 90.0, unit: 'm²' },
+    ],
+    dobraTecnicaFolha: 1.5,
+    /*
+     * Zero = SEM piso, de propósito. Gráfica rápida de balcão vende uma A4
+     * avulsa por R$2,50, e um piso de R$10 cravado aqui faria toda impressão
+     * pequena sair por R$10 sem o Étto ter pedido isso. O campo existe para
+     * ele ligar se quiser cobrar atendimento mínimo.
+     */
+    pedidoMinimo: 0.0,
   },
   toldo: {
     cortinaMetroLinear: 520.0,

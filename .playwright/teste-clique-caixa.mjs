@@ -6,7 +6,7 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch();
 let falhas = 0, total = 0;
-for (const tab of ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes']) {
+for (const tab of ['adesivos','lona','placas','fachada','toldo','letra-caixa','vidro','luminoso','laser','dtf','cavaletes','grafica']) {
   const p = await b.newPage({ viewport:{ width:1440, height:1100 } });
   await p.goto(`http://localhost:8080/dev-preview.html?tab=${tab}`, { waitUntil:'networkidle' });
   await p.waitForTimeout(350);

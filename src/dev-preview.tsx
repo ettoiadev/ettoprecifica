@@ -27,6 +27,7 @@ import LuminosoCalculator from './components/calculators/LuminosoCalculator';
 import LaserManualCalculator from './components/calculators/LaserManualCalculator';
 import DtfManualCalculator from './components/calculators/DtfManualCalculator';
 import CavaletesCalculator from './components/calculators/CavaletesCalculator';
+import GraficaCalculator from './components/calculators/GraficaCalculator';
 
 const TITLES: Record<string, string> = {
   adesivos: 'Calculadora de Adesivos',
@@ -40,6 +41,7 @@ const TITLES: Record<string, string> = {
   laser: 'Calculadora de Laser',
   dtf: 'Calculadora de DTF',
   cavaletes: 'Calculadora de Cavaletes',
+  grafica: 'Calculadora de Gráfica Rápida',
 };
 
 const Preview: React.FC = () => {
@@ -73,6 +75,8 @@ const Preview: React.FC = () => {
         return <DtfManualCalculator config={config.dtf} />;
       case 'cavaletes':
         return <CavaletesCalculator />;
+      case 'grafica':
+        return <GraficaCalculator config={config.grafica} />;
       default:
         return <AdesivosCalculator config={config.adesivo} etiquetasConfig={config.etiquetas} />;
     }

@@ -74,6 +74,18 @@ export const settingsConfig: ConfigSectionData[] = [
     ],
   },
   {
+    /*
+     * Gráfica rápida (T3170x). As duas listas de itens ficam abaixo
+     * (LIST_MANAGERS.grafica); aqui só o que não é item.
+     */
+    title: 'Gráfica',
+    section: 'grafica',
+    fields: [
+      { key: 'dobraTecnicaFolha', label: 'Dobra técnica ABNT', unit: 'folha' },
+      { key: 'pedidoMinimo', label: 'Pedido mínimo (0 = sem piso)' },
+    ],
+  },
+  {
     title: 'Toldo',
     section: 'toldo',
     fields: [
