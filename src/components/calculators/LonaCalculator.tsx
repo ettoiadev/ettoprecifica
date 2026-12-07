@@ -69,9 +69,17 @@ const LonaCalculator: React.FC<Props> = ({ config }) => {
 
   const temPreco = !!calc && calc.final > 0;
 
+  /*
+   * Sem o prefixo "Lona/Banner": os rótulos desta aba já são "Banner / Faixa",
+   * "Lona translúcida" etc., então o prefixo gerava "Lona/Banner Banner /
+   * Faixa". Era só feio enquanto a descrição ficava no carrinho, que é tela
+   * interna; passou a importar quando o carrinho ganhou "Copiar cotação"
+   * (06/12/26) e essa linha começou a sair para o cliente. As outras 14 abas
+   * já usam só o rótulo.
+   */
   const descricao = useMemo(
     () =>
-      `Lona/Banner ${opcaoSel?.label ?? ''}${laca ? ' + laca' : ''} ${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${
+      `${opcaoSel?.label ?? 'Lona'}${laca ? ' + laca' : ''} ${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${
         qtd > 1 ? ` (${qtd}un)` : ''
       }`,
     [opcaoSel, laca, larguraNum, alturaNum, qtd]

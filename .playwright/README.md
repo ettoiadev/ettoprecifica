@@ -54,6 +54,7 @@ build de produção (o `vite build` gera só `index.html`).
 | `teste-paleta.mjs` | paleta Ctrl+K: ordenação em 26 destinos (sem navegador) **e** na tela — digitar o nome tem que abrir aquela aba |
 | `teste-layout.mjs` | chrome fixo e dentro do teto de altura, preço visível depois de rolar, painel solto no celular, fonte local |
 | `teste-numero-ptbr.mjs` | separador decimal pt-BR: varre as 9 abas com medida preenchida **e** lê a cópia para o cliente da área de transferência |
+| `teste-cotacao-copia.mjs` | cópia do carrinho vazar o desconto sem nota, total ≠ soma dos itens, id de parcelas repetido na página |
 | `teste-folgas.mjs` | folga real entre peças/borda menor que a pedida |
 | `teste-sobreposicao.mjs` | peça em cima de peça (preço menor que o real) |
 | `teste-encaixe-ui.mjs` | fluxo de arquivo → encaixe → preço, ponta a ponta |

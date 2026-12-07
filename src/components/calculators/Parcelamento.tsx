@@ -106,13 +106,23 @@ const Linha: React.FC<{ rotulo: string; children: React.ReactNode; forte?: boole
   </div>
 );
 
-/** Caixa do simulador, para entrar no painel "Orçamento" das calculadoras. */
-export const ParcelamentoBox: React.FC<{ parc: Parcelamento }> = ({ parc }) => {
+/**
+ * Caixa do simulador, para entrar no painel "Orçamento" das calculadoras.
+ *
+ * `id` existe porque o carrinho de cotação fica na MESMA página da
+ * calculadora: com o id cravado, os dois <select> teriam o mesmo id e o
+ * `htmlFor` do rótulo apontaria sempre para o primeiro — clicar no rótulo do
+ * carrinho focaria o campo da calculadora, e o leitor de tela anunciaria o
+ * campo errado.
+ */
+export const ParcelamentoBox: React.FC<{ parc: Parcelamento; id?: string }> = ({
+  parc,
+  id = 'parcelas-cartao',
+}) => {
   // mesma tabela que o hook usou: cada opção da lista mostra a taxa DELA, que
   // é o que deixa o vendedor comparar antes de escolher, como na maquininha
   const taxas = useTaxasCartao();
   if (!parc.ativo) return null;
-  const id = 'parcelas-cartao';
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
       <div className="text-xs uppercase tracking-wide text-gray-500">Parcelamento no cartão</div>

@@ -113,6 +113,23 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Cópia e parcelamento no carrinho de cotação (06/12/26)
+O carrinho (`CotacaoBar`) acumula itens de qualquer aba e era **a única tela com preço sem botão de copiar** — o vendedor somava três produtos e redigitava tudo à mão no WhatsApp. Também era a única sem parcelamento, apesar de ser justamente o total que o cliente parcela.
+
+**A cópia sai LIMPA, com UM valor por item.** O carrinho mostra as duas colunas (sem nota / com nota) porque é tela **interna**: ver o desconto lado a lado é o uso dela. O que não pode é esse número sair da empresa — regra de 15/08/26, pedido explícito do Étto. Os itens vão **numerados** porque o cliente responde apontando ("tira o 2").
+
+**A caixa de nota fiscal decide qual dos dois a cópia usa**, e troca **itens e total juntos** — trocar só o total deixaria a conta do cliente sem fechar (coberto por teste).
+
+⚠️ **O rótulo NÃO anuncia a alíquota, ao contrário das calculadoras.** Numa calculadora a tela é de um produto só e a alíquota é uma — 9,35% nas manuais, 9,31% nas do motor. O carrinho junta itens das **duas famílias**, então cravar "9,35%" ali seria anunciar uma alíquota que não vale para parte da lista. É o mesmo defeito de "dois números para a mesma nota" corrigido em 11/11/26, entrando por outro lado. **O carrinho não recalcula nada**: escolhe entre os dois preços que cada aba já mandou prontos (`handleAddCotacao` sempre manda o par).
+
+**`ParcelamentoBox` ganhou um `id` opcional** — o carrinho fica na **mesma página** da calculadora, e o id estava cravado (`parcelas-cartao`). Com id repetido, clicar no rótulo do carrinho focaria o campo da calculadora e o leitor de tela anunciaria o campo errado. Os 15 pontos de uso existentes não mudaram (o padrão continua sendo o id antigo). O `CalcCheckbox` já usava `React.useId()`, então não tinha o problema.
+
+**Defeito que a própria funcionalidade revelou**: a descrição da Lona era `Lona/Banner ${label}`, e os rótulos da aba já são "Banner / Faixa" — saía **"Lona/Banner Banner / Faixa"**. Era só feio enquanto ficava no carrinho; passou a importar quando essa linha começou a sair para o cliente. As outras 14 abas já usavam só o rótulo.
+
+- **Teste**: `.playwright/teste-cotacao-copia.mjs` — monta um carrinho de 2 itens em abas diferentes e confere que a cópia não traz "nota fiscal", "desconto" nem o total sem nota; que **o total é a soma dos itens listados** nos dois modos; que o `select` de parcelas do carrinho é próprio e **nenhum id de parcelas se repete na página**; e que `6 × parcela = total` sem repasse.
+- Suíte rápida: 21 → **22 testes**.
+- **Não feito**: o carrinho ainda não mostra, por item, de qual aba veio — a descrição é o único identificador.
+
 ## Separador decimal pt-BR (06/12/26)
 Achado numa varredura que o Étto pediu. A cópia do orçamento — **o único texto do app que o cliente lê** — saía `Medida: 1.50 x 2.00 m`, com ponto. `toFixed()` do JavaScript escreve ponto sempre, independente do idioma.
 
@@ -394,7 +411,7 @@ A pedido do Étto, que usa o **InfinitePay**: o painel "Orçamento" das **14 cal
 - A caixa **só aparece quando já há preço**; sem medida preenchida, não existe.
 - Troca em lote nos 14 arquivos conferida **contando elementos antes e depois** (`<div`, `</div>`, `<Input`, `CalcCheckbox`, `<Button`): iguais em 14 de 14.
 - **Teste**: `.playwright/teste-parcelamento.mjs` — confere a conta nos dois modos contra os valores de referência dos prints, reprova se o repasse virar soma por cima, e verifica que a caixa aparece nas 11 abas (3 delas — Letra Caixa, Vidro, Luminoso — não dão preço no dev-preview porque dependem da Edge Function, que pede login; nessas o teste confirma só que a caixa fica escondida sem preço).
-- **Não feito**: o carrinho de cotação (`CotacaoBar`) soma vários itens e **não** mostra parcelamento do total. É o próximo lugar natural, se ele quiser.
+- ~~**Não feito**: o carrinho de cotação não mostra parcelamento do total.~~ **Feito em 06/12/26** — ver "Cópia e parcelamento no carrinho de cotação".
 
 ## Varredura geral de código e layout (31/10/26)
 Pedida pelo Étto ("existe alguma melhoria que precisa ser feita?"). Medida, não opinada.
@@ -535,7 +552,7 @@ Deploy de Edge Function: `POST .../v1/projects/<ref>/functions/deploy?slug=<slug
 A pedido do Étto ("não posso oferecer desconto sem Nota Fiscal aparecendo na cópia"): nos **produtos de preço manual** (Adesivos, Lona, Placas PS/ACM, Laser, DTF, Etiquetas) a NF deixou de ser um percentual editável por produto e virou uma **constante única `ALIQUOTA_NF = 9,35`** em `src/types/pricing.ts` (é a alíquota real; "sempre 9,35% embutido por padrão"). Motivo de ser constante e não config: config salva por vendedor sobrescreveria o default (deep-merge), então mudar só o default NÃO garantiria 9,35% pra quem já salvou — a constante garante igual pra todos. Se a alíquota mudar, é 1 lugar.
 - Cada calculadora manual ganhou uma **caixa "Emitir com nota fiscal (9,35%)"** (ligada por padrão). Ligada → preço = base×1,0935 (+ deslocamento, que é repasse sem NF). Desligada → remove **exatamente** a alíquota (o desconto para quem não quer nota); o valor do desconto aparece **só pra nós** no painel Orçamento ("Sem nota fiscal — desconto de R$X"). É o `incluirNota` (state) → `calc.final = incluirNota ? comNota : semNota`.
 - **Cópia do orçamento agora é limpa** (client-facing): só **produto (label) + medida + `Valor:`** — sem "com/sem nota fiscal", sem linha de desconto. O `handleCopy` de todas as 7 calculadoras manuais foi reescrito nesse formato.
-- Os campos `notaFiscalPercentual` continuam nos types/`defaultConfig` (compat de deep-merge) mas **não são mais lidos** por nenhuma calculadora nem aparecem em `settingsConfig.ts` (removidos das 7 seções). O carrinho `CotacaoBar` **continua** mostrando colunas "Sem nota"/"Com nota" — é interno (sem botão de copiar), então tudo bem.
+- Os campos `notaFiscalPercentual` continuam nos types/`defaultConfig` (compat de deep-merge) mas **não são mais lidos** por nenhuma calculadora nem aparecem em `settingsConfig.ts` (removidos das 7 seções). O carrinho `CotacaoBar` **continua** mostrando colunas "Sem nota"/"Com nota" — é interno, então tudo bem (ganhou botão de copiar em 06/12/26, e a **cópia** emite um valor só).
 - **Escopo estendido ao motor (17/09/26)**: as abas do **motor** (Fachada — depois virou manual —, ACM3D, Letra Caixa, Vidro, Luminoso, Cavaletes) ganharam o mesmo tratamento — checkbox "Emitir com nota fiscal" (ligado por padrão) + preço único + cópia limpa. Diferença: o motor já embute sua própria NF (×1,0931 ≈ **9,31%**, constante separada `ALIQUOTA_NF_MOTOR` em `pricing.ts`, distinta da `ALIQUOTA_NF` 9,35% dos manuais) — o app só escolhe entre os dois campos que a skill já retorna (`preco_final`/`preco_com_nota` ou equivalentes por aba), nunca recalcula. `handleAddCotacao` continua mandando os dois valores (semNota/comNota) pro carrinho, que ainda mostra as duas colunas internamente.
 
 ## Lona, Adesivos, Placas, Laser e DTF voltaram a ter preço MANUAL (29–30/07/26) — quebram o padrão "app só consome"

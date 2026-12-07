@@ -36,6 +36,7 @@ const TESTES = [
   ['teste-paleta.mjs', [], true],
   ['teste-layout.mjs', [], true],
   ['teste-numero-ptbr.mjs', [], true],
+  ['teste-cotacao-copia.mjs', [], true],
   ['teste-folgas.mjs', [], false],
   ['teste-sobreposicao.mjs', [], false],
   ['teste-encaixe-ui.mjs', [], false],
