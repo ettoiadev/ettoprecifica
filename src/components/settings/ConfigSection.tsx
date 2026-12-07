@@ -136,8 +136,8 @@ const ConfigSection = React.memo<ConfigSectionProps>(({ title, section, fields, 
       return true;
     }
 
-    // Todos os campos de Cartão de Crédito
-    if (sectionName === 'cartaoCredito') {
+    // Todos os campos de Cartão de Crédito e de Link de pagamento
+    if (sectionName === 'cartaoCredito' || sectionName === 'linkPagamento') {
       return true;
     }
     

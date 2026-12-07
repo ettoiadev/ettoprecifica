@@ -52,7 +52,9 @@ console.log('\nsinonimo do balcao encontra o produto certo');
 for (const [termo, esperado] of [
   ['banner', 'Lona'], ['camiseta', 'DTF'], ['acrilico', 'Laser'],
   ['plotagem', 'Gráfica'], ['letreiro', 'Letra Caixa'], ['temperado', 'Vidro'],
-  ['maquininha', 'Cartão de crédito'], ['infinitepay', 'Cartão de crédito'],
+  ['maquininha', 'Cartão de crédito (maquininha)'], ['infinitepay', 'Cartão de crédito (maquininha)'],
+  // destino proprio desde 07/12/26: a taxa do link e outra tabela
+  ['link de pagamento', 'Link de pagamento'], ['cobranca', 'Link de pagamento'],
 ]) confere(`"${termo}"`, buscar(termo)[0]?.rotulo, esperado);
 
 console.log('\nnao casa letra salteada (a armadilha do cmdk padrao)');
@@ -114,7 +116,7 @@ await buscarNaTela('maquininha');
 await p.keyboard.press('Enter');
 await p.waitForTimeout(800);
 const titulo = await p.evaluate(() => document.querySelector('h2,h3')?.innerText);
-confere('Enter em "maquininha" abre Cartao de credito', titulo, 'Cartão de crédito');
+confere('Enter em "maquininha" abre Cartao de credito', titulo, 'Cartão de crédito (maquininha)');
 await nav.close();
 
 

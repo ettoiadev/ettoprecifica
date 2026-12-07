@@ -184,7 +184,7 @@ const Index = () => {
      * calculadoras simulam parcelamento — passar prop a prop seria 14
      * assinaturas e 14 chamadas aqui, sem ganho.
      */
-    <ParcelamentoProvider taxas={config.cartaoCredito}>
+    <ParcelamentoProvider taxas={config.cartaoCredito} taxasLink={config.linkPagamento}>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <ModernHeader

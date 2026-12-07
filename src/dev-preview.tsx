@@ -15,6 +15,7 @@ import ModernTabs from './components/ModernTabs';
 import ModernCalculatorWrapper from './components/ModernCalculatorWrapper';
 import CotacaoBar from './components/CotacaoBar';
 import SettingsPanel from './components/SettingsPanel';
+import { ParcelamentoProvider } from './contexts/ParcelamentoContext';
 import GuiaPanel from './components/guia/GuiaPanel';
 import PaletaComandos from './components/PaletaComandos';
 import AdesivosCalculator from './components/calculators/AdesivosCalculator';
@@ -105,7 +106,17 @@ const Preview: React.FC = () => {
     );
   }
 
+  /*
+   * O provedor de taxas precisa existir AQUI tambem, nao so no `Index.tsx`.
+   * Sem ele o simulador caia no padrao do contexto, entao o caminho
+   * "editar a taxa em Configuracoes -> a calculadora usar a taxa nova" era o
+   * unico do app que nenhum teste conseguia percorrer: o preview mostrava
+   * sempre a tabela de fabrica, mesmo depois de salvar outra.
+   * Enquanto ninguem edita, o valor e identico ao padrao -- `config` comeca
+   * como `defaultConfig`.
+   */
   return (
+    <ParcelamentoProvider taxas={config.cartaoCredito} taxasLink={config.linkPagamento}>
     <div className="min-h-screen bg-gray-50">
       <ModernHeader
         onSettingsClick={() => { setSecaoConfig(undefined); setShowSettings(true); }}
@@ -122,6 +133,7 @@ const Preview: React.FC = () => {
       </div>
       <CotacaoBar />
     </div>
+    </ParcelamentoProvider>
   );
 };
 

@@ -387,6 +387,8 @@ export interface PricingConfig {
   notaFiscal: NotaFiscalConfig;
   arteFinal: ArteFinalConfig;
   cartaoCredito: CartaoCreditoConfig;
+  /** Mesma forma do cartão, tabela diferente — ver `linkPagamento` no defaultConfig. */
+  linkPagamento: CartaoCreditoConfig;
   instalacao: InstalacaoConfig;
 }
 
@@ -698,6 +700,39 @@ export const defaultConfig: PricingConfig = {
     taxa10x: 11.06,
     taxa11x: 11.74,
     taxa12x: 12.40,
+  },
+  /*
+   * Link de pagamento — tabela PRÓPRIA, bem mais cara que a maquininha.
+   *
+   * Não é a mesma tabela com outro nome: no 6x são 9,67% contra 8,28% da
+   * maquininha, e no 12x 16,66% contra 12,40%. Usar a tabela da maquininha
+   * numa venda por link mostraria ao vendedor um "você recebe" que não existe.
+   *
+   * Plano "1 dia útil" (D+1), Visa/Mastercard/Elo/Amex. Conferida em 07/12/26
+   * na página de taxas da InfinitePay e batida, valor a valor, contra a
+   * Calculadora de Taxas — as duas trazem a mesma sequência.
+   *
+   * ⚠️ O salto de 6x (9,67%) para 7x (12,59%) é grande e parece erro, mas é o
+   * que as DUAS fontes mostram. Não foi suavizado nem interpolado: se o Étto
+   * vir outro número no app dele, é nesse campo que ele corrige.
+   *
+   * ⚠️ Este bloco NÃO varia por faixa de faturamento — ao contrário da
+   * maquininha. As tabelas por faixa que aparecem na mesma página são do
+   * plano SEM ANTECIPAÇÃO, que é outro produto; não misturar.
+   */
+  linkPagamento: {
+    creditoVista: 4.20,
+    taxa2x: 6.09,
+    taxa3x: 7.01,
+    taxa4x: 7.91,
+    taxa5x: 8.80,
+    taxa6x: 9.67,
+    taxa7x: 12.59,
+    taxa8x: 13.42,
+    taxa9x: 14.25,
+    taxa10x: 15.06,
+    taxa11x: 15.87,
+    taxa12x: 16.66,
   },
   instalacao: {
     jacarei: 100.0,

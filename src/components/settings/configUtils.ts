@@ -17,8 +17,9 @@ const isPercentageField = (section: string, field: string) => {
     return true;
   }
 
-  // Todos os campos de Cartão de Crédito são porcentagens
-  if (section === 'cartaoCredito') {
+  // Todos os campos de Cartão de Crédito e de Link de pagamento são
+  // porcentagens — sem isto apareceriam como "R$ 8,28" em Configurações
+  if (section === 'cartaoCredito' || section === 'linkPagamento') {
     return true;
   }
 

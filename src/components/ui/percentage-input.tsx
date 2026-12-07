@@ -22,7 +22,16 @@ const PercentageInput = React.forwardRef<HTMLInputElement, PercentageInputProps>
       }
     };
 
-    const displayValue = value ? `${value}%` : '';
+    /*
+     * Exibe em pt-BR. O valor guardado na config e sempre com PONTO ("9.67"),
+     * que e o que o JavaScript entende; so a leitura troca para virgula.
+     * Antes a tela mostrava "9.67%" num app inteiro em portugues -- mesmo
+     * defeito que o `formatNumero` corrigiu nas calculadoras em 06/12/26,
+     * sobrevivendo aqui porque a varredura daquele teste nao entra em
+     * Configuracoes. Digitar com virgula ja funcionava (ver handleChange),
+     * entao o campo continua indo e voltando igual.
+     */
+    const displayValue = value ? `${String(value).replace('.', ',')}%` : '';
 
     return (
       <div className="relative">

@@ -113,6 +113,32 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Link de pagamento — segunda tabela de taxas (07/12/26)
+A pedido do Étto, que confirmou cobrar pelos **dois meios**. Até aqui o app tinha **uma tabela só**, então toda venda por link era simulada com a taxa da **maquininha** — e o "você recebe" saía **maior que o real**, que é justamente o número que o vendedor olha para decidir se dá desconto.
+
+**Não é a mesma tabela com outro nome.** O link é bem mais caro: **9,67% contra 8,28% no 6x** e **16,66% contra 12,40% no 12x**.
+
+| | 1x | 2x | 3x | 4x | 5x | 6x | 7x | 8x | 9x | 10x | 11x | 12x |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| maquininha | 3,15 | 5,39 | 6,12 | 6,85 | 7,57 | **8,28** | 8,99 | 9,69 | 10,38 | 11,06 | 11,74 | 12,40 |
+| **link** | 4,20 | 6,09 | 7,01 | 7,91 | 8,80 | **9,67** | 12,59 | 13,42 | 14,25 | 15,06 | 15,87 | **16,66** |
+
+**Conferidos, não inventados**: plano "1 dia útil" (D+1), Visa/Mastercard/Elo/Amex, lidos na página de taxas da InfinitePay e batidos **valor a valor** contra a Calculadora de Taxas — as duas trazem a mesma sequência.
+- ⚠️ **O salto de 6x (9,67%) para 7x (12,59%) parece erro e não é** — é o que as duas fontes mostram. Não foi suavizado nem interpolado. Se o Étto vir outro número no app dele, é no campo que ele corrige.
+- ⚠️ **Este bloco NÃO varia por faixa de faturamento**, ao contrário da maquininha. As tabelas por faixa que aparecem na mesma página são do plano **sem antecipação**, que é outro produto — não misturar.
+- **A faixa da maquininha segue "até R$ 20 mil/mês"**, confirmado pelo Étto em 07/12/26. Nada mudou ali.
+
+**Seletor "Como o cliente paga"** no `ParcelamentoBox`, maquininha primeiro (é o grosso do balcão). **Chip e não `<select>`**: são duas opções e o vendedor troca entre elas para comparar quanto sobra — num dropdown isso custa dois toques e esconde a alternativa (`DESIGN_SYSTEM §6.5`).
+- **As colunas contam pela largura do CONTÊINER**, não da janela (`minmax(8.5rem,1fr)`). Com `grid-cols-2` cravado, "Maquininha" saía **cortado** e "Link de pagamento" quebrava em **três linhas** na coluna de 239px do iPad de balcão — o aparelho em que o app mais é usado. Mesma correção das listas de Laser e Gráfica.
+- `useTaxasCartao` virou **`useTaxasPorMeio`** (devolve as duas tabelas; o box precisa das duas porque a lista de parcelas mostra a taxa do meio selecionado). Cheguei a deixar um `useTaxasCartao(meio)` ao lado — ninguém chamava, então saiu: **API nova nascendo morta é a mesma coisa que código morto velho**.
+- Editável em **Configurações > Pagamento > Link de pagamento**; a seção antiga virou **"Cartão de crédito (maquininha)"**, senão os dois nomes ficariam ambíguos (link também é cartão). A paleta Ctrl+K ganhou o destino novo ("cobrança" e "link de pagamento" acham).
+
+**Dois defeitos pré-existentes achados no caminho:**
+- **`PercentageInput` mostrava `9.67%` com PONTO** num app inteiro em português — mesma família do `formatNumero` de 06/12/26, sobrevivendo aqui porque a varredura daquele teste **não entra em Configurações**. Digitar com vírgula **já funcionava**; era só a leitura. O valor guardado continua com ponto (é o que o JavaScript entende).
+- **O `dev-preview` não montava o `ParcelamentoProvider`**, então o simulador caía no padrão do contexto: o caminho **"editar a taxa em Configurações → a calculadora usar a taxa nova"** era o único do parcelamento que **nenhum teste conseguia percorrer**. Ligado agora; enquanto ninguém edita, o valor é idêntico ao padrão.
+
+**Testes** (em `teste-parcelamento.mjs`, que é a casa natural disso): compara as duas tabelas **item a item** em vez de conferir uma taxa só — se alguém reapontar o link para a tabela da maquininha, o defeito volta em silêncio e **nenhum preço em R$ muda de lugar na tela**. Confere que o link é mais caro em **todas** as parcelas, que o "você recebe" usa 9,67% e não 8,28%, que os chips não ficam cortados a 768px, e o vai-e-volta Configurações → calculadora (inclusive que mexer no link **não** mexe na maquininha). **Provado contra o defeito**: apontando o link para a tabela da maquininha, reprova com saída 1 em 5 verificações.
+
 ## "Exportar" morto removido do cabeçalho (06/12/26)
 O cabeçalho tinha um botão **Exportar** que **nunca apareceu para ninguém**. Ele dependia de `currentBudget` do `useBudgets`, e **nada no app chamava `createBudget`/`setCurrentBudget`** — não havia tela para criar, nomear ou alimentar um orçamento. Confirmado no banco: `budgets` e `budget_items` com **0 linhas**.
 
@@ -417,7 +443,7 @@ A pedido do Étto, que usa o **InfinitePay**: o painel "Orçamento" das **14 cal
 
 - **A tabela de taxas JÁ EXISTIA e ninguém usava.** `CartaoCreditoConfig` estava em `pricing.ts` com os 12 valores certos, já registrada como campo de porcentagem em `ConfigSection.tsx` e `configUtils.ts` — mas **fora do `settingsConfig.ts`** (sem tela) e **não lida por nenhuma calculadora**. Era infraestrutura dormente de uma iteração anterior; o trabalho foi consumir, não criar.
 - **Os valores conferem com a fonte**: é a tabela do InfinitePay **plano "1 dia útil", faixa até R$20 mil, Visa/Mastercard** (3,15 · 5,39 · 6,12 · 6,85 · 7,57 · **8,28** · 8,99 · 9,69 · 10,38 · 11,06 · 11,74 · 12,40), batida em 09/11/26 contra a página de taxas da InfinitePay e dois comparadores, e contra o print do Étto (6x = 8,28%).
-  - ⚠️ **Confirmar com o Étto qual faixa vale hoje**: acima de R$20 mil/mês as taxas caem bastante (6x vai de 8,28% para 6,64%). E **Link de pagamento tem tabela própria** (1x 4,20% · 6x 9,67% · 12x 16,66%), assim como "na hora" e Elo/Amex. Hoje o app tem **uma tabela só** — se ele cobrar por mais de um meio, vira uma dimensão a mais.
+  - ✅ **Resolvido em 07/12/26**: o Étto confirmou a faixa **até R$20 mil/mês** (os 12 valores ficam como estão) e que **também cobra por Link de pagamento** — que ganhou tabela própria. Ver "Link de pagamento — segunda tabela de taxas". Continuam **fora** do app: o plano "na hora" e tabela separada de Elo/Amex.
   - Editável em **Configurações > Pagamento > Cartão de crédito** (seção nova em `settingsConfig.ts` + grupo `'Pagamento'` em `SettingsPanel.tsx`).
 - **O preço do orçamento NÃO muda por causa disto.** O simulador é camada de cima: o que vai para a cotação e para a linha `Valor:` da cópia continua sendo o preço à vista. O parcelamento entra como **uma linha a mais** — `Ou 6x de R$ 109,35`, e com repasse `Ou 6x de R$ 119,22 (total R$ 715,33)`, porque aí o total parcelado é maior que o à vista e o cliente precisa ver isso. Em 1x sem repasse a cópia fica **idêntica à de antes**.
 - **Vai por contexto, não por prop** (`src/contexts/ParcelamentoContext.tsx`): são 14 calculadoras, e passar prop a prop seria 14 assinaturas mais 14 chamadas no `Index.tsx`. Mesmo caminho do `CotacaoContext`. O padrão sem provedor é `defaultConfig.cartaoCredito`, **não um objeto vazio** — no `dev-preview` (onde os testes rodam) taxa zero pareceria um preço certo e não seria.

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CartaoCreditoConfig, formatCurrency } from '../../types/pricing';
-import { useTaxasCartao } from '../../contexts/ParcelamentoContext';
-import { CalcCheckbox, selectClass } from './CalcControls';
+import { useTaxasPorMeio, MeioPagamento } from '../../contexts/ParcelamentoContext';
+import { CalcCheckbox, OptionChip, selectClass } from './CalcControls';
 
 /*
  * Simulador de parcelamento no cartão, igual ao do InfinitePay que o Étto usa.
@@ -25,6 +25,12 @@ import { CalcCheckbox, selectClass } from './CalcControls';
  * **O preço do orçamento não muda por causa disto.** O simulador é uma camada
  * de cima: o que vai para a cotação e para a linha `Valor:` da cópia continua
  * sendo o preço à vista. O parcelamento entra na cópia como uma linha a mais.
+ *
+ * **Maquininha e Link de pagamento têm tabelas diferentes** (07/12/26). Não é
+ * a mesma tabela com outro nome: no 6x o link cobra 9,67% contra 8,28% da
+ * maquininha, e no 12x 16,66% contra 12,40%. Enquanto havia uma tabela só,
+ * toda venda por link mostrava um "você recebe" maior que o real — e é
+ * justamente o número que o vendedor usa para decidir se dá desconto.
  */
 
 /** Taxa em % da opção escolhida. `parcelas` 1 = crédito à vista. */
@@ -36,9 +42,16 @@ const taxaDe = (taxas: CartaoCreditoConfig, parcelas: number): number => {
 
 export const MAX_PARCELAS = 12;
 
+const MEIOS: { id: MeioPagamento; rotulo: string }[] = [
+  { id: 'maquininha', rotulo: 'Maquininha' },
+  { id: 'link', rotulo: 'Link de pagamento' },
+];
+
 export interface Parcelamento {
   /** nenhuma simulação a fazer (sem preço ainda) */
   ativo: boolean;
+  meio: MeioPagamento;
+  setMeio: (m: MeioPagamento) => void;
   parcelas: number;
   setParcelas: (n: number) => void;
   repassar: boolean;
@@ -52,11 +65,14 @@ export interface Parcelamento {
 }
 
 export function useParcelamento(valor: number): Parcelamento {
-  const taxas = useTaxasCartao();
+  const porMeio = useTaxasPorMeio();
+  // maquininha primeiro porque é o grosso da venda de balcão
+  const [meio, setMeio] = useState<MeioPagamento>('maquininha');
   const [parcelas, setParcelas] = useState(1);
   const [repassar, setRepassar] = useState(false);
 
   return useMemo(() => {
+    const taxas = porMeio[meio];
     const taxa = taxaDe(taxas, parcelas);
     const fator = 1 - taxa / 100;
     // taxa de 100% ou mais nao tem conta possivel: cai para o valor cheio em
@@ -76,6 +92,8 @@ export function useParcelamento(valor: number): Parcelamento {
 
     return {
       ativo: valor > 0,
+      meio,
+      setMeio,
       parcelas,
       setParcelas,
       repassar,
@@ -86,7 +104,7 @@ export function useParcelamento(valor: number): Parcelamento {
       valorParcela,
       linhaCopia,
     };
-  }, [taxas, parcelas, repassar, valor]);
+  }, [porMeio, meio, parcelas, repassar, valor]);
 }
 
 const Linha: React.FC<{ rotulo: string; children: React.ReactNode; forte?: boolean }> = ({
@@ -121,11 +139,41 @@ export const ParcelamentoBox: React.FC<{ parc: Parcelamento; id?: string }> = ({
 }) => {
   // mesma tabela que o hook usou: cada opção da lista mostra a taxa DELA, que
   // é o que deixa o vendedor comparar antes de escolher, como na maquininha
-  const taxas = useTaxasCartao();
+  const taxas = useTaxasPorMeio()[parc.meio];
   if (!parc.ativo) return null;
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
       <div className="text-xs uppercase tracking-wide text-gray-500">Parcelamento no cartão</div>
+
+      {/*
+        * Chip e não <select>: são duas opções só, e o vendedor troca entre
+        * elas para comparar quanto sobra de cada jeito. Num dropdown isso
+        * custa dois toques e esconde a alternativa — mesmo motivo pelo qual
+        * o app evita `Select` do Radix (DESIGN_SYSTEM §6.5).
+        */}
+      <div>
+        <span className="block text-xs text-gray-500 mb-1">Como o cliente paga</span>
+        {/*
+          * Conta coluna pela largura do CONTÊINER, não da janela: este box
+          * mora na coluna do orçamento, que a 768px tem 239px. Com
+          * `grid-cols-2` cravado, "Maquininha" saía cortado e "Link de
+          * pagamento" quebrava em três linhas — justamente no iPad de
+          * balcão, que é o aparelho em que o app mais é usado. Mesma
+          * correção das listas de Laser e Gráfica (reforma de 05/12/26).
+          */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
+          {MEIOS.map((m) => (
+            <OptionChip
+              key={m.id}
+              onClick={() => parc.setMeio(m.id)}
+              active={parc.meio === m.id}
+              variant="indigo"
+            >
+              <span className="block text-sm font-medium">{m.rotulo}</span>
+            </OptionChip>
+          ))}
+        </div>
+      </div>
 
       <div>
         <label htmlFor={id} className="block text-xs text-gray-500 mb-1">

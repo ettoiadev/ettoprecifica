@@ -127,8 +127,40 @@ export const settingsConfig: ConfigSectionData[] = [
      * São editáveis porque a operadora muda a tabela, e porque a taxa cai
      * quando o volume mensal sobe (acima de R$20 mil o 6x vai para 6,64%).
      */
-    title: 'Cartão de crédito',
+    title: 'Cartão de crédito (maquininha)',
     section: 'cartaoCredito',
+    fields: [
+      { key: 'creditoVista', label: 'Crédito à vista' },
+      { key: 'taxa2x', label: 'Crédito 2x' },
+      { key: 'taxa3x', label: 'Crédito 3x' },
+      { key: 'taxa4x', label: 'Crédito 4x' },
+      { key: 'taxa5x', label: 'Crédito 5x' },
+      { key: 'taxa6x', label: 'Crédito 6x' },
+      { key: 'taxa7x', label: 'Crédito 7x' },
+      { key: 'taxa8x', label: 'Crédito 8x' },
+      { key: 'taxa9x', label: 'Crédito 9x' },
+      { key: 'taxa10x', label: 'Crédito 10x' },
+      { key: 'taxa11x', label: 'Crédito 11x' },
+      { key: 'taxa12x', label: 'Crédito 12x' },
+    ],
+  },
+  {
+    /*
+     * Link de pagamento — tabela PRÓPRIA, não a mesma da maquininha.
+     *
+     * O Étto cobra pelos dois meios (confirmado por ele em 07/12/26), e o
+     * link é bem mais caro: 9,67% contra 8,28% no 6x, 16,66% contra 12,40%
+     * no 12x. Enquanto havia uma tabela só, a venda por link era simulada
+     * com a taxa da maquininha e o "você recebe" saía maior que o real.
+     *
+     * Padrões do plano "1 dia útil" (D+1), Visa/Mastercard/Elo/Amex,
+     * conferidos em 07/12/26 em duas fontes independentes.
+     *
+     * ⚠️ O salto de 6x (9,67%) para 7x (12,59%) parece erro mas é o que as
+     * duas fontes mostram. Editável porque a operadora muda a tabela.
+     */
+    title: 'Link de pagamento',
+    section: 'linkPagamento',
     fields: [
       { key: 'creditoVista', label: 'Crédito à vista' },
       { key: 'taxa2x', label: 'Crédito 2x' },

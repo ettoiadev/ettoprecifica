@@ -30,7 +30,7 @@ const GERAL = '__geral__';
 // seção "Geral" traz status do banco + observações de orçamento.
 const SECTION_GROUPS: { label: string; sections: string[] }[] = [
   { label: 'Produtos', sections: ['adesivo', 'lona', 'placaPS', 'placaACM', 'fachada', 'toldo', 'letraCaixa', 'laser', 'dtf', 'etiquetas', 'grafica'] },
-  { label: 'Pagamento', sections: ['cartaoCredito'] },
+  { label: 'Pagamento', sections: ['cartaoCredito', 'linkPagamento'] },
   { label: 'Geral', sections: [GERAL] },
 ];
 
