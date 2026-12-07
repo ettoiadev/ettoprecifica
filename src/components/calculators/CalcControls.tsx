@@ -210,13 +210,21 @@ export const CalcCheckbox: React.FC<CalcCheckboxProps> = ({
  * mesma cor (e aí não informa nada, é decoração, que o DESIGN_SYSTEM proíbe)
  * ou usa uma cor por categoria, e então o vendedor passa a ver cinco cores
  * disputando com a única que de fato significa alguma coisa no orçamento.
+ *
+ * **E por que NÃO o azul do preço**, que foi a pergunta seguinte do Étto
+ * (06/12/26, decidida por ele depois de ver as três lado a lado). O cabeçalho
+ * fica logo ACIMA do chip selecionado: na Gráfica seriam **5 cabeçalhos azuis
+ * fixos** contra **1 chip azul** que é a escolha real, e os dois azuis vizinhos
+ * deixam de dizer qual é qual. É o mesmo defeito que a reforma de 05/12/26
+ * acabou de corrigir tirando o índigo da lista, só que entrando por outro lado.
+ * O cabeçalho ganhou presença por **peso** (cinza 700 + filete 300), não por cor.
  */
 export const TituloCategoria: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="flex items-center gap-3 mb-3">
-    <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 shrink-0">
+    <span className="text-xs font-semibold uppercase tracking-wide text-gray-700 shrink-0">
       {children}
     </span>
-    <span aria-hidden className="h-px flex-1 bg-border" />
+    <span aria-hidden className="h-px flex-1 bg-gray-300" />
   </div>
 );
 

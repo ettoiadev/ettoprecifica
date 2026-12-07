@@ -149,6 +149,8 @@ O Étto pediu "uma separação para melhor definir os tipos de materiais" nas li
 
 **Por que NÃO a barra colorida.** Neste app a cor tem função: `primary` quer dizer "este é o item selecionado", e é a única mancha forte da tela — foi exatamente o que a reforma de 05/12/26 acabou de arrumar, tirando o índigo que competia com ela. Uma barra por categoria ou repete a mesma cor (e aí não informa nada — é decoração, que o `DESIGN_SYSTEM` proíbe) ou usa uma cor por categoria, e então o vendedor vê cinco cores disputando com a única que significa algo no orçamento.
 
+**E por que NÃO o azul do preço** (06/12/26, pergunta seguinte do Étto: *"e se deixar a escrita e a linha em azul, a mesma tonalidade do preço?"*). Montei as três versões, capturei lado a lado (`.playwright/cmp/`) e **ele decidiu olhando**. O azul fica bonito — a ressalva é honesta —, mas o cabeçalho fica logo **acima do chip selecionado**: na Gráfica seriam **5 cabeçalhos azuis fixos** contra **1 chip azul** que é a escolha real, e dois azuis vizinhos deixam de dizer qual é qual. É o mesmo defeito que a reforma de 05/12/26 tinha acabado de corrigir tirando o índigo da lista, entrando por outro lado. O cabeçalho ganhou presença por **peso** (cinza 700 + filete cinza 300), **não por cor** — se o que incomoda é estar apagado, o caminho é peso, não gastar o azul.
+
 **Nenhum teste precisou mudar**, inclusive `teste-grafica.mjs`, que endereça chip por (categoria, rótulo) lendo `previousElementSibling.textContent`: o filete é um `<span>` vazio, então o texto do cabeçalho continua sendo só o nome da categoria.
 
 ## Lista da Gráfica reorganizada (05/12/26)
