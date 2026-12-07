@@ -113,6 +113,20 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Painel "Orçamento" da aba Adesivos no alto da direita (07/12/26)
+A pedido do Étto: *"o valor do orçamento fique ao lado direito em cima igual aos outros, atualmente os itens atrapalham a coluna de preço... veja como está em Gráfica"*.
+
+**A aba Adesivos era a única em que a lista de produtos morava FORA da grade de 2 colunas** — em largura cheia, acima dela (decisão de 30/10/26). Com 10 tipos, a coluna da direita só começava depois do fim da lista: o número que a tela inteira existe para mostrar aparecia abaixo de 10 itens. O bloco de medidas tinha o mesmo problema, e levava um `lg:w-1/2 lg:pr-4` justamente para fingir a largura da coluna da esquerda.
+
+**Agora os dois moram na coluna da esquerda e o painel começa no alto da direita**, como Gráfica, Laser e Lona. Medido: `painel.top == grade.top` e o painel **acima do primeiro chip** nos três estados da aba.
+
+- **A lista voltou para UMA coluna** e o `lg:w-1/2` do bloco de medidas saiu. As duas colunas de 30/10/26 existiam porque, em largura cheia, o chip chegava a **1118px** — o dobro das outras abas. Dentro da coluna o chip tem **652px**, exatamente o de Lona, Placas, Fachada e DTF (conferido por `larguras-chips.mjs`: a aba deixou de ser a exceção). Uma coluna também é o que o rótulo mais longo exige — *"Adesivo Impresso Laminado Fosco ou Brilho"* não cabe numa linha em meia coluna, e o preço precisa ficar na mesma linha do nome.
+- **O seletor de tipo entra no painel do motor por um prop novo, `seletorTipo`.** Era a parte que exigia trabalho: Recorte 1 Cor e 2 Cores trocam o **corpo inteiro** da tela (renderizam `AdesivoRecorteEngineCalculator`, que tem grade e painel próprios). O seletor **não pode morar dentro** desse componente — é ele que escolhe entre o motor e o manual, então trocar para um tipo manual desmontaria o próprio seletor. Ele é definido uma vez (`listaTipos`, uma const de JSX) e **colocado nos dois lugares**, em vez de duplicar a marcação.
+- **Nenhum cálculo foi tocado**, nem no manual nem no motor: Refletivo 0,60×0,30 × 20 un continua **R$ 511,76**. Troca conferida **contando elementos antes e depois** nos dois arquivos, como manda a regra da casa: `<div>` 30→30 e 35→35, `<Input>`, `<label>`, `CalcCheckbox`, `OptionChip`, `ChipProduto`, `Button` iguais em **9 de 9**.
+- **Teste**: `.playwright/teste-adesivos-painel.mjs` — painel no alto da grade **e acima do primeiro chip** nos três estados (manual, 1 cor, 2 cores), nenhum chip invadindo a faixa horizontal do painel, seletor sobrevivendo no modo motor, chip em 652px, sticky a 768px e **solto** a 390px, e o preço do refletivo. **Provado contra o defeito**: devolvendo a lista à largura cheia, reprova com saída 1 em **7 verificações**.
+  - A verificação "painel acima do primeiro chip" é necessária junto com `painel.top == grade.top`: com a lista em largura cheia o painel **também** era o primeiro filho da coluna — era a grade inteira que começava tarde. Só a primeira metade passaria com o defeito no lugar.
+- Suíte rápida: 24 → **25 testes**.
+
 ## Auditoria de preços da Gráfica + faixas de quantidade (07/12/26)
 O Étto pediu auditoria dos preços da aba Gráfica contra o mercado do Vale do Paraíba, e informou o posicionamento: **"não quero ser o mais barato, mas também não quero ser o mais caro"** — papelaria é serviço que ele está **agregando**; o dinheiro de verdade vem de fachada em ACM, lona e adesivo em plotter de grande formato. Parque: **T3170x (24") + L1250**; mídia comprada no **Mercado Livre e na MLPrint**.
 

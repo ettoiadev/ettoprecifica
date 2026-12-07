@@ -135,6 +135,42 @@ ${parc.linhaCopia}` : ''}`;
     toast.success('Adicionado à cotação!');
   };
 
+  /*
+   * Lista de tipos. Mora na COLUNA DA ESQUERDA das duas rotas (manual e motor).
+   * Antes ficava em largura cheia ACIMA da grade, e empurrava o painel
+   * "Orçamento" para baixo do fim da lista: o número que a tela existe para
+   * mostrar só aparecia depois dos 10 itens. A pedido do Étto (07/12/26) o
+   * painel começa no alto da direita, como nas outras abas, com a lista ao
+   * lado — igual à Gráfica. No modo motor ela vai por `seletorTipo`, para o
+   * seletor continuar visível: é ele que troca o corpo inteiro da tela.
+   *
+   * UMA coluna, não duas: o rótulo mais longo ("Adesivo Impresso Laminado
+   * Fosco ou Brilho") não cabe em meia coluna, e o preço tem de ficar na mesma
+   * linha do nome. Em largura cheia a lista ia em 2 colunas justamente porque
+   * o chip chegava a 1118px; dentro da coluna isso deixou de ser problema.
+   */
+  const listaTipos = (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-3">Tipo de adesivo</label>
+      {opcoes.length === 0 ? (
+        <span className="text-sm text-gray-500">Nenhum tipo cadastrado — adicione em Configurações.</span>
+      ) : (
+        <div className="grid grid-cols-1 gap-2">
+          {opcoes.map((o) => (
+            <OptionChip key={o.id} onClick={() => setMaterialId(o.id)} active={materialId === o.id} variant="indigo">
+              <ChipProduto
+                label={o.label}
+                descricao={o.description}
+                preco={RECORTE_ENGINE_CORES[o.id] ? 'pelo motor' : formatCurrency(o.price)}
+                unidade={RECORTE_ENGINE_CORES[o.id] ? undefined : '/m²'}
+              />
+            </OptionChip>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="p-4 sm:p-6">
       <div className="mb-6">
@@ -144,63 +180,39 @@ ${parc.linhaCopia}` : ''}`;
         </p>
       </div>
 
-      {/* Medida antes do tipo — mesma ordem da Lona (a pedido do Étto, 30/10/26).
-          Fica FORA da grade de 2 colunas da página, mas limitada a metade da
-          largura (w-1/2 menos o pr-4 = 543px, a mesma da coluna da esquerda),
-          senão os 3 campos esticariam pelos 1118px da linha inteira. Some no
-          modo motor: o painel de recorte 1/2 cores tem os campos de medida dele,
-          com alternância entre medida e metro linear. */}
-      {!isEngine && (
-        <div className="mb-6 lg:w-1/2 lg:pr-4">
-          <label className="block text-sm font-medium text-gray-700 mb-3">Dimensões e quantidade</label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="adesivo-largura" className="block text-xs text-gray-500 mb-1">Largura (m)</label>
-              <Input id="adesivo-largura" type="number" min="0" step="0.01" value={largura} onChange={(e) => setLargura(e.target.value)} placeholder="0.00" />
-            </div>
-            <div>
-              <label htmlFor="adesivo-altura" className="block text-xs text-gray-500 mb-1">Altura (m)</label>
-              <Input id="adesivo-altura" type="number" min="0" step="0.01" value={altura} onChange={(e) => setAltura(e.target.value)} placeholder="0.00" />
-            </div>
-            <div>
-              <label htmlFor="adesivo-quantidade" className="block text-xs text-gray-500 mb-1">Quantidade</label>
-              <Input id="adesivo-quantidade" type="number" min="1" step="1" value={quantidade || ''} onChange={(e) => setQuantidade(parseInt(e.target.value) || 1)} placeholder="1" />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Seleção de tipo (sempre visível) — fica no topo porque alguns tipos
-          trocam o corpo inteiro da calculadora (recorte 1/2 cores usam o motor).
-          Por ficar FORA da grade de 2 colunas da página, a lista vai em 2
-          colunas: numa só, o chip ocuparia a largura inteira (1118px, o dobro
-          das outras abas) e o preço ficaria longe demais do nome. Com 2, o chip
-          fica com ~550px — a mesma largura de Lona/Placas/Fachada. */}
-      <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 mb-3">Tipo de adesivo</label>
-        {opcoes.length === 0 ? (
-          <span className="text-sm text-gray-500">Nenhum tipo cadastrado — adicione em Configurações.</span>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-            {opcoes.map((o) => (
-              <OptionChip key={o.id} onClick={() => setMaterialId(o.id)} active={materialId === o.id} variant="indigo">
-                <ChipProduto
-                  label={o.label}
-                  descricao={o.description}
-                  preco={RECORTE_ENGINE_CORES[o.id] ? 'pelo motor' : formatCurrency(o.price)}
-                  unidade={RECORTE_ENGINE_CORES[o.id] ? undefined : '/m²'}
-                />
-              </OptionChip>
-            ))}
-          </div>
-        )}
-      </div>
-
       {isEngine ? (
-        <AdesivoRecorteEngineCalculator cores={engineCores} titulo={opcaoSel?.label ?? 'Adesivo de Recorte'} config={config} />
+        <AdesivoRecorteEngineCalculator
+          cores={engineCores}
+          titulo={opcaoSel?.label ?? 'Adesivo de Recorte'}
+          config={config}
+          seletorTipo={listaTipos}
+        />
       ) : (
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6 lg:gap-8">
         <div className="space-y-6">
+          {/* Medida antes do tipo — mesma ordem da Lona (a pedido do Étto,
+              30/10/26). No modo motor não aparece: o painel de recorte 1/2
+              cores tem os campos de medida dele, com alternância entre medida
+              e metro linear. */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-3">Dimensões e quantidade</label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="adesivo-largura" className="block text-xs text-gray-500 mb-1">Largura (m)</label>
+                <Input id="adesivo-largura" type="number" min="0" step="0.01" value={largura} onChange={(e) => setLargura(e.target.value)} placeholder="0.00" />
+              </div>
+              <div>
+                <label htmlFor="adesivo-altura" className="block text-xs text-gray-500 mb-1">Altura (m)</label>
+                <Input id="adesivo-altura" type="number" min="0" step="0.01" value={altura} onChange={(e) => setAltura(e.target.value)} placeholder="0.00" />
+              </div>
+              <div>
+                <label htmlFor="adesivo-quantidade" className="block text-xs text-gray-500 mb-1">Quantidade</label>
+                <Input id="adesivo-quantidade" type="number" min="1" step="1" value={quantidade || ''} onChange={(e) => setQuantidade(parseInt(e.target.value) || 1)} placeholder="1" />
+              </div>
+            </div>
+          </div>
+
+          {listaTipos}
           {dificuldadeDisponivel && (
             <DificuldadeBox
               config={config}

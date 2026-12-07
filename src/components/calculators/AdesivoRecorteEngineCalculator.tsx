@@ -69,6 +69,14 @@ interface Props {
    * skill já devolveu.
    */
   config: AdesivoConfig;
+  /*
+   * A lista de tipos da aba, renderizada no alto da coluna da esquerda. Vem de
+   * fora porque é o seletor que escolhe ENTRE este painel e o manual: se ele
+   * morasse aqui, trocar para um tipo manual desmontaria o próprio seletor.
+   * Entra na coluna (e não em largura cheia acima da grade) para o painel
+   * "Orçamento" começar no alto da direita, como nas outras abas.
+   */
+  seletorTipo?: React.ReactNode;
 }
 
 const USO_LABEL: Record<string, string> = {
@@ -80,7 +88,7 @@ const USO_LABEL: Record<string, string> = {
 const num = (v: number | string | undefined | null): number => Number(v ?? 0);
 
 
-const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config }) => {
+const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config, seletorTipo }) => {
   const [materiais, setMateriais] = useState<Material[]>([]);
   const [produto, setProduto] = useState<string>('');
   const [modo, setModo] = useState<'medida' | 'linear'>('medida');
@@ -256,6 +264,8 @@ ${parc.linhaCopia}` : ''}`;
     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-6 lg:gap-8">
       {/* Entradas */}
       <div className="space-y-6">
+        {seletorTipo}
+
         <p className="text-sm text-gray-500">
           Vinil recortado na plotter (letras, logos, cor sólida — sem impressão). O preço vem do
           motor de precificação da tabela real: custo do vinil + corte sobre a área recortada.
