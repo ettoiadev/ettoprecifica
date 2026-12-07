@@ -110,14 +110,25 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
     // o adesivo cobre a MESMA área da peça cortada, e entra antes da NF: é
     // produto, não repasse (o deslocamento é que é repasse e fica fora dela)
     const custoAdesivo = adesivoM2 * areaTotal;
-    const produtoSemNota = corte + custoAdesivo;
+    const bruto = corte + custoAdesivo;
+    /*
+     * Piso de pedido: por m² puro, uma peça de 10×10cm em acrílico 2mm sai a
+     * R$4,16 com nota — não paga ligar a máquina nem o atendimento no balcão.
+     *
+     * Incide sobre o valor SEM nota (como o mínimo da Fachada e da Gráfica),
+     * para que o desconto de "sem nota" continue sendo exatamente a alíquota.
+     * O deslocamento fica FORA do piso: é repasse, não pode ajudar a atingi-lo.
+     */
+    const piso = config.pedidoMinimo > 0 ? config.pedidoMinimo : 0;
+    const produtoSemNota = Math.max(bruto, piso);
+    const pisoAplicado = produtoSemNota > bruto;
     const desloc = incluirDeslocamento ? custoDeslocamentoNum : 0;
     const semNota = produtoSemNota + desloc;
     const comNota = produtoSemNota * (1 + ALIQUOTA_NF / 100) + desloc;
     const descontoNota = comNota - semNota;
     const final = incluirNota ? comNota : semNota;
-    return { areaUnit, areaTotal, corte, custoAdesivo, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
-  }, [entradaValida, adesivoIncompleto, usaArquivo, areaArquivo, larguraNum, alturaNum, qtd, precoM2, adesivoM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota]);
+    return { areaUnit, areaTotal, corte, custoAdesivo, bruto, piso, pisoAplicado, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
+  }, [entradaValida, adesivoIncompleto, usaArquivo, areaArquivo, larguraNum, alturaNum, qtd, precoM2, adesivoM2, config.pedidoMinimo, incluirDeslocamento, custoDeslocamentoNum, incluirNota]);
 
   const temPreco = !!calc && calc.final > 0;
 
@@ -338,6 +349,12 @@ ${parc.linhaCopia}` : ''}`;
                       <span>{formatCurrency(calc.custoAdesivo)}</span>
                     </div>
                   </>
+                )}
+                {calc.pisoAplicado && (
+                  <div className="flex justify-between text-sm text-amber-700 pt-1 border-t border-gray-200">
+                    <span>Pedido mínimo aplicado:</span>
+                    <span>{formatCurrency(calc.piso)}</span>
+                  </div>
                 )}
                 {incluirDeslocamento && calc.desloc > 0 && (
                   <div className="flex justify-between text-sm text-gray-600"><span>Deslocamento:</span><span>{formatCurrency(calc.desloc)}</span></div>

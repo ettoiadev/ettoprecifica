@@ -47,6 +47,7 @@ build de produção (o `vite build` gera só `index.html`).
 | `teste-letra-caixa-preco.mjs` | tabela em branco virando R$ 0,00 em vez de recusar |
 | `teste-pintura-letra-caixa.mjs` | pintura somada antes do piso (tinta de graça) |
 | `teste-laser-adesivo.mjs` | adesivo de verso fora do preço ou fora da NF |
+| `teste-laser-minimo.mjs` | pedido mínimo do Laser virando preço por peça, ou incidindo depois da NF |
 | `teste-grafica.mjs` | folha e m² se misturarem, dobra técnica em formato que não a tem, limite de 0,61 m da impressora |
 | `teste-menu-estruturas.mjs` | produto sumir ao agrupar abas, menu voltar a estourar, sombra de rolagem mentir |
 | `teste-dificuldade-recorte.mjs` | dificuldade virar R$ 0,00, não escalar com a quantidade, "simples" cobrar algo (sem navegador) |

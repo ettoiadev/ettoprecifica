@@ -216,6 +216,50 @@ const separarGraficaIntocada = (itens: ProductVariation[]): ProductVariation[] =
     return { ...i, label: novo.label, category: novo.category };
   });
 
+/*
+ * Laser (07/12/26): auditoria de preços pedida pelo Étto. Os 14 materiais foram
+ * alinhados ao concorrente direto (Infinity Place, São Paulo capital — corte
+ * por m² com material incluso, sem instalação, o mesmo modelo de negócio).
+ *
+ * Como `migrateConfig` só semeia `itens` quando a lista está AUSENTE, mexer na
+ * semente (defaultConfig.laser) não alcançaria quem já salvou — e a config dele
+ * está salva desde 23/11/26, então sem isto ele continuaria vendo os preços
+ * antigos e acharia que o pedido não foi atendido.
+ *
+ * A troca é POR ITEM e só acontece se o preço salvo ainda for um dos valores
+ * anteriores conhecidos. Se o vendedor pôs um preço próprio fora dessa lista, o
+ * preço DELE fica — mesmo critério de `reordenarFachadaIntocada` e
+ * `separarGraficaIntocada`: corrigir seria desfazer uma escolha dele.
+ *
+ * `espelhadoPrata2mm` aceita DOIS valores antigos: a semente era 540 e a config
+ * salva tinha 780 (editado à mão). Era o item mais fora de curva da auditoria —
+ * 7,2× o custo, contra 5,4× do dourado, que custa praticamente o mesmo
+ * (R$108,37 e R$109,75/m²).
+ */
+const LASER_PRECOS_NOVOS: Record<string, { antigos: number[]; novo: number }> = {
+  acrilicoColorido3mm: { antigos: [390], novo: 374.99 },
+  acrilicoCristal2mm: { antigos: [380], novo: 274.99 },
+  acrilicoCristal3mm: { antigos: [430], novo: 324.99 },
+  acrilicoCristal5mm: { antigos: [600], novo: 424.99 },
+  acrilicoCristal8mm: { antigos: [980], novo: 574.99 },
+  acrilicoCristal10mm: { antigos: [1250], novo: 674.99 },
+  espelhadoDourado2mm: { antigos: [590], novo: 303.0 },
+  espelhadoPrata2mm: { antigos: [540, 780], novo: 262.99 },
+  espelhadoRose2mm: { antigos: [590], novo: 303.0 },
+  mdf3mm: { antigos: [260], novo: 95.9 },
+  mdf6mm: { antigos: [380], novo: 103.9 },
+  mdf9mm: { antigos: [520], novo: 110.9 },
+  psCristal2mm: { antigos: [380], novo: 150.0 },
+  psCristal3mm: { antigos: [490], novo: 171.0 },
+};
+
+const atualizarLaserIntocado = (itens: ProductVariation[]): ProductVariation[] =>
+  itens.map((i) => {
+    const novo = LASER_PRECOS_NOVOS[i.id];
+    if (!novo || !novo.antigos.includes(i.price)) return i;
+    return { ...i, price: novo.novo };
+  });
+
 // Seções que têm lista editável `itens` (semeadas por migrateConfig).
 const ITENS_BASE: Record<string, ItemBase[]> = {
   adesivo: ADESIVO_BASE,
@@ -306,6 +350,16 @@ export const migrateConfig = (config: PricingConfig): PricingConfig => {
     next.grafica = {
       ...(grafica as object),
       folhas: separarGraficaIntocada(grafica.folhas as ProductVariation[]),
+    } as never;
+  }
+
+  // Mesma ideia no Laser: os preços da auditoria de 07/12/26 só valeriam para
+  // config nova se quem já salvou não fosse alcançado aqui.
+  const laser = next.laser as unknown as Record<string, unknown> | undefined;
+  if (laser && Array.isArray(laser.itens)) {
+    next.laser = {
+      ...(laser as object),
+      itens: atualizarLaserIntocado(laser.itens as ProductVariation[]),
     } as never;
   }
 

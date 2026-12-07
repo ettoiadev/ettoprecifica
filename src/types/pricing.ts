@@ -253,6 +253,16 @@ export interface LaserConfig {
   adesivoImpressoM2: number;
   /** adesivo transparente com laminação branca, R$/m² */
   adesivoLaminadoM2: number;
+  /**
+   * Piso do pedido: abaixo dele cobra-se o mínimo. Zero = sem piso.
+   *
+   * Por m² puro, uma peça de 10×10cm em acrílico 2mm sairia a R$4,16 com nota
+   * — não paga ligar a máquina nem o atendimento no balcão, e é justamente
+   * nesta aba que cai o pedido pequeno de cliente final. O motor da skill já
+   * tinha `preco_minimo_projeto` de R$20; o piso se perdeu quando a aba virou
+   * preço manual em 30/07/26 e voltou aqui em 07/12/26.
+   */
+  pedidoMinimo: number;
   notaFiscalPercentual: number;
   // Lista editável de materiais (com categoria), semeada por migrateConfig.
   itens?: ProductVariation[];
@@ -512,23 +522,41 @@ export const defaultConfig: PricingConfig = {
     },
   },
   laser: {
-    acrilicoColorido3mm: 390.0,
-    acrilicoCristal2mm: 380.0,
-    acrilicoCristal3mm: 430.0,
-    acrilicoCristal5mm: 600.0,
-    acrilicoCristal8mm: 980.0,
-    acrilicoCristal10mm: 1250.0,
-    espelhadoDourado2mm: 590.0,
-    espelhadoPrata2mm: 540.0,
-    espelhadoRose2mm: 590.0,
-    mdf3mm: 260.0,
-    mdf6mm: 380.0,
-    mdf9mm: 520.0,
-    psCristal2mm: 380.0,
-    psCristal3mm: 490.0,
+    /*
+     * Preços alinhados ao concorrente direto em 07/12/26 (auditoria pedida pelo
+     * Étto): Infinity Place, São Paulo capital — corte por m² com material
+     * incluso, sem instalação, o mesmo modelo de negócio.
+     *
+     * ⚠️ Ele publica UM preço por material cobrindo várias espessuras (incolor
+     * R$274,99 de 2 a 10mm) e a listagem diz "a partir de", então o número é
+     * tratado como o da espessura mais FINA. Nas grossas soma-se só a diferença
+     * de custo da chapa, mantendo a margem de serviço dele constante — decisão
+     * do Étto entre três alternativas. Copiar R$274,99 literalmente venderia
+     * acrílico 10mm abaixo do preço da própria chapa (~R$500/m²).
+     *
+     * A escada de custo vem do custo real dele (`materiais_custos`: colorido
+     * 2mm R$102,50/m² e 3mm R$153,50/m² — exatamente linear, ~R$50/m² por mm).
+     */
+    acrilicoColorido3mm: 374.99,
+    acrilicoCristal2mm: 274.99,
+    acrilicoCristal3mm: 324.99,
+    acrilicoCristal5mm: 424.99,
+    acrilicoCristal8mm: 574.99,
+    acrilicoCristal10mm: 674.99,
+    espelhadoDourado2mm: 303.0,
+    espelhadoPrata2mm: 262.99,
+    // ele não vende rosé; usa o preço do espelhado colorido (dourado)
+    espelhadoRose2mm: 303.0,
+    mdf3mm: 95.9,
+    mdf6mm: 103.9,
+    mdf9mm: 110.9,
+    psCristal2mm: 150.0,
+    psCristal3mm: 171.0,
     // adesivo no verso (preços do Étto, 01/12/26)
     adesivoImpressoM2: 90.0,
     adesivoLaminadoM2: 120.0,
+    // concorrente direto cobra R$60 de mínimo no acrílico (R$50 no MDF)
+    pedidoMinimo: 60.0,
     notaFiscalPercentual: 9.31,
   },
   dtf: {

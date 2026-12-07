@@ -80,6 +80,7 @@ export const settingsConfig: ConfigSectionData[] = [
       // isso não entra na lista de materiais
       { key: 'adesivoImpressoM2', label: 'Adesivo no verso — impresso comum', unit: 'm²' },
       { key: 'adesivoLaminadoM2', label: 'Adesivo no verso — laminado branco', unit: 'm²' },
+      { key: 'pedidoMinimo', label: 'Pedido mínimo (0 = sem piso)' },
     ],
   },
   {

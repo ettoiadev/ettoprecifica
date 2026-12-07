@@ -29,6 +29,7 @@ const TESTES = [
   ['teste-letra-caixa-preco.mjs', [], true],
   ['teste-pintura-letra-caixa.mjs', [], true],
   ['teste-laser-adesivo.mjs', [], true],
+  ['teste-laser-minimo.mjs', [], true],
   ['teste-grafica.mjs', [], true],
   ['teste-menu-estruturas.mjs', [], true],
   ['teste-dificuldade-recorte.mjs', [], true],

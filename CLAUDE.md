@@ -113,6 +113,53 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Auditoria de preços do Laser + pedido mínimo (07/12/26)
+O Étto pediu auditoria dos preços de corte a laser contra o mercado do Vale do Paraíba. **Dois resultados: os preços foram alinhados ao concorrente direto (decisão dele) e a aba ganhou pedido mínimo de R$60** — que era o defeito real.
+
+**O preço por m² dele estava ACIMA do mercado em 13 dos 14 itens, não abaixo.** Não havia nada a subir. O comparável é a **Infinity Place** (São Paulo capital): corte por m² com material incluso, sem instalação, 2–3 dias — o mesmo modelo de negócio. ⚠️ **Varejo (`infinityplace.com.br`), não revenda** (`revendainfinity.com.br`, ~17% mais barato): o Étto vende a cliente final.
+
+**O defeito que a auditoria achou não era preço, era a falta de piso.** A conta era `área × R$/m²` pura, sem mínimo: uma peça de **10×10cm em acrílico saía por R$4,16** com nota. Não paga ligar a máquina nem o atendimento no balcão — e é justamente nesta aba que cai o pedido pequeno de cliente final. O concorrente cobra **R$60 de mínimo** (R$50 no MDF); o guia de preços de SJC indica R$120–500 por serviço; e o **motor da skill já tinha `preco_minimo_projeto` de R$20**, piso que se perdeu quando a aba virou preço manual em 30/07/26.
+- `pedidoMinimo` em `LaserConfig`, padrão **R$60**, editável em Configurações > Produtos > Laser. Mesmo padrão da Gráfica e da Fachada: `Math.max(bruto, piso)`.
+- **O piso é do PEDIDO, não da peça**: 5 peças de 10×10cm pagam **um** mínimo (R$65,61), não cinco (R$328,05). Coberto por teste.
+- **Incide sobre o valor SEM nota**, para o desconto de "sem nota" continuar sendo exatamente a alíquota (R$60,00 → R$65,61 = 9,35%).
+- **O deslocamento fica FORA do piso** — é repasse, não pode ajudar a atingi-lo. O **adesivo no verso conta**, porque é produto.
+- A linha "Pedido mínimo aplicado" aparece na composição quando o piso morde, em âmbar. Sem isso o vendedor não saberia por que a peça pequena não baixa de R$65,61.
+
+**Os preços novos, e por que não são a cópia literal do concorrente.** Ele publica **um preço por material cobrindo várias espessuras** (incolor R$274,99 de 2 a 10mm) e a listagem diz **"a partir de"** — então o número é o da espessura mais FINA. Copiar R$274,99 para o 10mm venderia **abaixo do preço da própria chapa** (~R$500/m²), prejuízo de R$225/m² só de material. Decisão do Étto entre três alternativas: usar o preço dele na fina e somar **só a diferença de custo da chapa** nas grossas, mantendo a margem de serviço dele constante.
+
+| item | antes | agora | concorrente |
+|---|---|---|---|
+| Acrílico Colorido 3mm | 390 | **374,99** | 374,99 |
+| Transparente 2mm | 380 | **274,99** | 274,99 |
+| Transparente 3mm | 430 | **324,99** | ⬑ mesma faixa |
+| Transparente 5mm | 600 | **424,99** | ⬑ |
+| Transparente 8mm | 980 | **574,99** | ⬑ |
+| Transparente 10mm | 1.250 | **674,99** | ⬑ |
+| Espelhado Dourado 2mm | 590 | **303,00** | 303,00 |
+| Espelhado Prata 2mm | **780** | **262,99** | 262,99 |
+| Espelhado Rosé 2mm | 590 | **303,00** | não vende rosé |
+| MDF 3mm | 260 | **95,90** | 95,90 |
+| MDF 6mm | 380 | **103,90** | ⬑ mesma faixa |
+| MDF 9mm | 520 | **110,90** | ⬑ |
+| PS Transparente 2mm | 380 | **150,00** | 150,00 |
+| PS Transparente 3mm | 490 | **171,00** | ⬑ |
+
+- **A escada de custo vem do custo REAL dele** (`materiais_custos`, fornecedores dele): colorido **2mm R$102,50/m² e 3mm R$153,50/m²** — exatamente linear, **~R$50/m² por mm**. Conferido contra fábrica (Tudo em Acrílico: 3mm R$191,69/m², 10mm R$621,21/m², também linear a R$63/mm no varejo). **Não é chute**: acrílico custa por peso.
+- **Espelhado Prata a R$780 era o item mais fora de curva** — 7,2× o custo contra 5,4× do Dourado, que custa praticamente o mesmo (R$108,37 e R$109,75/m²). A semente era 540; alguém salvou 780. Nada no custo justificava.
+- ⚠️ **MDF 6/9mm e acrílico transparente não têm custo cadastrado** em `materiais_custos` — a margem deles foi estimada (MDF 9mm por SINAPI 05/2026, R$29,89/m²). Cadastrar resolveria.
+
+**`atualizarLaserIntocado()` alcança a config já salva** (em `productOptions.ts`). `migrateConfig` só semeia `itens` quando a lista está **ausente**, e a config dele está salva desde 23/11/26 — mexer só na semente não chegaria nele, e ele acharia que o pedido não foi atendido. Mesmo problema e mesma solução da Fachada e da Gráfica.
+- A troca é **por item** e só acontece se o preço salvo for um dos **valores anteriores conhecidos**. Preço próprio fora dessa lista **fica** — corrigir seria desfazer escolha dele.
+- `espelhadoPrata2mm` aceita **dois** valores antigos (540 da semente e 780 da config salva), senão o item mais importante da auditoria seria o único a não mudar.
+
+**O que NÃO foi feito, e é decisão dele:**
+- **O modelo por m² cobra material, não tempo** — e tempo é o que a máquina vende. O múltiplo é **17,7× no MDF** (material barato, preço quase todo serviço) e **2,4× no acrílico 5mm** (material caro, preço quase todo material). No CO2 100W o acrílico 8/10mm é o que leva **mais** tempo (passadas múltiplas), e é onde a margem está menor. O m² também ignora o **comprimento de corte**: quadrado liso e peça vazada de mesma área cobram igual. O caminho barato seria o mecanismo de **"Nível de dificuldade"** que a aba Adesivos já tem (minutos de bancada por peça, não multiplicador).
+- **Não existe "gravação"** na lista nem como adicional, apesar de o laser CO2 gravar e o concorrente vender isso separado.
+- **Dois rótulos com erro de digitação na config salva dele**: *"PS2mm Transparente 2mm"* e *"PS2mm Transparente 3mm"*. **Não corrigidos de propósito** — são rótulos que ele renomeou, e o critério da casa é não desfazer renomeação do vendedor. Ele troca em Configurações.
+
+- **Testes**: `.playwright/teste-laser-minimo.mjs` (18 verificações: piso por pedido e não por peça, limite exato em 0,16 m², piso antes da NF, adesivo contando para o piso, MDF). **Provado contra o defeito**: desligando o piso, reprova com saída 1 em 8 verificações. O `teste-laser-adesivo.mjs` teve de mudar de área (0,072 → 0,72 m²): com o piso, a área antiga media o piso em vez do adesivo.
+- Suíte rápida: 22 → **23 testes**.
+
 ## Link de pagamento — segunda tabela de taxas (07/12/26)
 A pedido do Étto, que confirmou cobrar pelos **dois meios**. Até aqui o app tinha **uma tabela só**, então toda venda por link era simulada com a taxa da **maquininha** — e o "você recebe" saía **maior que o real**, que é justamente o número que o vendedor olha para decidir se dá desconto.
 
