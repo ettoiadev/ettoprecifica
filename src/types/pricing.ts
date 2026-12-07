@@ -738,6 +738,28 @@ export const formatCurrency = (value: number): string => {
   }).format(value);
 };
 
+/**
+ * Número em pt-BR com casas decimais fixas — para MEDIDA, não para dinheiro
+ * (dinheiro é `formatCurrency`).
+ *
+ * Existe porque o app inteiro usava `toFixed()` cru para área, metro e
+ * porcentagem, e `toFixed` devolve ponto decimal à inglesa. O preço saía
+ * certo ("R$ 1.234,56") e a medida logo acima dele saía errada
+ * ("Medida: 1.50 x 2.00 m") — inclusive **na cópia que vai para o cliente**,
+ * que é texto nosso num orçamento em português.
+ *
+ * ⚠️ NÃO use em três lugares, e o motivo é que ali o número não é texto para
+ * ninguém ler: coordenada de SVG (`EncaixeVisual`), valor que volta para um
+ * `<input type="number">` (`useEncaixeSvg`) e a assinatura do cache de NFP
+ * (`useNesting`) — nesta última, trocar o separador mudaria a CHAVE do cache
+ * e, com ela, o encaixe e o preço.
+ */
+export const formatNumero = (value: number, casas: number): string =>
+  new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: casas,
+    maximumFractionDigits: casas,
+  }).format(value);
+
 /** Valor mínimo padrão do sistema, usado quando o item não define o seu. */
 export const DEFAULT_MINIMUM_CHARGE = 20.0;
 

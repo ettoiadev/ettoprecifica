@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, LaserConfig, ProductVariation } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, LaserConfig, ProductVariation, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
 import DeslocamentoField from './DeslocamentoField';
@@ -123,8 +123,8 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
 
   const descricao = useMemo(() => {
     const medida = usaArquivo
-      ? `${areaArquivo.toFixed(3)}m² (${enc.areaOcupada?.totalPecas ?? 0} peças)`
-      : `${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`;
+      ? `${formatNumero(areaArquivo, 3)}m² (${enc.areaOcupada?.totalPecas ?? 0} peças)`
+      : `${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`;
     const comAdesivo = adesivo === 'sem' ? '' : ` + ${ADESIVO_LABEL[adesivo].toLowerCase()} no verso`;
     return `Laser ${opcaoSel?.label ?? ''} ${medida}${comAdesivo}`;
   }, [opcaoSel, usaArquivo, areaArquivo, enc.areaOcupada, larguraNum, alturaNum, qtd, adesivo]);
@@ -135,8 +135,8 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
     if (!temPreco || !calc) return;
     // Cópia limpa (vai para o cliente): medida e valor, sem a conta por trás.
     const medida = usaArquivo
-      ? `Material: ${areaArquivo.toFixed(2)} m²`
-      : `Medida: ${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m — ${qtd} un`;
+      ? `Material: ${formatNumero(areaArquivo, 2)} m²`
+      : `Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m — ${qtd} un`;
     const linhaAdesivo = adesivo === 'sem' ? '' : `
 ${ADESIVO_LABEL[adesivo]} no verso — ${ADESIVO_AJUDA[adesivo]}`;
     const texto = `${opcaoSel?.label ?? 'Laser'}
@@ -306,7 +306,7 @@ ${parc.linhaCopia}` : ''}`;
                 <div className="flex justify-between text-sm text-gray-600"><span>Preço/m²:</span><span>{formatCurrency(precoM2)}</span></div>
                 {usaArquivo && enc.areaOcupada ? (
                   <>
-                    <div className="flex justify-between text-sm text-gray-600"><span>Material cobrado:</span><span>{calc.areaTotal.toFixed(3)} m²</span></div>
+                    <div className="flex justify-between text-sm text-gray-600"><span>Material cobrado:</span><span>{formatNumero(calc.areaTotal, 3)} m²</span></div>
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>Peças encaixadas:</span>
                       <span>
@@ -314,13 +314,13 @@ ${parc.linhaCopia}` : ''}`;
                         {enc.areaOcupada.totalFolhas === 1 ? 'chapa' : 'chapas'}
                       </span>
                     </div>
-                    <div className="flex justify-between text-sm text-gray-600"><span>Aproveitamento:</span><span>{(enc.areaOcupada.aproveitamento * 100).toFixed(1)}%</span></div>
+                    <div className="flex justify-between text-sm text-gray-600"><span>Aproveitamento:</span><span>{formatNumero(enc.areaOcupada.aproveitamento * 100, 1)}%</span></div>
                   </>
                 ) : (
                   <>
-                    <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{calc.areaUnit.toFixed(3)} m²</span></div>
+                    <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{formatNumero(calc.areaUnit, 3)} m²</span></div>
                     {qtd > 1 && (
-                      <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{calc.areaTotal.toFixed(3)} m²</span></div>
+                      <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{formatNumero(calc.areaTotal, 3)} m²</span></div>
                     )}
                   </>
                 )}

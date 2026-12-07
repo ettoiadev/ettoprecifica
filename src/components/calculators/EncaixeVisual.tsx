@@ -11,6 +11,8 @@ import type { FolhaEncaixe } from '../../hooks/useNesting';
 import type { EncaixeSvg } from '../../hooks/useEncaixeSvg';
 import { Button } from '../ui/button';
 
+import { formatNumero } from '../../types/pricing';
+
 type Aba = 'arquivo' | 'encaixe';
 
 const paraPath = (pts: Ponto[], dx = 0, dy = 0) =>
@@ -69,7 +71,7 @@ const VistaFolha: React.FC<{
   <div>
     {total > 1 && (
       <div className="text-xs text-gray-500 mb-1">
-        Folha {indice + 1} de {total} · {(folha.areaFaixaOcupada / 1e6).toFixed(3)} m² consumidos
+        Folha {indice + 1} de {total} · {formatNumero(folha.areaFaixaOcupada / 1e6, 3)} m² consumidos
       </div>
     )}
     <svg
@@ -191,7 +193,7 @@ const EncaixeVisual: React.FC<{ enc: EncaixeSvg }> = ({ enc }) => {
               A linha tracejada marca onde a chapa foi cortada — à direita dela sobra material
               inteiro.
               {enc.duracaoMs !== null &&
-                ` Organizado em ${(enc.duracaoMs / 1000).toFixed(1)} s.`}
+                ` Organizado em ${formatNumero(enc.duracaoMs / 1000, 1)} s.`}
             </p>
           </>
         )

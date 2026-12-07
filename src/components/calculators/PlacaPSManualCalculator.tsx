@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, PlacaPSConfig, ProductVariation } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, PlacaPSConfig, ProductVariation, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { Input } from '../ui/input';
 import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
@@ -67,7 +67,7 @@ const PlacaPSManualCalculator: React.FC<Props> = ({ config }) => {
 
   const descricao = useMemo(
     () =>
-      `${opcaoSel?.label ?? 'Placa PS'}${laminacao ? ' + laminação' : ''} ${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`,
+      `${opcaoSel?.label ?? 'Placa PS'}${laminacao ? ' + laminação' : ''} ${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`,
     [opcaoSel, laminacao, larguraNum, alturaNum, qtd]
   );
 
@@ -76,7 +76,7 @@ const PlacaPSManualCalculator: React.FC<Props> = ({ config }) => {
   const handleCopy = () => {
     if (!temPreco || !calc) return;
     const texto = `${opcaoSel?.label ?? 'Placa PS'}${laminacao ? ' + Laminação' : ''}
-Medida: ${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m — ${qtd} un
+Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m — ${qtd} un
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -179,9 +179,9 @@ ${parc.linhaCopia}` : ''}`;
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{calc.areaUnit.toFixed(2)} m²</span></div>
+                <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{formatNumero(calc.areaUnit, 2)} m²</span></div>
                 {qtd > 1 && (
-                  <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{calc.areaTotal.toFixed(2)} m²</span></div>
+                  <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{formatNumero(calc.areaTotal, 2)} m²</span></div>
                 )}
                 {laminacao && calc.adicionalLaminacao > 0 && (
                   <div className="flex justify-between text-sm text-gray-600"><span>Laminação:</span><span>{formatCurrency(calc.adicionalLaminacao)}</span></div>

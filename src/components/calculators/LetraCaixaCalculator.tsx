@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, AlertTriangle, Copy, PlusCircle } from 'lucide-react';
 import type { LetraCaixaConfig } from '../../types/pricing';
-import { formatCurrency, ALIQUOTA_NF, ALIQUOTA_NF_MOTOR } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, ALIQUOTA_NF_MOTOR, formatNumero } from '../../types/pricing';
 import { supabase } from '../../lib/supabase/client';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, ChipProduto, OptionChip, selectClass } from './CalcControls';
@@ -246,8 +246,8 @@ const LetraCaixaCalculator: React.FC<Props> = ({ config }) => {
   const descricao = useMemo(() => {
     if (isPvc) {
       const medida = usaArquivo
-        ? `${larguraEnvio.toFixed(3)}m² (${encaixe?.totalPecas ?? 0} peças)`
-        : `${larguraPlacaNum.toFixed(2)}×${alturaPlacaNum.toFixed(2)}m`;
+        ? `${formatNumero(larguraEnvio, 3)}m² (${encaixe?.totalPecas ?? 0} peças)`
+        : `${formatNumero(larguraPlacaNum, 2)}×${formatNumero(alturaPlacaNum, 2)}m`;
       const pinturaSuffix = pintura === 'sem' ? '' : ` + ${PINTURA_LABEL[pintura].toLowerCase()}`;
       return `Letra caixa PVC ${espessura}mm ${medida}${ilumSuffix}${pinturaSuffix}`;
     }
@@ -341,8 +341,8 @@ const LetraCaixaCalculator: React.FC<Props> = ({ config }) => {
     // Cópia limpa (vai para o cliente): medida e valor, sem a conta por trás.
     const detalhe = isPvc
       ? usaArquivo
-        ? `Material: ${larguraEnvio.toFixed(2)} m² de PVC ${espessura}mm`
-        : `Placa: ${larguraPlacaNum.toFixed(2)} x ${alturaPlacaNum.toFixed(2)} m (${espessura}mm)`
+        ? `Material: ${formatNumero(larguraEnvio, 2)} m² de PVC ${espessura}mm`
+        : `Placa: ${formatNumero(larguraPlacaNum, 2)} x ${formatNumero(alturaPlacaNum, 2)} m (${espessura}mm)`
       : `Letras: ${nCaracteresNum} × ${alturaCmNum} cm de altura`;
     const linhaPintura = custoTinta ? `
 Pintura automotiva (PU) — ${PINTURA_LABEL[custoTinta.tipo].toLowerCase()}` : '';
@@ -464,7 +464,7 @@ ${parc.linhaCopia}` : ''}`;
                   </div>
                   {larguraPlacaNum > 0 && alturaPlacaNum > 0 && (
                     <p className="text-sm text-gray-600 mt-2">
-                      Área: {(larguraPlacaNum * alturaPlacaNum).toFixed(2)} m²
+                      Área: {formatNumero(larguraPlacaNum * alturaPlacaNum, 2)} m²
                     </p>
                   )}
                 </div>
@@ -588,11 +588,11 @@ ${parc.linhaCopia}` : ''}`;
               </div>
               {custoTinta && (
                 <p className="text-xs text-gray-500 mt-2">
-                  {areaPintavel.toFixed(2)} m² ×{' '}
+                  {formatNumero(areaPintavel, 2)} m² ×{' '}
                   {config.pinturaDemaos.toLocaleString('pt-BR')} demãos a{' '}
                   {config.pinturaRendimentoM2L.toLocaleString('pt-BR')} m²/L ={' '}
-                  {custoTinta.litros.toFixed(2)} L (
-                  {custoTinta.latas.toFixed(1)} latas de 1/4) ={' '}
+                  {formatNumero(custoTinta.litros, 2)} L (
+                  {formatNumero(custoTinta.latas, 1)} latas de 1/4) ={' '}
                   {formatCurrency(custoTinta.custoTinta)} de tinta ×{' '}
                   {config.pinturaMultiplicador.toLocaleString('pt-BR')} ={' '}
                   {formatCurrency(custoTinta.total)}
@@ -712,7 +712,7 @@ ${parc.linhaCopia}` : ''}`;
                           <>
                             <div className="flex justify-between text-sm text-gray-600">
                               <span>Material cobrado:</span>
-                              <span>{encaixe.areaM2.toFixed(3)} m²</span>
+                              <span>{formatNumero(encaixe.areaM2, 3)} m²</span>
                             </div>
                             <div className="flex justify-between text-sm text-gray-600">
                               <span>Peças encaixadas:</span>
@@ -723,7 +723,7 @@ ${parc.linhaCopia}` : ''}`;
                             </div>
                             <div className="flex justify-between text-sm text-gray-600">
                               <span>Aproveitamento:</span>
-                              <span>{(encaixe.aproveitamento * 100).toFixed(1)}%</span>
+                              <span>{formatNumero(encaixe.aproveitamento * 100, 1)}%</span>
                             </div>
                           </>
                         )}
@@ -749,7 +749,7 @@ ${parc.linhaCopia}` : ''}`;
                         ) : (
                           <div className="flex justify-between text-sm text-gray-600">
                             <span>Fator de largura:</span>
-                            <span>×{num(result?.fator_largura_aplicado).toFixed(2)}</span>
+                            <span>×{formatNumero(num(result?.fator_largura_aplicado), 2)}</span>
                           </div>
                         )}
                         <div className="flex justify-between text-sm text-gray-600">

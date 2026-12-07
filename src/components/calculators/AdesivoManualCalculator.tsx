@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, AdesivoConfig, ProductVariation } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, AdesivoConfig, ProductVariation, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
 import DeslocamentoField from './DeslocamentoField';
@@ -109,7 +109,7 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
 
   const descricao = useMemo(
     () =>
-      `${opcaoSel?.label ?? 'Adesivo'} ${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m${qtd > 1 ? ` (${qtd}un)` : ''}${
+      `${opcaoSel?.label ?? 'Adesivo'} ${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${qtd > 1 ? ` (${qtd}un)` : ''}${
         custoBancada ? ` · recorte ${DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()}` : ''
       }`,
     [opcaoSel, larguraNum, alturaNum, qtd, custoBancada]
@@ -120,7 +120,7 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
   const handleCopy = () => {
     if (!temPreco || !calc || !opcaoSel) return;
     const texto = `${opcaoSel.label}
-Medida: ${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m — ${qtd} un
+Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m — ${qtd} un
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -260,9 +260,9 @@ ${parc.linhaCopia}` : ''}`;
               <div className="space-y-1">
                 <div className="flex justify-between text-sm text-gray-600"><span>Tipo:</span><span className="text-right">{opcaoSel.label}</span></div>
                 <div className="flex justify-between text-sm text-gray-600"><span>Preço/m²:</span><span>{formatCurrency(precoM2)}</span></div>
-                <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{calc.areaUnit.toFixed(2)} m²</span></div>
+                <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{formatNumero(calc.areaUnit, 2)} m²</span></div>
                 {qtd > 1 && (
-                  <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{calc.areaTotal.toFixed(2)} m²</span></div>
+                  <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{formatNumero(calc.areaTotal, 2)} m²</span></div>
                 )}
                 {calc.bancada > 0 && custoBancada && (
                   <div className="flex justify-between text-sm text-gray-600">

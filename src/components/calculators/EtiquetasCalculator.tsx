@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, EtiquetasConfig } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, EtiquetasConfig, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, OptionChip } from './CalcControls';
 import { Input } from '../ui/input';
@@ -179,7 +179,7 @@ ${parc.linhaCopia}` : ''}`;
 
               <div className="space-y-1">
                 <div className="flex justify-between text-sm text-gray-600"><span>Tamanho:</span><span>{larguraCm}×{alturaCm} cm</span></div>
-                <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{calc.areaUnit.toFixed(4)} m²</span></div>
+                <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{formatNumero(calc.areaUnit, 4)} m²</span></div>
                 <div className="flex justify-between text-sm text-gray-600">
                   <span>Preço por área:</span>
                   <span className={calc.pisoAplicado ? 'line-through text-gray-400' : ''}>{formatCurrency(calc.precoUnitCalc)}/un</span>

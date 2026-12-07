@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF_MOTOR } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF_MOTOR, formatNumero } from '../../types/pricing';
 import { supabase } from '../../lib/supabase/client';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
@@ -140,7 +140,7 @@ const VidroCalculator: React.FC = () => {
   const handleCopy = () => {
     if (!result || !precos) return;
     const texto = `Vidro — ${result.material_encontrado}
-Medida: ${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m${qtd > 1 ? ` — ${qtd} peças` : ''}
+Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m${qtd > 1 ? ` — ${qtd} peças` : ''}
 Valor: ${formatCurrency(precos.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -152,7 +152,7 @@ ${parc.linhaCopia}` : ''}`;
   const handleAddCotacao = () => {
     if (!result || !precos) return;
     addItem({
-      descricao: `Vidro ${result.material_encontrado} ${qtdPrefixo}${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m`,
+      descricao: `Vidro ${result.material_encontrado} ${qtdPrefixo}${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m`,
       precoSemNota: precos.semNota,
       precoComNota: precos.comNota,
     });
@@ -222,7 +222,7 @@ ${parc.linhaCopia}` : ''}`;
             </div>
             {larguraNum > 0 && alturaNum > 0 && (
               <p className="text-sm text-gray-600 mt-2">
-                Área por peça: {(larguraNum * alturaNum).toFixed(2)} m²
+                Área por peça: {formatNumero(larguraNum * alturaNum, 2)} m²
               </p>
             )}
           </div>
@@ -331,7 +331,7 @@ ${parc.linhaCopia}` : ''}`;
                       </div>
                       <div className="flex justify-between text-sm text-gray-600">
                         <span>Área:</span>
-                        <span>{num(result.area_m2).toFixed(2)} m²</span>
+                        <span>{formatNumero(num(result.area_m2), 2)} m²</span>
                       </div>
                       {qtd > 1 && (
                         <div className="flex justify-between text-sm text-gray-600">

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, GraficaConfig, ProductVariation } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, GraficaConfig, ProductVariation, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, OptionChip, ChipProduto, TituloCategoria } from './CalcControls';
 import { Input } from '../ui/input';
@@ -131,7 +131,7 @@ const GraficaCalculator: React.FC<Props> = ({ config }) => {
     if (!sel) return 'Gráfica';
     const medida = porFolha
       ? `${qtd} ${qtd === 1 ? 'folha' : 'folhas'}`
-      : `${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`;
+      : `${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${qtd > 1 ? ` (${qtd}un)` : ''}`;
     return `${sel.label} ${medida}${dobra ? ' + dobra técnica' : ''}`;
   }, [sel, porFolha, qtd, larguraNum, alturaNum, dobra]);
 
@@ -142,7 +142,7 @@ const GraficaCalculator: React.FC<Props> = ({ config }) => {
     // Cópia limpa (vai para o cliente): o que é, quanto é, e o valor.
     const medida = porFolha
       ? `Quantidade: ${qtd} ${qtd === 1 ? 'folha' : 'folhas'}`
-      : `Medida: ${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m — ${qtd} un`;
+      : `Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m — ${qtd} un`;
     const linhaDobra = dobra ? `
 Com dobra técnica` : '';
     const texto = `${sel.label}
@@ -341,9 +341,9 @@ ${parc.linhaCopia}` : ''}`;
                   </div>
                   {!porFolha && (
                     <>
-                      <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{calc.areaUnit.toFixed(3)} m²</span></div>
+                      <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{formatNumero(calc.areaUnit, 3)} m²</span></div>
                       {qtd > 1 && (
-                        <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{(calc.areaUnit * qtd).toFixed(3)} m²</span></div>
+                        <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{formatNumero(calc.areaUnit * qtd, 3)} m²</span></div>
                       )}
                     </>
                   )}

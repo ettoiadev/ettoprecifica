@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, DtfConfig, ProductVariation } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, DtfConfig, ProductVariation, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
 import { Input } from '../ui/input';
@@ -63,7 +63,7 @@ const DtfManualCalculator: React.FC<Props> = ({ config }) => {
   const temPreco = !!calc && calc.final > 0;
 
   const descricao = useMemo(
-    () => `DTF ${opcaoSel?.label ?? ''} — ${metrosNum.toFixed(2)}m lineares`,
+    () => `DTF ${opcaoSel?.label ?? ''} — ${formatNumero(metrosNum, 2)}m lineares`,
     [opcaoSel, metrosNum]
   );
 
@@ -72,7 +72,7 @@ const DtfManualCalculator: React.FC<Props> = ({ config }) => {
   const handleCopy = () => {
     if (!temPreco || !calc) return;
     const texto = `DTF ${opcaoSel?.label ?? ''}
-Medida: ${metrosNum.toFixed(2)} m lineares${opcaoSel?.description ? ` (largura ${opcaoSel.description})` : ''}
+Medida: ${formatNumero(metrosNum, 2)} m lineares${opcaoSel?.description ? ` (largura ${opcaoSel.description})` : ''}
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -115,7 +115,7 @@ ${parc.linhaCopia}` : ''}`;
             <Input id="metros-dtf" type="number" min="0" step="0.1" value={metros} onChange={(e) => setMetros(e.target.value)} placeholder="0.0" />
             {minMetros > 0 && (
               <p className="text-xs text-gray-500 mt-1">
-                Mínimo de impressão: {(minMetros * 100).toFixed(0)} cm — pedidos menores são cobrados como {minMetros.toFixed(2)} m.
+                Mínimo de impressão: {(minMetros * 100).toFixed(0)} cm — pedidos menores são cobrados como {formatNumero(minMetros, 2)} m.
               </p>
             )}
           </div>
@@ -151,12 +151,12 @@ ${parc.linhaCopia}` : ''}`;
                 )}
                 {metrosNum > 0 && (
                   <div className="mt-1 text-xs text-green-600 font-medium">
-                    {calc.metrosCobrados.toFixed(2)}m · {formatCurrency(precoMetro)}/m
+                    {formatNumero(calc.metrosCobrados, 2)}m · {formatCurrency(precoMetro)}/m
                   </div>
                 )}
                 {calc.minimoAplicado && (
                   <div className="mt-1 text-xs text-amber-600 font-medium">
-                    Mínimo de {(minMetros * 100).toFixed(0)} cm aplicado ({minMetros.toFixed(2)} m).
+                    Mínimo de {(minMetros * 100).toFixed(0)} cm aplicado ({formatNumero(minMetros, 2)} m).
                   </div>
                 )}
               </div>

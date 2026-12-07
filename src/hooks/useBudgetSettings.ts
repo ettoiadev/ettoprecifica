@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import { formatNumero } from '../types/pricing';
 
 export interface BudgetObservations {
   paymentMethod: string;
@@ -57,7 +58,7 @@ export const useBudgetSettings = () => {
 
     return `${title}
 Quantidade: ${quantity}
-Total: R$ ${total.toFixed(2).replace('.', ',')}
+Total: R$ ${formatNumero(total, 2)}
 
 Observações:
 Forma de Pagamento

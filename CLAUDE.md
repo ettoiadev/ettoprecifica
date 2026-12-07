@@ -113,6 +113,27 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Separador decimal pt-BR (06/12/26)
+Achado numa varredura que o Étto pediu. A cópia do orçamento — **o único texto do app que o cliente lê** — saía `Medida: 1.50 x 2.00 m`, com ponto. `toFixed()` do JavaScript escreve ponto sempre, independente do idioma.
+
+**Dinheiro nunca errou; medida sempre errou.** Todo valor em R$ passa por `formatCurrency` (`Intl` pt-BR), que já estava certo desde o início. O que ia de `toFixed` cru era **medida e área** — e são justamente os números que vão na linha copiada para o cliente.
+
+**`formatNumero(valor, casas)`** em `src/types/pricing.ts`, ao lado do `formatCurrency`, aplicado em **116 lugares de 19 arquivos**. Só `toFixed(N)` com N≥1 foi trocado: `toFixed(0)` não tem separador nenhum, então não havia o que corrigir.
+
+⚠️ **Três lugares NÃO podem ser trocados, e um deles quase virou defeito grave:**
+- **Coordenada de SVG** (`EncaixeVisual.tsx:20`): o SVG usa **vírgula como separador de coordenada** (`M 120,450 L …`). Uma vírgula decimal ali corrompe o `path` e o desenho do encaixe sai quebrado. O codemod converteu o **Y** (meu guarda só protegia o X) — revertido na hora, antes de commitar. **O compilador não viu nada**: `string` continua `string`.
+- **Valor que volta para um `<input type="number">`** (`useEncaixeSvg.ts`): o navegador só aceita ponto; com vírgula o campo fica vazio.
+- **A assinatura do cache de NFP** (`useNesting.ts`): o `toFixed(3)` ali é **CHAVE de cache**, não texto de tela. Trocar o separador mudaria a chave, e com ela o encaixe e o **preço**.
+
+**Nenhum dos 20 testes conferia separador** — todos olhavam **valor** (o R$ certo) e nenhum olhava **forma**. Foi por isso que o defeito atravessou a suíte inteira. `.playwright/teste-numero-ptbr.mjs` tem três partes, e as três são necessárias:
+1. **O detector se prova primeiro**, em 9 casos. Regex errada faria o teste passar sempre — que é exatamente o modo de falha da suíte antiga. A regra: em pt-BR o ponto é separador de **milhar**, e milhar tem **sempre 3 dígitos**, então `1.234` é válido e `1.50`/`1.5`/`1.2345` não podem existir.
+2. **A tela das 9 abas**, com medida preenchida — sem preencher, o número nem é renderizado e a varredura passaria vazia (foi o primeiro estado do teste: acusava `v2.0.0` do cabeçalho e **não preenchia campo nenhum**, porque **não existe `<main>` no dev-preview** e o seletor voltava vazio; hoje o corte é por exclusão de `header`/`nav`).
+3. **A área de transferência**, depois de clicar em "Copiar orçamento". É a parte que mais importa e a que a varredura de tela **não** alcança: o texto da cópia é montado à mão em cada `handleCopy`, não sai do DOM — prova disso é que, revertendo o `formatNumero` da Lona, a tela continuou limpa e só a cópia acusou.
+
+**O teste foi provado contra o defeito, não só contra o acerto**: revertendo um `formatNumero` da cópia e outro da tela, ele reprova com código de saída 1 nos dois casos (`Medida: 1.50`, `2.25`). Teste que nunca viu o defeito não prova nada.
+
+Suíte rápida foi de 20 para **21 testes**. `npm run typecheck` e `vite build` limpos; o encaixe reconferido à parte (`teste-encaixe-ui.mjs`), com os `path` do SVG medidos um a um — 5 peças desenhadas, 247 coordenadas, todas finitas, e as letras com vazado continuam com 2 subpaths cada.
+
 ## Reforma visual — etapa 4 (05/12/26)
 Pedido aberto do Étto, com autonomia sobre identidade, navegação, densidade e tipografia. **Nenhum preço, regra de negócio, Edge Function ou contrato da skill foi tocado** — a prova disso é que as 18 verificações que já existiam continuaram passando sem uma única alteração de valor esperado. Detalhes de design em **`docs/DESIGN_SYSTEM.md §6.6`**; ponto de retorno na tag `antes-do-layout-2026-12-05`.
 
@@ -138,7 +159,7 @@ Pedido aberto do Étto, com autonomia sobre identidade, navegação, densidade e
 
 **Também alinhados**: Configurações e Guia tinham cabeçalho de 80px com `text-2xl` contra 56px do app — abrir Configurações parecia entrar em outro produto. E o `<h2>` de subtipo ("Adesivos", "Placa em PS") era do mesmo tamanho do título da página logo acima.
 
-**Testes novos**: `.playwright/teste-layout.mjs` (chrome fixo e dentro do teto, preço visível depois de rolar 1200px, painel grudado em 768/820/1440 e **solto** em 390, colunas de chip medidas pelas faixas que o CSS Grid criou, 9 abas sem erro de console nem rolagem lateral, fonte local e um arquivo só) e `.playwright/teste-paleta.mjs` (ordenação em 26 destinos, sem navegador, **mais** a conferência na tela). Suíte rápida foi de 18 para **20 testes**.
+**Testes novos**: `.playwright/teste-layout.mjs` (chrome fixo e dentro do teto, preço visível depois de rolar 1200px, painel grudado em 768/820/1440 e **solto** em 390, colunas de chip medidas pelas faixas que o CSS Grid criou, 9 abas sem erro de console nem rolagem lateral, fonte local e um arquivo só) e `.playwright/teste-paleta.mjs` (ordenação em 26 destinos, sem navegador, **mais** a conferência na tela). Suíte rápida foi de 18 para **20 testes** (hoje 21 — ver "Separador decimal pt-BR").
 
 ## Separação das categorias nas listas de produto (05/12/26)
 O Étto pediu "uma separação para melhor definir os tipos de materiais" nas listas com categoria (**Laser**, 3 grupos, e **Gráfica**, 5), e sugeriu **uma barra colorida**.

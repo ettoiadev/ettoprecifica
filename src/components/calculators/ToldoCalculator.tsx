@@ -15,7 +15,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, ToldoConfig } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF, ToldoConfig, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
 import DeslocamentoField from './DeslocamentoField';
@@ -163,12 +163,12 @@ const ToldoCalculator: React.FC<Props> = ({ config }) => {
     const lista: string[] = [];
     if (isCortina && larguraNum > TUBO_MAX_M) {
       lista.push(
-        `O tubo de enrolar vai até ${TUBO_MAX_M.toFixed(1).replace('.', ',')} m. Acima disso o serviço vira mais de um toldo.`
+        `O tubo de enrolar vai até ${formatNumero(TUBO_MAX_M, 1)} m. Acima disso o serviço vira mais de um toldo.`
       );
     }
     if (isCortina && verticalNum > CAIDA_MAX_M) {
       lista.push(
-        `A caída da lona vai até ${CAIDA_MAX_M.toFixed(1).replace('.', ',')} m.`
+        `A caída da lona vai até ${formatNumero(CAIDA_MAX_M, 1)} m.`
       );
     }
     if (
@@ -181,7 +181,7 @@ const ToldoCalculator: React.FC<Props> = ({ config }) => {
     }
     if (solda.necessaria && !incluirSolda) {
       lista.push(
-        `Esta medida passa da faixa de lona (${larguraUtil.toFixed(2).replace('.', ',')} m), então precisa de emenda. Sem o serviço de solda, o preço está incompleto.`
+        `Esta medida passa da faixa de lona (${formatNumero(larguraUtil, 2)} m), então precisa de emenda. Sem o serviço de solda, o preço está incompleto.`
       );
     }
     return lista;
@@ -191,8 +191,8 @@ const ToldoCalculator: React.FC<Props> = ({ config }) => {
 
   const descricao = useMemo(() => {
     const medida = isFixo
-      ? `${larguraNum.toFixed(2)}×${verticalNum.toFixed(2)}m${comLaterais ? ` + laterais ${alturaLateralNum.toFixed(2)}m` : ''}`
-      : `${larguraNum.toFixed(2)}m de largura × ${verticalNum.toFixed(2)}m de caída`;
+      ? `${formatNumero(larguraNum, 2)}×${formatNumero(verticalNum, 2)}m${comLaterais ? ` + laterais ${formatNumero(alturaLateralNum, 2)}m` : ''}`
+      : `${formatNumero(larguraNum, 2)}m de largura × ${formatNumero(verticalNum, 2)}m de caída`;
     return `${TIPO_LABEL[tipo]} ${medida}${qtd > 1 ? ` (${qtd}un)` : ''}`;
   }, [tipo, isFixo, larguraNum, verticalNum, comLaterais, alturaLateralNum, qtd]);
 
@@ -204,8 +204,8 @@ const ToldoCalculator: React.FC<Props> = ({ config }) => {
     if (!temPreco || !calc) return;
     // Cópia limpa (vai para o cliente): produto, medida e valor.
     const medida = isFixo
-      ? `Medida: ${larguraNum.toFixed(2)} x ${verticalNum.toFixed(2)} m de projeção`
-      : `Medida: ${larguraNum.toFixed(2)} m de largura x ${verticalNum.toFixed(2)} m de caída`;
+      ? `Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(verticalNum, 2)} m de projeção`
+      : `Medida: ${formatNumero(larguraNum, 2)} m de largura x ${formatNumero(verticalNum, 2)} m de caída`;
     const texto = `${TIPO_LABEL[tipo]}${isCortina && comViseira ? ' com viseira' : ''}
 ${medida}${qtd > 1 ? ` — ${qtd} un` : ''}
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
@@ -351,8 +351,8 @@ ${parc.linhaCopia}` : ''}`;
             onCheckedChange={setIncluirSolda}
             description={
               solda.necessaria
-                ? `${solda.faixas} faixas de lona · ${solda.emendas} ${solda.emendas === 1 ? 'emenda' : 'emendas'} de ${verticalNum.toFixed(2)} m${qtd > 1 ? ` × ${qtd}` : ''} = ${solda.metros.toFixed(2)} m a ${formatCurrency(config.soldaMetroLinear)}/m`
-                : `A medida cabe numa faixa de ${larguraUtil.toFixed(2).replace('.', ',')} m — sem emenda.`
+                ? `${solda.faixas} faixas de lona · ${solda.emendas} ${solda.emendas === 1 ? 'emenda' : 'emendas'} de ${formatNumero(verticalNum, 2)} m${qtd > 1 ? ` × ${qtd}` : ''} = ${formatNumero(solda.metros, 2)} m a ${formatCurrency(config.soldaMetroLinear)}/m`
+                : `A medida cabe numa faixa de ${formatNumero(larguraUtil, 2)} m — sem emenda.`
             }
           >
             Serviço de solda
@@ -420,23 +420,23 @@ ${parc.linhaCopia}` : ''}`;
                   <>
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>Área do toldo:</span>
-                      <span>{calc.areaTopo.toFixed(2)} m²</span>
+                      <span>{formatNumero(calc.areaTopo, 2)} m²</span>
                     </div>
                     {calc.areaLaterais > 0 && (
                       <div className="flex justify-between text-sm text-gray-600">
                         <span>Laterais (2×):</span>
-                        <span>{calc.areaLaterais.toFixed(2)} m²</span>
+                        <span>{formatNumero(calc.areaLaterais, 2)} m²</span>
                       </div>
                     )}
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>Área cobrada:</span>
-                      <span>{calc.areaTotal.toFixed(2)} m²</span>
+                      <span>{formatNumero(calc.areaTotal, 2)} m²</span>
                     </div>
                   </>
                 ) : (
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Largura cobrada:</span>
-                    <span>{(larguraNum * qtd).toFixed(2)} m lineares</span>
+                    <span>{formatNumero(larguraNum * qtd, 2)} m lineares</span>
                   </div>
                 )}
 
@@ -453,7 +453,7 @@ ${parc.linhaCopia}` : ''}`;
                 {calc.custoSolda > 0 && (
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>
-                      Solda ({solda.emendas} × {verticalNum.toFixed(2)} m = {solda.metros.toFixed(2)} m):
+                      Solda ({solda.emendas} × {formatNumero(verticalNum, 2)} m = {formatNumero(solda.metros, 2)} m):
                     </span>
                     <span>{formatCurrency(calc.custoSolda)}</span>
                   </div>

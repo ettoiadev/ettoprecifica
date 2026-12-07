@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF_MOTOR, AdesivoConfig } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF_MOTOR, AdesivoConfig, formatNumero } from '../../types/pricing';
 import { supabase } from '../../lib/supabase/client';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
@@ -221,8 +221,8 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config
 
   const unidadeTexto =
     modo === 'linear'
-      ? `${metrosLinearesNum.toFixed(2)} m lineares`
-      : `${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m`;
+      ? `${formatNumero(metrosLinearesNum, 2)} m lineares`
+      : `${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m`;
   const qtdPrefixo = qtd > 1 ? `${qtd}x ` : '';
   const medidaTexto = `${qtdPrefixo}${unidadeTexto}`;
 
@@ -347,7 +347,7 @@ ${parc.linhaCopia}` : ''}`;
             <Input id="metros-lineares-rec" type="number" min="0" step="0.01" value={metrosLineares} onChange={(e) => setMetrosLineares(e.target.value)} placeholder="0.00" />
             <p className="text-xs text-gray-500 mt-2">
               {larguraRolo > 0
-                ? `Rolo de ${larguraRolo.toFixed(2).replace('.', ',')} m de largura${metrosLinearesNum > 0 ? ` — ${metrosLinearesNum.toFixed(2)} m lineares = ${(metrosLinearesNum * larguraRolo).toFixed(3)} m²` : ''}.`
+                ? `Rolo de ${formatNumero(larguraRolo, 2)} m de largura${metrosLinearesNum > 0 ? ` — ${formatNumero(metrosLinearesNum, 2)} m lineares = ${formatNumero(metrosLinearesNum * larguraRolo, 3)} m²` : ''}.`
                 : 'Selecione o material para calcular a partir da largura do rolo.'}
             </p>
           </div>
@@ -460,7 +460,7 @@ ${parc.linhaCopia}` : ''}`;
                 </div>
                 <div className="flex justify-between text-sm text-gray-600">
                   <span>Área de vinil{qtd > 1 ? ` total (${qtd}×)` : ''}:</span>
-                  <span>{num(result.area_adesivo_m2).toFixed(3)} m²</span>
+                  <span>{formatNumero(num(result.area_adesivo_m2), 3)} m²</span>
                 </div>
                 {cores === 2 && (
                   <>

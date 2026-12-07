@@ -1,6 +1,6 @@
 import React from 'react';
 import { Loader2, AlertTriangle } from 'lucide-react';
-import { formatCurrency } from '../../types/pricing';
+import { formatCurrency, formatNumero } from '../../types/pricing';
 import { CalcCheckbox } from './CalcControls';
 import { Input } from '../ui/input';
 import type { UseDeslocamentoCepReturn } from '../../hooks/useDeslocamentoCep';
@@ -69,7 +69,7 @@ const DeslocamentoField: React.FC<UseDeslocamentoCepReturn> = ({
           )}
           {infoCep && !buscandoCep && !erroCep && (
             <p className="text-xs text-gray-500">
-              Distância estimada: {infoCep.distanciaIdaKm.toFixed(2)} km ({infoCep.trecho})
+              Distância estimada: {formatNumero(infoCep.distanciaIdaKm, 2)} km ({infoCep.trecho})
               {infoCep.pisoCidadeAplicado != null && (
                 <> — piso mínimo de {formatCurrency(infoCep.pisoCidadeAplicado)} aplicado para {infoCep.cidadeDestino}</>
               )}

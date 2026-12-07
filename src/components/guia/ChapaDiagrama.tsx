@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatNumero } from '../../types/pricing';
 
 // Desenho vetorial (SVG) de uma chapa e do aproveitamento dela em peças.
 // O SVG é GERADO AQUI a partir de números — o conteúdo do guia nunca é
@@ -19,9 +20,9 @@ const ALTURA_MAX_COM_PECAS = 260;
 const ALTURA_MAX_VAZIA = 150;
 
 const fmtCm = (v: number): string =>
-  Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
+  Number.isInteger(v) ? String(v) : formatNumero(v, 1);
 
-const fmtM2 = (v: number): string => v.toFixed(2).replace('.', ',');
+const fmtM2 = (v: number): string => formatNumero(v, 2);
 
 /** Quantas peças cabem, testando as duas orientações simples (sem girar peça a peça). */
 const melhorAproveitamento = (W: number, H: number, w: number, h: number) => {

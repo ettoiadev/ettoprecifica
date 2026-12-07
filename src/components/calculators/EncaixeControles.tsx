@@ -10,6 +10,7 @@ import { GIRO_LABEL, type Giro, type EncaixeSvg } from '../../hooks/useEncaixeSv
 import { selectClass } from './CalcControls';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
+import { formatNumero } from '../../types/pricing';
 
 const fmt = (v: number) =>
   v.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -228,7 +229,7 @@ const EncaixeControles: React.FC<{ enc: EncaixeSvg }> = ({ enc }) => {
                   <span>Contorno das letras</span>
                   <span>
                     {fmt(enc.areaOcupada.areaContornoM2)} m² ·{' '}
-                    {(enc.areaOcupada.aproveitamento * 100).toFixed(1)}% de aproveitamento
+                    {formatNumero(enc.areaOcupada.aproveitamento * 100, 1)}% de aproveitamento
                   </span>
                 </div>
                 <div className="flex justify-between text-xs text-gray-500">

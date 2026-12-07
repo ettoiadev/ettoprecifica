@@ -6,6 +6,7 @@ import {
   applyItemMinimumCharge,
   FachadaConfig,
   ProductVariation,
+  formatNumero,
 } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
@@ -66,7 +67,7 @@ const FachadaManualCalculator: React.FC<Props> = ({ config }) => {
   const temPreco = !!calc && calc.final > 0;
 
   const descricao = useMemo(
-    () => `${opcaoSel?.label ?? 'Fachada'} ${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m`,
+    () => `${opcaoSel?.label ?? 'Fachada'} ${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m`,
     [opcaoSel, larguraNum, alturaNum]
   );
 
@@ -75,7 +76,7 @@ const FachadaManualCalculator: React.FC<Props> = ({ config }) => {
   const handleCopy = () => {
     if (!temPreco || !calc || !opcaoSel) return;
     const texto = `${opcaoSel.label}
-Medida: ${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m
+Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -132,7 +133,7 @@ ${parc.linhaCopia}` : ''}`;
               </div>
             </div>
             {entradaValida && (
-              <p className="text-sm text-gray-600 mt-2">Área: {(larguraNum * alturaNum).toFixed(2)} m²</p>
+              <p className="text-sm text-gray-600 mt-2">Área: {formatNumero(larguraNum * alturaNum, 2)} m²</p>
             )}
           </div>
 
@@ -170,7 +171,7 @@ ${parc.linhaCopia}` : ''}`;
               <div className="space-y-1">
                 <div className="flex justify-between text-sm text-gray-600"><span>Tipo:</span><span className="text-right">{opcaoSel.label}</span></div>
                 <div className="flex justify-between text-sm text-gray-600"><span>Preço/m²:</span><span>{formatCurrency(precoM2)}</span></div>
-                <div className="flex justify-between text-sm text-gray-600"><span>Área:</span><span>{calc.area.toFixed(2)} m²</span></div>
+                <div className="flex justify-between text-sm text-gray-600"><span>Área:</span><span>{formatNumero(calc.area, 2)} m²</span></div>
                 {opcaoSel.minPrice != null && opcaoSel.minPrice > 0 && (
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Mínimo do tipo:</span>

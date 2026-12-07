@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF_MOTOR, LuminosoConfig, PricingConfig } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF_MOTOR, LuminosoConfig, PricingConfig, formatNumero } from '../../types/pricing';
 import { supabase } from '../../lib/supabase/client';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
@@ -121,10 +121,10 @@ const LuminosoCalculator: React.FC<Props> = () => {
   const composicao = useMemo(() => {
     if (!result) return [] as { label: string; valor: string }[];
     const linhas: { label: string; valor: string }[] = [
-      { label: 'Área das faces', valor: `${num(result.area_circular_m2).toFixed(2)} m²` },
+      { label: 'Área das faces', valor: `${formatNumero(num(result.area_circular_m2), 2)} m²` },
       {
         label: 'Material comprado',
-        valor: `${num(result.area_material_comprado_m2).toFixed(2)} m²`,
+        valor: `${formatNumero(num(result.area_material_comprado_m2), 2)} m²`,
       },
       { label: 'Barras de metalon', valor: `${result.qtd_barras_metalon ?? 0}` },
     ];
@@ -150,12 +150,12 @@ const LuminosoCalculator: React.FC<Props> = () => {
   // Dimensão em texto conforme a forma (circular usa diâmetro).
   const dimTexto =
     forma === 'circular'
-      ? `Ø ${larguraNum.toFixed(2)} m`
-      : `${larguraNum.toFixed(2)} x ${alturaNum.toFixed(2)} m`;
+      ? `Ø ${formatNumero(larguraNum, 2)} m`
+      : `${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m`;
   const dimCurta =
     forma === 'circular'
-      ? `Ø${larguraNum.toFixed(2)}m`
-      : `${larguraNum.toFixed(2)}×${alturaNum.toFixed(2)}m`;
+      ? `Ø${formatNumero(larguraNum, 2)}m`
+      : `${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m`;
 
   const parc = useParcelamento(num(precos?.final));
 
@@ -292,10 +292,10 @@ ${parc.linhaCopia}` : ''}`;
             {larguraNum > 0 && alturaNum > 0 && (
               <p className="text-sm text-gray-600 mt-2">
                 Área (1 face):{' '}
-                {(forma === 'circular'
+                {formatNumero(forma === 'circular'
                   ? Math.PI * (larguraNum / 2) ** 2
                   : larguraNum * alturaNum
-                ).toFixed(2)}{' '}
+                , 2)}{' '}
                 m²
               </p>
             )}
