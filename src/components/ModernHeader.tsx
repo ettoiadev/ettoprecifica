@@ -1,9 +1,8 @@
 
 import React from 'react';
-import { Calculator, Settings, Download, BookOpen, Search } from 'lucide-react';
+import { Calculator, Settings, BookOpen, Search } from 'lucide-react';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { useBudgets } from '../hooks/useBudgets';
 import { envLabel, isProduction, versionLabel } from '../lib/version';
 import { abrirPaleta, atalhoPaleta } from './PaletaComandos';
 
@@ -12,15 +11,20 @@ interface ModernHeaderProps {
   onGuiaClick: () => void;
 }
 
+/*
+ * Não há botão "Exportar" aqui, e isso é deliberado (06/12/26).
+ *
+ * Existia um, preso a `currentBudget` do `useBudgets` — mas NADA no app
+ * chamava `createBudget`/`setCurrentBudget`, então `currentBudget` era sempre
+ * `null` e o botão nunca aparecia para ninguém. As tabelas `budgets` e
+ * `budget_items` estavam com 0 linhas, confirmando que o caminho nunca rodou.
+ * Pior: o `exportToPDF` escrevia um Blob `text/plain` — um .txt, não um PDF.
+ *
+ * O carrinho de cotação é o caminho real e vivo (localStorage + "Copiar
+ * cotação"). Se um PDF de verdade for pedido um dia, o lugar é lá, onde os
+ * itens e o total já existem — não religar este botão.
+ */
 const ModernHeader: React.FC<ModernHeaderProps> = ({ onSettingsClick, onGuiaClick }) => {
-  const { currentBudget, exportToPDF } = useBudgets();
-
-  const handleExport = () => {
-    if (currentBudget) {
-      exportToPDF(currentBudget);
-    }
-  };
-
   return (
     /*
      * Marca e abas são duas barras fixas empilhadas (esta em `top-0`, a de
@@ -61,11 +65,6 @@ const ModernHeader: React.FC<ModernHeaderProps> = ({ onSettingsClick, onGuiaClic
                 </Badge>
               )}
             </div>
-            {currentBudget && (
-              <span className="text-sm text-muted-foreground truncate hidden md:inline border-l border-border pl-2.5 ml-0.5">
-                {currentBudget.name}
-              </span>
-            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -88,13 +87,6 @@ const ModernHeader: React.FC<ModernHeaderProps> = ({ onSettingsClick, onGuiaClic
                 {atalhoPaleta()}
               </kbd>
             </button>
-
-            {currentBudget && (
-              <Button variant="ghost" size="sm" onClick={handleExport} className="h-8 px-2.5">
-                <Download className="w-4 h-4 sm:mr-1.5" />
-                <span className="hidden sm:inline">Exportar</span>
-              </Button>
-            )}
 
             <Button variant="ghost" size="sm" onClick={onGuiaClick} className="h-8 px-2.5">
               <BookOpen className="w-4 h-4 sm:mr-1.5" />

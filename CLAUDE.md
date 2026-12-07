@@ -113,6 +113,19 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## "Exportar" morto removido do cabeçalho (06/12/26)
+O cabeçalho tinha um botão **Exportar** que **nunca apareceu para ninguém**. Ele dependia de `currentBudget` do `useBudgets`, e **nada no app chamava `createBudget`/`setCurrentBudget`** — não havia tela para criar, nomear ou alimentar um orçamento. Confirmado no banco: `budgets` e `budget_items` com **0 linhas**.
+
+**E o `exportToPDF` não fazia PDF.** Escrevia um Blob `text/plain` — um .txt com outro nome. Religar o botão seria entregar ao vendedor uma função que mente no próprio nome.
+
+**Custava mais que confusão**: `useBudgets` roda `loadBudgets()` no `useEffect` e o `ModernHeader` está em **toda** página, então cada carregamento com usuário logado disparava um `budgetService.getAllBudgets()` cujo resultado nunca era exibido.
+
+Removidos `src/hooks/useBudgets.ts` (236 linhas) e `src/services/supabase/budgetService.ts` (129), além do botão e do nome do orçamento no cabeçalho. Medido: bundle **825,65 → 819,53 kB** (gzip 234,65 → 232,94) e um aviso de lint a menos (26 → 25). Troca conferida **contando elementos antes e depois**, como manda a regra da casa: `<div>` 6→6, `<Button>` 3→2, `<span>` 6→4.
+
+⚠️ **As tabelas NÃO foram tocadas** — só o código do app saiu, e o histórico do git tem o original. Mesmo critério das 8 calculadoras removidas em 31/10/26.
+
+**Se um PDF de verdade for pedido, o lugar é o carrinho de cotação**, não este botão: lá os itens e o total já existem, e é o caminho que o vendedor de fato usa. Não confundir com `useBudgetSettings`/`budget_settings`, que é **outra coisa e está viva** (as observações do orçamento em Configurações).
+
 ## Cópia e parcelamento no carrinho de cotação (06/12/26)
 O carrinho (`CotacaoBar`) acumula itens de qualquer aba e era **a única tela com preço sem botão de copiar** — o vendedor somava três produtos e redigitava tudo à mão no WhatsApp. Também era a única sem parcelamento, apesar de ser justamente o total que o cliente parcela.
 
@@ -443,7 +456,7 @@ Pedida pelo Étto ("existe alguma melhoria que precisa ser feita?"). Medida, nã
 **Medições que deram certo e não viraram tarefa:** 0 de 30 campos sem nome acessível; 0 erros de console nas 11 abas em 390/768/1440px; nenhum segredo no bundle (só a chave `anon`); desktop e tablet sem rolagem horizontal.
 
 **Pendências conhecidas, não feitas:**
-- **Bundle num pedaço só (744kB, 210kB gzip)**, sem divisão. Guia e Configurações poderiam carregar sob demanda.
+- **Bundle num pedaço só** (744kB/210kB gzip em 31/10/26; **819kB/233kB em 06/12/26**), sem divisão. Guia e Configurações poderiam carregar sob demanda.
 - **14–15 calculadoras repetem** a casca do painel "Orçamento", o `handleCopy` e o botão de cotação.
 - **75 `<label>` que não apontam campo** são cabeçalhos de grupo — mesma conclusão de 30/10, ganho zero e risco real de quebrar JSX por regex.
 
