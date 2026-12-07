@@ -68,7 +68,8 @@ confere('dobra tecnica NAO aparece no A4', await temTexto('Dobra técnica ABNT')
 
 await p.getByLabel('Quantidade de folhas').fill('10');
 await p.waitForTimeout(400);
-confere('A4 sulfite, 10 folhas', await preco(), 'R$ 27,34');
+// 10 folhas cai na faixa de 10 a 49: R$2,00 em vez de R$2,50 (07/12/26)
+confere('A4 sulfite, 10 folhas (faixa de 10)', await preco(), 'R$ 21,87');
 
 console.log('\noffset 180g (A4 e A3) e a escada de preco do papel');
 /*
@@ -111,7 +112,8 @@ await p.waitForTimeout(400);
 confere('A4 offset 180g, 1 folha (3,00)', await preco(), 'R$ 3,28');
 await p.getByLabel('Quantidade de folhas').fill('100');
 await p.waitForTimeout(400);
-confere('A4 offset 180g, 100 folhas', await preco(), 'R$ 328,05');
+// 100 folhas cai na faixa de 100+: R$2,00 em vez de R$3,00
+confere('A4 offset 180g, 100 folhas (faixa de 100)', await preco(), 'R$ 218,70');
 await (await chipEm(A3, 'Offset 180g')).click();
 await p.getByLabel('Quantidade de folhas').fill('1');
 await p.waitForTimeout(400);

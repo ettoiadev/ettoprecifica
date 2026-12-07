@@ -113,6 +113,65 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Auditoria de preços da Gráfica + faixas de quantidade (07/12/26)
+O Étto pediu auditoria dos preços da aba Gráfica contra o mercado do Vale do Paraíba, e informou o posicionamento: **"não quero ser o mais barato, mas também não quero ser o mais caro"** — papelaria é serviço que ele está **agregando**; o dinheiro de verdade vem de fachada em ACM, lona e adesivo em plotter de grande formato. Parque: **T3170x (24") + L1250**; mídia comprada no **Mercado Livre e na MLPrint**.
+
+**Resultado da auditoria: os preços estavam compatíveis.** Diferente do Laser, não havia item fora de curva — a aba foi semeada em 05/12 com pesquisa de mercado e a conferência confirmou. Os três achados foram outros, e dois viraram código.
+
+**Comparáveis usados** (nenhuma gráfica do Vale do Paraíba publica tabela — isso é um limite real desta auditoria): **Live Printer** (Niterói-RJ, PIX, 10/10/26) para plotagem; **Arquiprint** (Campinas-SP, sem data, rodapé ©2021) como piso agressivo; **Imprimir Express** (Tatuí-SP, catálogo 2026) para A4/A3 com faixas; Copiadora Master, Maisgrafika, Inove, Loja Kiwy, imprimir.shop e Quadratto para itens avulsos.
+- ⚠️ **O `CLAUDE.md` atribuía a Live Printer a SP — ela é de Niterói-RJ.** Os preços de plotagem semeados em 05/12 foram ancorados numa gráfica do Rio. Como coincidem com o que ela cobra, o número está bom; a procedência estava errada.
+- ⚠️ Os valores da Imprimir Express vieram de **resumo da página, não do texto literal** (a página é servida como imagem). Valem como faixa; reconferir antes de mexer em preço por causa deles.
+- A conversão deles de metro linear para m² **bate entre A2 e A1 com 1–2%**, o que mostra que a tabela é real: sulfite 90g ~R$36/m² · sulfite 180g ~R$76 · foto matte 108g ~R$60 · foto matte 230g ~R$90 · UltraChrome 260g ~R$142 · adesivo sulfite 90g ~R$80.
+
+### ⛔ A0 saiu da lista — a máquina não produz
+**A T3170x é de 24" (61 cm) e o A0 mede 84,1 × 118,9 cm: os DOIS lados passam da largura.** Não sai nem girando o arquivo. Eram dois itens vendáveis (`plotA0Traco` R$15, `plotA0Cor` R$19) que a produção não entrega.
+
+A regra já existia (`LARGURA_MAX_M = 0,61`), mas `foraDaLargura` só é avaliada no modo **por m²** (`!porFolha`) — itens por folha nunca a disparam. O vendedor podia fechar um A0.
+- **A1 continua**: 59,4 ≤ 61, com 8 mm de folga de cada lado. É assim que plotter de 24" faz A1. A2, A3 e A3+ também cabem.
+- **Terceirizar não fecha**: a Live Printer cobra **R$15 traço / R$18 colorida** em A0 — exatamente o que estava na lista. Seria revender ao custo, sem margem nem controle de prazo. Para oferecer A0 de verdade é máquina de 36" (a T5170 da mesma linha).
+
+### 🔴 Faixas de quantidade — o maior buraco comercial, agora fechado
+Era o **único bloco do app em que toda fonte de mercado tem desconto por volume e o app não tinha nenhum**. Um pedido de **100 folhas A3 fotográficas saía por R$900** aqui contra **~R$150** na Imprimir Express. A venda não se perde no avulso; se perde no volume.
+
+| | 1 un | depois |
+|---|---|---|
+| Imprimir Express A3 foto 180g | 6,50 | 5,50 · 3,80 · 2,00 · **1,50 (>100)** = −77% |
+| Imprimir Express A4 offset 180g | 3,50 | 2,50 · 2,00 · 1,50 |
+| imprimir.shop adesivo A4 | 19,97 | 14,97 (≥4) · 11,97 (≥11) |
+| Inove A3 foto | 15,00 | 9,00 (>30) |
+
+**`FaixaQuantidade` + `precoPorQuantidade(item, qtd)`** em `pricing.ts`. Vale a faixa de **maior `aPartirDe`** que não passa da quantidade; item **sem** faixas usa `price`, que é como as outras 14 abas funcionam — por isso ligar isto não mexeu em nenhuma delas.
+- **Quatro faixas**: avulso (1–9), 10–49, 50–99, 100+. Em **13 itens**: os 4 papéis de A4, os 5 de A3/A3+ e as 4 etiquetas.
+- **Os valores respeitam o posicionamento dele**, e isso foi conferido por script antes de escrever: a faixa mais profunda fica **meio de caminho** entre o avulso dele e o piso do concorrente mais barato. **Nenhuma faixa fica abaixo do mais barato do mercado** e **nenhuma abaixo de 3× o insumo**. Queda do avulso até a faixa de 100: **26% a 44%**.
+- **Plotagem NÃO tem faixa**, de propósito: as duas fontes com tabela de plotagem (Live Printer e Arquiprint) não têm faixa nenhuma, e a Live Printer diz explicitamente que dobrar ou enrolar não muda o preço.
+- **Papel seda NÃO tem faixa**: já resolve tiragem com **três itens** na lista. Faixa por cima daria dois mecanismos de desconto se multiplicando no mesmo produto.
+- ⚠️ **10 folhas custam MENOS que 9** (R$82,01 contra R$88,57). É inerente a tabela por faixa e é o que o mercado faz — a Imprimir Express tem a mesma inversão (6 × 6,50 = 39,00 contra 7 × 5,50 = 38,50). Por isso a tela mostra **a próxima faixa**: em 9 un o vendedor lê "a partir de 10 un o preço cai para R$7,50 cada" e fecha 10.
+- **A tela diz qual faixa está valendo.** Sem isso o vendedor vê o unitário cair ao digitar a quantidade e não sabe por quê — nem tem como explicar ao cliente.
+- **Faixa com preço zero devolve zero de propósito**: a calculadora trata como "sem preço cadastrado" e retém o orçamento com aviso âmbar, igual ao item zerado. Devolver o `price` no lugar esconderia o erro de digitação.
+- ⚠️ **A faixa mais profunda assume a T3170x, não a L1250.** A tinta original da L1250 custa ~R$0,85/mL contra R$0,16/mL do bulk Melani (**5,3× mais**) e é **corante, não pigmentada** — não serve para etiqueta adesiva nem para nada manuseado. Pedido de volume em A4 vai na T3170x; na L1250 o insumo sobe e a faixa de 100 aperta.
+- **Editor próprio: `FaixasQuantidadeManager.tsx`**, em Configurações > Produtos > Gráfica, abaixo das duas listas. Mesma razão do `FaixasAlturaManager`: a faixa tem **dois números** com significados diferentes e o `CustomVariationsManager` tem um campo de preço só — e ele é compartilhado por 9 seções, então somar lista dinâmica no diálogo dele cobraria o risco das outras oito para resolver problema de uma. Avisa quando a escada **sobe** (quase sempre erro de digitação) e quando tem faixa zerada.
+
+### ❌ O offset 180g por m² NÃO foi aumentado — minha recomendação estava errada
+Eu havia recomendado subir de R$45 para R$65–70/m², por estar 41% abaixo da Imprimir Express (~R$76/m²). **Conferindo melhor, isso criaria o defeito de "dois preços para o mesmo serviço"** que esta aba existe para evitar.
+
+O preço por folha de A3 offset 180g (R$5,50) equivale a **R$42,94/m²**, e o de A4 (R$3,00) a **R$46,88/m²**. Com o rolo a R$68, a MESMA A3 sairia por R$8,71 pelo caminho do m² e R$5,50 pelo caminho da folha — 58% de diferença para um trabalho idêntico.
+- E a recomendação se apoiava num **único** comparável. Olhando o conjunto, o padrão é o contrário: o rolo dele fica **em paridade** com a folha no offset (1,05×) e no foto (1,07×), e só o **sulfite** é 20% mais barato no rolo. Ou seja, o item fora do padrão é o sulfite estar barato no rolo, não o offset estar barato.
+- **R$45/m² fica.** Está abaixo da Imprimir Express, coerente com as folhas dele, e dentro do padrão que o Étto pediu.
+
+### Margens sobre o insumo (papel MLPrint + tinta Melani, área de rolo consumida)
+- **Mais gordas**: etiqueta A4 com recorte **27,9×** · etiqueta A3 com recorte 22,2× · etiqueta A4 19,0× · A4 sulfite 15,4× · A3 sulfite 13,9×
+- **Mais magras**: **papel seda 100+ 2,7×** · A3 couché 4,1× · A4 couché 4,6× · A3+ foto 4,9×
+- O **seda na faixa de 100 é o ponto sem folga**: R$1,50 contra R$0,55 de insumo, por ~1,5 h de impressão e corte das 100 folhas. Decisão consciente de 05/12 para encostar no Mercado Livre — só não há margem ali para absorver nada.
+
+### O que NÃO mudou, e está certo assim
+- **`pedidoMinimo` continua 0.** Ao contrário do Laser, aqui está correto: nenhuma fonte de gráfica tem mínimo geral e o balcão vende A4 a R$2,50. A decisão de 05/12 se confirma.
+- **Plotagem A2/A1 está dentro de 0–8% da Live Printer** (A2 7,00/9,00 vs 6,50/9,00 · A1 10,00/14,00 vs 9,50/13,50). Nada a ajustar. ⚠️ Mas a **Arquiprint cobra A1 R$3,86** — menos da metade. Site sem data; se for atual, plotagem não se defende por preço contra operação assim.
+- **Etiquetas e A3 foto ficam onde estão**: a faixa de mercado é larguíssima (etiqueta A4 de R$4,90 a R$19,97; A3 foto de R$6,50 a R$15,86) e ele está no meio das duas. O notável é a margem, não o preço.
+
+- **Testes**: `.playwright/teste-grafica-faixas.mjs` (32 verificações: os limites 9/10, 49/50, 99/100, plotagem e seda sem faixa, escada nunca subindo nos 13 itens, a tela anunciando faixa atual e próxima, A0 ausente da lista e do texto da aba). **Provado contra o defeito nas duas metades**: desligando as faixas reprova com saída 1 em 7 pontos; devolvendo o A0 à lista, em 3. De quebra, a primeira tentativa de devolver o A0 **com o preço semeado** passou — porque `atualizarGraficaIntocada` o removeu de novo, o que prova a migração sem teste extra.
+- `teste-grafica.mjs` teve duas expectativas atualizadas (A4 sulfite 10 folhas R$27,34 → **R$21,87**; A4 offset 100 folhas R$328,05 → **R$218,70**) — são exatamente as faixas entrando.
+- Suíte rápida: 23 → **24 testes**.
+
 ## Auditoria de preços do Laser + pedido mínimo (07/12/26)
 O Étto pediu auditoria dos preços de corte a laser contra o mercado do Vale do Paraíba. **Dois resultados: os preços foram alinhados ao concorrente direto (decisão dele) e a aba ganhou pedido mínimo de R$60** — que era o defeito real.
 
@@ -436,8 +495,8 @@ Os dois caminhos são **coerentes de propósito**: a A1 colorida custa R$14 a fo
 
 **Limite da máquina, não config**: `LARGURA_MAX_M = 0,61` (rolo de 24" / 609,6 mm; bandeja de folha avulsa até 11×17" = A3+). O aviso dispara quando os **DOIS** lados passam de 0,61 m — um lado maior é normal (é o comprimento do rolo); só quando nenhum dos dois cabe é que nem girando o arquivo a peça sai da máquina. **É aviso, não trava**: pode ser peça que vai ser emendada ou impressa fora.
 
-**Preços semeados (05/12/26) — meio de mercado em SP, não os mais baratos nem os mais caros.** Pesquisados, não inventados: plotagem A1/A0 (Live Printer, Cmyk, Ello, Alpha Art — A1 colorida R$12–16,50, A0 colorida R$16–20); A4/A3 couché (Dealgrafica, Leoartes); adesivo A4 R$12–31 e A3 R$25–34. Conferidos contra o **custo do insumo em rolo de 610 mm na ML Print**, que é onde ele compra: sulfite 75g R$1,95/m² · fotográfico 180g R$8,80/m² · matte 108g R$11,39/m² · autoadesivo 130g R$16,43/m² · microporoso 260g R$25,30/m².
-- Por folha: A4 sulfite 2,50 · couché 3,00 · foto 5,00; A3 sulfite 4,50 · couché 5,50 · foto 9,00; A3+ foto 12,00; etiqueta A4 15,00 (com recorte 22,00) e A3 25,00 (com recorte 35,00); plotagem A2 traço 7,00 / cor 9,00 · A1 traço 10,00 / cor 14,00 · A0 traço 15,00 / cor 19,00; papel seda 50×70 6,00.
+**Preços semeados (05/12/26) — meio de mercado, não os mais baratos nem os mais caros.** ⚠️ Revisados na auditoria de 07/12/26 (ver seção acima): **A0 foi removido** e os formatos de A4/A3 e etiquetas ganharam **faixa de quantidade**. A Live Printer, citada abaixo, é de **Niterói-RJ**, não de SP. Pesquisados, não inventados: plotagem A1/A0 (Live Printer, Cmyk, Ello, Alpha Art — A1 colorida R$12–16,50, A0 colorida R$16–20); A4/A3 couché (Dealgrafica, Leoartes); adesivo A4 R$12–31 e A3 R$25–34. Conferidos contra o **custo do insumo em rolo de 610 mm na ML Print**, que é onde ele compra: sulfite 75g R$1,95/m² · fotográfico 180g R$8,80/m² · matte 108g R$11,39/m² · autoadesivo 130g R$16,43/m² · microporoso 260g R$25,30/m².
+- Por folha: A4 sulfite 2,50 · couché 3,00 · foto 5,00; A3 sulfite 4,50 · couché 5,50 · foto 9,00; A3+ foto 12,00; etiqueta A4 15,00 (com recorte 22,00) e A3 25,00 (com recorte 35,00); plotagem A2 traço 7,00 / cor 9,00 · A1 traço 10,00 / cor 14,00 (A0 saiu em 07/12/26 — não cabe na máquina de 24"); papel seda 50×70 6,00.
 - Por m²: sulfite 90g 28,00 · foto glossy 180g 75,00 · foto matte 108g 80,00 · foto premium 260g 130,00 · adesivo fotográfico 130g 110,00 · adesivo vinil 90,00.
 
 **⚠️ Duas coisas para o Étto decidir:**

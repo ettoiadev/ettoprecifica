@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, GraficaConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { formatCurrency, precoPorQuantidade, ALIQUOTA_NF, GraficaConfig, ProductVariation, formatNumero } from '../../types/pricing';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, OptionChip, ChipProduto, TituloCategoria } from './CalcControls';
 import { Input } from '../ui/input';
@@ -13,7 +13,7 @@ import { toast } from 'sonner';
  * editável em Configurações > Produtos > Gráfica — não passa pelo motor da skill.
  *
  * Duas formas de cobrar, porque é assim que o balcão pede:
- *  - POR FOLHA: formato pronto (A4, A3, A3+, prancha A2/A1/A0, etiqueta adesiva).
+ *  - POR FOLHA: formato pronto (A4, A3, A3+, prancha A2/A1, etiqueta adesiva).
  *  - POR MEDIDA: material por m², para o pedido que não cai em formato nenhum.
  *
  * Sem deslocamento: é serviço de balcão, o cliente retira. Se algum dia virar
@@ -78,8 +78,31 @@ const GraficaCalculator: React.FC<Props> = ({ config }) => {
     ? folhas.find((o) => o.id === itemFolha) ?? folhas[0]
     : rolo.find((o) => o.id === itemRolo) ?? rolo[0];
 
-  const precoUnit = sel?.price ?? 0;
   const qtd = quantidade > 0 ? quantidade : 1;
+  /*
+   * Preço por FAIXA DE QUANTIDADE (07/12/26). Item sem faixas cadastradas cai
+   * no `price`, que é como as outras 14 abas funcionam — ligar isto não mexeu
+   * em nenhuma delas. Hoje só os formatos de A4/A3 e as etiquetas têm faixa;
+   * plotagem e papel seda não (ver FAIXAS_GRAFICA em pricing.ts).
+   */
+  const precoUnit = sel ? precoPorQuantidade(sel, qtd) : 0;
+  /*
+   * A faixa que está valendo, para a tela poder mostrar qual é. Sem isso o
+   * vendedor veria o preço unitário cair ao digitar a quantidade e não saberia
+   * por quê — e não teria como explicar ao cliente.
+   */
+  const faixaAtual = (() => {
+    const faixas = sel?.faixas ?? [];
+    if (faixas.length === 0) return null;
+    const aplicaveis = faixas.filter((f) => Math.max(1, f.aPartirDe) <= qtd);
+    if (aplicaveis.length === 0) return null;
+    const atual = aplicaveis.reduce((a, b) => (b.aPartirDe > a.aPartirDe ? b : a));
+    const acima = faixas
+      .filter((f) => f.aPartirDe > atual.aPartirDe)
+      .sort((a, b) => a.aPartirDe - b.aPartirDe)[0];
+    const primeira = faixas.reduce((a, b) => (b.aPartirDe < a.aPartirDe ? b : a));
+    return { atual, acima, ePrimeira: atual.aPartirDe === primeira.aPartirDe };
+  })();
   const larguraNum = parseFloat(largura) || 0;
   const alturaNum = parseFloat(altura) || 0;
 
@@ -165,7 +188,7 @@ ${parc.linhaCopia}` : ''}`;
     <div className="p-4 sm:p-6">
       <div className="mb-6">
         <p className="text-sm text-muted-foreground max-w-3xl">
-          Impressão em formato pronto (A4 a A3+, prancha de projeto A2/A1/A0, etiqueta adesiva) ou
+          Impressão em formato pronto (A4 a A3+, prancha de projeto A2 e A1, etiqueta adesiva) ou
           por medida livre em m². Largura máxima de impressão de {LARGURA_MAX_M.toLocaleString('pt-BR')} m
           (rolo de 24"). Preços definidos em Configurações.
         </p>
@@ -339,6 +362,18 @@ ${parc.linhaCopia}` : ''}`;
                     <span>{porFolha ? 'Preço/folha:' : 'Preço/m²:'}</span>
                     <span>{formatCurrency(precoUnit)}</span>
                   </div>
+                  {faixaAtual && !faixaAtual.ePrimeira && (
+                    <div className="flex justify-between text-sm text-emerald-700">
+                      <span>Faixa de quantidade:</span>
+                      <span>a partir de {faixaAtual.atual.aPartirDe} un</span>
+                    </div>
+                  )}
+                  {faixaAtual?.acima && (
+                    <div className="text-xs text-gray-500">
+                      A partir de {faixaAtual.acima.aPartirDe} un o preço cai para{' '}
+                      {formatCurrency(faixaAtual.acima.price)} cada.
+                    </div>
+                  )}
                   {!porFolha && (
                     <>
                       <div className="flex justify-between text-sm text-gray-600"><span>Área (un):</span><span>{formatNumero(calc.areaUnit, 3)} m²</span></div>

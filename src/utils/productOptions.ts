@@ -1,4 +1,4 @@
-import { PricingConfig, ProductVariation } from '../types/pricing';
+import { PricingConfig, ProductVariation, defaultConfig } from '../types/pricing';
 
 /**
  * Modelo unificado de opções de produto.
@@ -217,6 +217,43 @@ const separarGraficaIntocada = (itens: ProductVariation[]): ProductVariation[] =
   });
 
 /*
+ * Gráfica (07/12/26, auditoria de preços pedida pelo Étto). Duas correções que
+ * precisam alcançar quem já salvou a config:
+ *
+ *  1. **A0 sai da lista.** A T3170x é de 24" (61 cm) e o A0 mede 84,1 × 118,9
+ *     cm — os dois lados passam da largura, então não sai nem girando. Eram
+ *     dois itens vendáveis que a produção não entrega. O aviso de largura do
+ *     app só vale no modo por m², então nunca disparava nesses itens.
+ *  2. **Faixas de quantidade** nos formatos de A4/A3 e nas etiquetas.
+ *
+ * Os valores novos vêm do próprio `defaultConfig`, não de uma segunda cópia
+ * aqui: duas listas de preço sairiam de sincronia no primeiro ajuste.
+ *
+ * Como sempre, o critério é conservador e POR ITEM. A0 só é removido se o
+ * preço salvo ainda for o semeado, e a faixa só é copiada se o item não tiver
+ * faixa nenhuma E o preço avulso ainda for o semeado. Preço próprio do vendedor
+ * significa que ele decidiu algo ali — mexer seria desfazer a escolha dele.
+ *
+ * Hoje isto é efetivamente inócuo: a config salva do Étto é de 23/11/26 e nem
+ * tem a seção `grafica` (a aba subiu em 05/12), então o `deepMergeConfig` já
+ * entrega o default inteiro. Existe para o caso de ele salvar Configurações
+ * antes desta versão subir — e é o mesmo padrão da Fachada e do Laser.
+ */
+const A0_REMOVIDOS: Record<string, number> = { plotA0Traco: 15, plotA0Cor: 19 };
+
+const atualizarGraficaIntocada = (folhas: ProductVariation[]): ProductVariation[] => {
+  const base = defaultConfig.grafica.folhas ?? [];
+  return folhas
+    .filter((o) => !(o.id in A0_REMOVIDOS && o.price === A0_REMOVIDOS[o.id]))
+    .map((o) => {
+      if (Array.isArray(o.faixas) && o.faixas.length > 0) return o;
+      const padrao = base.find((b) => b.id === o.id);
+      if (!padrao?.faixas?.length || o.price !== padrao.price) return o;
+      return { ...o, faixas: padrao.faixas };
+    });
+};
+
+/*
  * Laser (07/12/26): auditoria de preços pedida pelo Étto. Os 14 materiais foram
  * alinhados ao concorrente direto (Infinity Place, São Paulo capital — corte
  * por m² com material incluso, sem instalação, o mesmo modelo de negócio).
@@ -349,7 +386,7 @@ export const migrateConfig = (config: PricingConfig): PricingConfig => {
   if (grafica && Array.isArray(grafica.folhas)) {
     next.grafica = {
       ...(grafica as object),
-      folhas: separarGraficaIntocada(grafica.folhas as ProductVariation[]),
+      folhas: atualizarGraficaIntocada(separarGraficaIntocada(grafica.folhas as ProductVariation[])),
     } as never;
   }
 

@@ -6,6 +6,7 @@ import { PercentageInput } from '../ui/percentage-input';
 import { NumberInput } from '../ui/number-input';
 import CustomVariationsManager from './CustomVariationsManager';
 import FaixasAlturaManager from './FaixasAlturaManager';
+import FaixasQuantidadeManager from './FaixasQuantidadeManager';
 
 interface ListManagerDef {
   key: string;
@@ -226,6 +227,15 @@ const ConfigSection = React.memo<ConfigSectionProps>(({ title, section, fields, 
           <FaixasAlturaManager
             materiais={editConfig[section]?.materiais || []}
             onChange={(lista) => updateConfig(section, 'materiais', lista)}
+          />
+        )}
+
+        {/* Faixas de quantidade da Gráfica: dois números por linha, mesma razão
+            de não cabe no gerenciador genérico — ver FaixasQuantidadeManager. */}
+        {section === 'grafica' && (
+          <FaixasQuantidadeManager
+            folhas={editConfig[section]?.folhas || []}
+            onChange={(lista) => updateConfig(section, 'folhas', lista)}
           />
         )}
       </CardContent>

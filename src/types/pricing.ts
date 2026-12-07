@@ -1,4 +1,24 @@
 // Interface para variações customizadas
+/**
+ * Uma faixa de quantidade. Vale a partir de `aPartirDe` unidades (inclusive).
+ *
+ * A faixa que se aplica é a de MAIOR `aPartirDe` que não passa da quantidade
+ * pedida — ver `precoPorQuantidade`. É o oposto do `FaixaAlturaLetra`, que
+ * trabalha com limite superior (`ateCm`): aqui não existe teto, porque pedido
+ * grande não pode ficar sem preço.
+ *
+ * Usada hoje só na Gráfica (07/12/26). Era o único bloco do app em que TODA
+ * fonte de mercado tem faixa de volume e o app não tinha nenhuma: um pedido de
+ * 100 folhas A3 fotográficas saía por R$900 contra ~R$150 do concorrente.
+ */
+export interface FaixaQuantidade {
+  id: string;
+  /** quantidade mínima para esta faixa valer */
+  aPartirDe: number;
+  /** preço unitário nesta faixa */
+  price: number;
+}
+
 export interface ProductVariation {
   id: string;
   label: string;
@@ -13,6 +33,11 @@ export interface ProductVariation {
    * passa a valer o cálculo por m². Se ausente, usa DEFAULT_MINIMUM_CHARGE (R$20).
    */
   minPrice?: number;
+  /**
+   * Faixas de quantidade (desconto por volume). Ausente ou vazia = preço único
+   * em `price`, que é o comportamento de todas as outras abas.
+   */
+  faixas?: FaixaQuantidade[];
 }
 
 // Adesivos (impresso + recorte) também têm preço MANUAL, definido em
@@ -402,6 +427,59 @@ export interface PricingConfig {
   instalacao: InstalacaoConfig;
 }
 
+/*
+ * Faixas de quantidade da Gráfica (07/12/26, auditoria de preços pedida pelo
+ * Étto). Quatro faixas: avulso (1 a 9), 10 a 49, 50 a 99 e 100 ou mais.
+ *
+ * Por que existem: era o único bloco do app em que TODA fonte de mercado tem
+ * desconto por volume e o app não tinha nenhum. Um pedido de 100 folhas A3
+ * fotográficas saía por R$900 aqui contra ~R$150 na Imprimir Express (Tatuí/SP,
+ * catálogo 2026, que vai de R$6,50 avulso a R$1,50 acima de 100). A venda não
+ * se perde no avulso — se perde no pedido de volume.
+ *
+ * Como os valores foram escolhidos, a pedido do Étto ("não quero ser o mais
+ * barato, mas também não quero ser o mais caro"): a faixa mais profunda fica
+ * MEIO DE CAMINHO entre o preço avulso dele e o piso do concorrente mais
+ * barato. Conferido item a item — nenhuma faixa fica abaixo do mais barato do
+ * mercado, e nenhuma fica abaixo de 3× o insumo (papel MLPrint + tinta Melani
+ * a R$0,16/mL, sobre a área de rolo realmente consumida). A queda do avulso
+ * até a faixa de 100 fica entre 26% e 44%.
+ *
+ * NÃO têm faixa, de propósito:
+ *  - **Plotagem de projeto**: as duas fontes com tabela de plotagem (Live
+ *    Printer e Arquiprint) não têm faixa nenhuma, e a Live Printer diz
+ *    explicitamente que dobrar ou enrolar não muda o preço.
+ *  - **Papel seda**: já resolve volume com TRÊS ITENS na lista (até 24, 25 a 99,
+ *    100 ou mais). Somar faixas por cima daria dois mecanismos de desconto no
+ *    mesmo produto, e eles se multiplicariam.
+ *
+ * ⚠️ A faixa mais profunda assume a T3170x, não a L1250: a tinta original da
+ * L1250 custa ~R$0,85/mL contra R$0,16/mL do bulk Melani (5,3× mais), e é
+ * CORANTE — não serve para etiqueta adesiva nem para nada manuseado. Pedido de
+ * volume em A4 vai na T3170x; na L1250 o insumo sobe e a faixa de 100 aperta.
+ */
+const fq = (aPartirDe: number, price: number): FaixaQuantidade => ({
+  id: `q${aPartirDe}`,
+  aPartirDe,
+  price,
+});
+
+const FAIXAS_GRAFICA: Record<string, FaixaQuantidade[]> = {
+  a4Sulfite: [fq(1, 2.5), fq(10, 2.0), fq(50, 1.7), fq(100, 1.5)],
+  a4Offset180: [fq(1, 3.0), fq(10, 2.5), fq(50, 2.2), fq(100, 2.0)],
+  a4Couche: [fq(1, 4.0), fq(10, 3.4), fq(50, 3.0), fq(100, 2.7)],
+  a4Foto: [fq(1, 5.0), fq(10, 4.2), fq(50, 3.6), fq(100, 3.2)],
+  a3Sulfite: [fq(1, 4.5), fq(10, 3.6), fq(50, 3.0), fq(100, 2.7)],
+  a3Offset180: [fq(1, 5.5), fq(10, 4.6), fq(50, 4.0), fq(100, 3.5)],
+  a3Couche: [fq(1, 7.0), fq(10, 6.0), fq(50, 5.5), fq(100, 5.2)],
+  a3Foto: [fq(1, 9.0), fq(10, 7.5), fq(50, 6.0), fq(100, 5.0)],
+  a3PlusFoto: [fq(1, 12.0), fq(10, 10.0), fq(50, 8.5), fq(100, 7.5)],
+  etiquetaA4: [fq(1, 15.0), fq(10, 12.0), fq(50, 10.0), fq(100, 8.5)],
+  etiquetaA4Recorte: [fq(1, 22.0), fq(10, 18.0), fq(50, 15.0), fq(100, 13.0)],
+  etiquetaA3: [fq(1, 25.0), fq(10, 20.0), fq(50, 17.0), fq(100, 14.0)],
+  etiquetaA3Recorte: [fq(1, 35.0), fq(10, 29.0), fq(50, 24.0), fq(100, 20.0)],
+};
+
 export const defaultConfig: PricingConfig = {
   adesivo: {
     digital: 100.0,
@@ -599,7 +677,7 @@ export const defaultConfig: PricingConfig = {
        * gramatura faria o preço subir para 5,00 e voltar para 4,00 no meio da
        * lista. Decisão do Étto em 05/12/26, consultado entre as duas ordens.
        */
-      { id: 'a4Sulfite', label: 'Sulfite 90g', description: 'colorida, papel comum', price: 2.5, unit: 'folha', category: 'Impressão A4' },
+      { id: 'a4Sulfite', label: 'Sulfite 90g', description: 'colorida, papel comum', price: 2.5, unit: 'folha', category: 'Impressão A4', faixas: FAIXAS_GRAFICA.a4Sulfite },
       /*
        * Offset 180g (05/12/26, pedido de cliente). É papel SEM revestimento,
        * a mesma família do sulfite — o que a MLPrint vende em bobina de 610 mm
@@ -611,30 +689,41 @@ export const defaultConfig: PricingConfig = {
        * está: a escada de preço da categoria tem que subir junto com o papel,
        * senão o vendedor acha o mesmo serviço mais barato por outro caminho.
        */
-      { id: 'a4Offset180', label: 'Offset 180g', description: 'sem revestimento, encorpado', price: 3.0, unit: 'folha', category: 'Impressão A4' },
-      { id: 'a4Couche', label: 'Couché 210g', description: 'papel brilho encorpado, quase cartão', price: 4.0, unit: 'folha', category: 'Impressão A4' },
-      { id: 'a4Foto', label: 'Fotográfico 180g', description: 'foto glossy', price: 5.0, unit: 'folha', category: 'Impressão A4' },
-      { id: 'a3Sulfite', label: 'Sulfite 90g', description: 'colorida, papel comum', price: 4.5, unit: 'folha', category: 'Impressão A3 e A3+' },
-      { id: 'a3Offset180', label: 'Offset 180g', description: 'sem revestimento, encorpado', price: 5.5, unit: 'folha', category: 'Impressão A3 e A3+' },
-      { id: 'a3Couche', label: 'Couché 210g', description: 'papel brilho encorpado, quase cartão', price: 7.0, unit: 'folha', category: 'Impressão A3 e A3+' },
-      { id: 'a3Foto', label: 'Fotográfico 180g', description: 'foto glossy', price: 9.0, unit: 'folha', category: 'Impressão A3 e A3+' },
-      { id: 'a3PlusFoto', label: 'Fotográfico 180g — A3+', description: '32,9 × 48,3 cm (limite da bandeja)', price: 12.0, unit: 'folha', category: 'Impressão A3 e A3+' },
+      { id: 'a4Offset180', label: 'Offset 180g', description: 'sem revestimento, encorpado', price: 3.0, unit: 'folha', category: 'Impressão A4', faixas: FAIXAS_GRAFICA.a4Offset180 },
+      { id: 'a4Couche', label: 'Couché 210g', description: 'papel brilho encorpado, quase cartão', price: 4.0, unit: 'folha', category: 'Impressão A4', faixas: FAIXAS_GRAFICA.a4Couche },
+      { id: 'a4Foto', label: 'Fotográfico 180g', description: 'foto glossy', price: 5.0, unit: 'folha', category: 'Impressão A4', faixas: FAIXAS_GRAFICA.a4Foto },
+      { id: 'a3Sulfite', label: 'Sulfite 90g', description: 'colorida, papel comum', price: 4.5, unit: 'folha', category: 'Impressão A3 e A3+', faixas: FAIXAS_GRAFICA.a3Sulfite },
+      { id: 'a3Offset180', label: 'Offset 180g', description: 'sem revestimento, encorpado', price: 5.5, unit: 'folha', category: 'Impressão A3 e A3+', faixas: FAIXAS_GRAFICA.a3Offset180 },
+      { id: 'a3Couche', label: 'Couché 210g', description: 'papel brilho encorpado, quase cartão', price: 7.0, unit: 'folha', category: 'Impressão A3 e A3+', faixas: FAIXAS_GRAFICA.a3Couche },
+      { id: 'a3Foto', label: 'Fotográfico 180g', description: 'foto glossy', price: 9.0, unit: 'folha', category: 'Impressão A3 e A3+', faixas: FAIXAS_GRAFICA.a3Foto },
+      { id: 'a3PlusFoto', label: 'Fotográfico 180g — A3+', description: '32,9 × 48,3 cm (limite da bandeja)', price: 12.0, unit: 'folha', category: 'Impressão A3 e A3+', faixas: FAIXAS_GRAFICA.a3PlusFoto },
       /*
        * Etiquetas adesivas (foco inicial do Étto). Mesma regra dos blocos de
        * impressão: a categoria já diz "Etiqueta adesiva", então o rótulo é só
        * o que distingue um item do outro. Preço crescente.
        */
-      { id: 'etiquetaA4', label: 'A4 — sem recorte', description: 'folha inteira', price: 15.0, unit: 'folha', category: 'Etiquetas adesivas' },
-      { id: 'etiquetaA4Recorte', label: 'A4 — com recorte', description: 'recortada no formato', price: 22.0, unit: 'folha', category: 'Etiquetas adesivas' },
-      { id: 'etiquetaA3', label: 'A3 — sem recorte', description: 'folha inteira', price: 25.0, unit: 'folha', category: 'Etiquetas adesivas' },
-      { id: 'etiquetaA3Recorte', label: 'A3 — com recorte', description: 'recortada no formato', price: 35.0, unit: 'folha', category: 'Etiquetas adesivas' },
+      { id: 'etiquetaA4', label: 'A4 — sem recorte', description: 'folha inteira', price: 15.0, unit: 'folha', category: 'Etiquetas adesivas', faixas: FAIXAS_GRAFICA.etiquetaA4 },
+      { id: 'etiquetaA4Recorte', label: 'A4 — com recorte', description: 'recortada no formato', price: 22.0, unit: 'folha', category: 'Etiquetas adesivas', faixas: FAIXAS_GRAFICA.etiquetaA4Recorte },
+      { id: 'etiquetaA3', label: 'A3 — sem recorte', description: 'folha inteira', price: 25.0, unit: 'folha', category: 'Etiquetas adesivas', faixas: FAIXAS_GRAFICA.etiquetaA3 },
+      { id: 'etiquetaA3Recorte', label: 'A3 — com recorte', description: 'recortada no formato', price: 35.0, unit: 'folha', category: 'Etiquetas adesivas', faixas: FAIXAS_GRAFICA.etiquetaA3Recorte },
       // --- Plotagem de projeto (arquitetos/engenheiros) ---
       { id: 'plotA2Traco', label: 'A2 — traço', description: '42 × 59,4 cm, P&B', price: 7.0, unit: 'folha', category: 'Plotagem de projeto' },
       { id: 'plotA2Cor', label: 'A2 — colorida', description: '42 × 59,4 cm', price: 9.0, unit: 'folha', category: 'Plotagem de projeto' },
       { id: 'plotA1Traco', label: 'A1 — traço', description: '59,4 × 84,1 cm, P&B', price: 10.0, unit: 'folha', category: 'Plotagem de projeto' },
       { id: 'plotA1Cor', label: 'A1 — colorida', description: '59,4 × 84,1 cm', price: 14.0, unit: 'folha', category: 'Plotagem de projeto' },
-      { id: 'plotA0Traco', label: 'A0 — traço', description: '84,1 × 118,9 cm, P&B', price: 15.0, unit: 'folha', category: 'Plotagem de projeto' },
-      { id: 'plotA0Cor', label: 'A0 — colorida', description: '84,1 × 118,9 cm', price: 19.0, unit: 'folha', category: 'Plotagem de projeto' },
+      /*
+       * A0 NÃO EXISTE NESTA LISTA e não é esquecimento (removido em 07/12/26).
+       * A T3170x é de 24" (61 cm) e o A0 mede 84,1 × 118,9 cm — os DOIS lados
+       * passam da largura, então não sai nem girando o arquivo. A regra já
+       * existia no app (`LARGURA_MAX_M`), mas só é conferida no modo por m²
+       * (`!porFolha`), então estes dois itens por folha nunca disparavam o
+       * aviso: o vendedor podia fechar um A0 que a produção não entrega.
+       *
+       * Terceirizar não fecha: a Live Printer cobra R$15 traço / R$18 colorida
+       * em A0 — exatamente o que estava aqui. Seria revender ao custo, sem
+       * margem e sem controle de prazo. Para oferecer A0 de verdade, o caminho
+       * é uma máquina de 36" (a T5170 da mesma linha).
+       */
       /*
        * Papel seda (05/12/26, com o custo real do Étto). A bobina de 600 mm ×
        * 50 m × 40 g custou R$45 no Mercado Livre = R$1,50/m². Cortando a cada
@@ -793,6 +882,35 @@ export const ALIQUOTA_NF = 9.35;
  * skill já retorna (sem/com nota).
  */
 export const ALIQUOTA_NF_MOTOR = 9.31;
+
+/**
+ * Preço unitário do item para a quantidade pedida.
+ *
+ * Vale a faixa de MAIOR `aPartirDe` que não passa da quantidade. Item sem
+ * faixas usa `price` — por isso ligar isto não mexeu em nenhuma outra aba.
+ *
+ * `price` continua sendo o preço de UMA unidade e a fonte da verdade do
+ * avulso: se nenhuma faixa alcançar a quantidade (todas começando acima dela),
+ * o preço é o `price`. Faixa com `aPartirDe` menor que 1 é tratada como 1,
+ * senão ela nunca seria escolhida e o preço cairia no `price` em silêncio.
+ *
+ * ⚠️ Faixa com preço ZERO devolve zero de propósito: quem chama trata isso
+ * como "sem preço cadastrado" e retém o orçamento com aviso, igual ao item de
+ * preço zerado. Devolver o `price` no lugar esconderia o erro de digitação.
+ */
+export const precoPorQuantidade = (item: ProductVariation, qtd: number): number => {
+  const faixas = item.faixas ?? [];
+  let escolhido = item.price;
+  let maior = 0;
+  for (const f of faixas) {
+    const de = Math.max(1, f.aPartirDe);
+    if (de <= qtd && de > maior) {
+      maior = de;
+      escolhido = f.price;
+    }
+  }
+  return escolhido;
+};
 
 export const formatCurrency = (value: number): string => {
   return new Intl.NumberFormat('pt-BR', {
