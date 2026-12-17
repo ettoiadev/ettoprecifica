@@ -17,6 +17,7 @@ import ModernCalculatorWrapper from '../components/ModernCalculatorWrapper';
 import CotacaoBar from '../components/CotacaoBar';
 import PaletaComandos from '../components/PaletaComandos';
 import { ParcelamentoProvider } from '../contexts/ParcelamentoContext';
+import { NotaFiscalProvider } from '../contexts/NotaFiscalContext';
 import { PricingConfig, defaultConfig } from '../types/pricing';
 import { migrateConfig } from '../utils/productOptions';
 import { useAuth } from '../contexts/AuthContext';
@@ -185,6 +186,7 @@ const Index = () => {
      * assinaturas e 14 chamadas aqui, sem ganho.
      */
     <ParcelamentoProvider taxas={config.cartaoCredito} taxasLink={config.linkPagamento}>
+      <NotaFiscalProvider notaFiscal={config.notaFiscal}>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <ModernHeader
@@ -212,6 +214,7 @@ const Index = () => {
       {/* Carrinho de cotação (acumula itens de qualquer aba) */}
       <CotacaoBar />
     </div>
+    </NotaFiscalProvider>
     </ParcelamentoProvider>
   );
 };

@@ -15,7 +15,8 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, ToldoConfig, formatNumero } from '../../types/pricing';
+import { formatCurrency, ToldoConfig, formatNumero } from '../../types/pricing';
+import { useAliquotaNf } from '../../contexts/NotaFiscalContext';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
 import DeslocamentoField from './DeslocamentoField';
@@ -57,6 +58,7 @@ const LATERAL_MIN_M = 0.4;
 const LATERAL_MAX_M = 0.9;
 
 const ToldoCalculator: React.FC<Props> = ({ config }) => {
+  const aliquotaNf = useAliquotaNf();
   const deslocamento = useDeslocamentoCep();
   const { incluirDeslocamento, custoDeslocamento } = deslocamento;
   const { addItem } = useCotacao();
@@ -126,7 +128,7 @@ const ToldoCalculator: React.FC<Props> = ({ config }) => {
     const desloc = incluirDeslocamento ? custoDeslocamentoNum : 0;
     const semNota = produtoSemNota + desloc;
     // Deslocamento é repasse: não incide NF.
-    const comNota = produtoSemNota * (1 + ALIQUOTA_NF / 100) + desloc;
+    const comNota = produtoSemNota * (1 + aliquotaNf / 100) + desloc;
 
     return {
       areaTopo,
@@ -157,6 +159,7 @@ const ToldoCalculator: React.FC<Props> = ({ config }) => {
     incluirDeslocamento,
     custoDeslocamentoNum,
     incluirNota,
+    aliquotaNf,
   ]);
 
   const avisos = useMemo(() => {
@@ -369,7 +372,7 @@ ${parc.linhaCopia}` : ''}`;
           ))}
 
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
-            Emitir com nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+            Emitir com nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%)
           </CalcCheckbox>
 
           <DeslocamentoField {...deslocamento} />
@@ -391,12 +394,12 @@ ${parc.linhaCopia}` : ''}`;
                 </div>
                 {incluirNota ? (
                   <div className="mt-1 text-xs text-gray-500">
-                    Nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%) incluída
+                    Nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%) incluída
                   </div>
                 ) : (
                   <div className="mt-1 text-xs text-amber-600 font-medium">
                     Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} (
-                    {ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+                    {aliquotaNf.toLocaleString('pt-BR')}%)
                   </div>
                 )}
                 {qtd > 1 && (

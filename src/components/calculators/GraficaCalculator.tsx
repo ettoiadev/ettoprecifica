@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, precoPorQuantidade, ALIQUOTA_NF, GraficaConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { formatCurrency, precoPorQuantidade, GraficaConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { useAliquotaNf } from '../../contexts/NotaFiscalContext';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, OptionChip, ChipProduto, TituloCategoria } from './CalcControls';
 import { Input } from '../ui/input';
@@ -36,6 +37,7 @@ const LARGURA_MAX_M = 0.61;
 const CATEGORIA_PLOTAGEM = 'Plotagem de projeto';
 
 const GraficaCalculator: React.FC<Props> = ({ config }) => {
+  const aliquotaNf = useAliquotaNf();
   const folhas = useMemo<ProductVariation[]>(() => config.folhas ?? [], [config.folhas]);
   const rolo = useMemo<ProductVariation[]>(() => config.rolo ?? [], [config.rolo]);
 
@@ -142,11 +144,11 @@ const GraficaCalculator: React.FC<Props> = ({ config }) => {
     const piso = config.pedidoMinimo > 0 ? config.pedidoMinimo : 0;
     const semNota = Math.max(bruto, piso);
     const pisoAplicado = semNota > bruto;
-    const comNota = semNota * (1 + ALIQUOTA_NF / 100);
+    const comNota = semNota * (1 + aliquotaNf / 100);
     const descontoNota = comNota - semNota;
     const final = incluirNota ? comNota : semNota;
     return { areaUnit, base, custoDobra, bruto, piso, pisoAplicado, semNota, comNota, descontoNota, final };
-  }, [entradaValida, semPrecoCadastrado, sel, porFolha, larguraNum, alturaNum, precoUnit, qtd, dobra, config.dobraTecnicaFolha, config.pedidoMinimo, incluirNota]);
+  }, [entradaValida, semPrecoCadastrado, sel, porFolha, larguraNum, alturaNum, precoUnit, qtd, dobra, config.dobraTecnicaFolha, config.pedidoMinimo, incluirNota, aliquotaNf]);
 
   const temPreco = !!calc && calc.final > 0;
 
@@ -315,7 +317,7 @@ ${parc.linhaCopia}` : ''}`;
           )}
 
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
-            Emitir com nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+            Emitir com nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%)
           </CalcCheckbox>
         </div>
 
@@ -343,10 +345,10 @@ ${parc.linhaCopia}` : ''}`;
                   <div className="text-xs uppercase tracking-wide text-gray-500">Preço de venda</div>
                   <div className="text-3xl font-bold text-blue-600">{formatCurrency(calc.final)}</div>
                   {incluirNota ? (
-                    <div className="mt-1 text-xs text-gray-500">Nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%) incluída</div>
+                    <div className="mt-1 text-xs text-gray-500">Nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%) incluída</div>
                   ) : (
                     <div className="mt-1 text-xs text-amber-600 font-medium">
-                      Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+                      Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({aliquotaNf.toLocaleString('pt-BR')}%)
                     </div>
                   )}
                   {qtd > 1 && (

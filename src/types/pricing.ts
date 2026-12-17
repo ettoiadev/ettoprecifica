@@ -369,7 +369,11 @@ export interface ToldoConfig {
   lonaLarguraUtil: number;
 }
 
-// Novas configurações solicitadas
+/**
+ * Alíquota de nota fiscal dos produtos de preço MANUAL, em por cento.
+ * Editável em Configurações > Pagamento > Nota fiscal desde 17/12/26; chega
+ * nas calculadoras pelo `NotaFiscalContext`. Ver `ALIQUOTA_NF`.
+ */
 export interface NotaFiscalConfig {
   percentual: number;
 }
@@ -479,6 +483,43 @@ const FAIXAS_GRAFICA: Record<string, FaixaQuantidade[]> = {
   etiquetaA3: [fq(1, 25.0), fq(10, 20.0), fq(50, 17.0), fq(100, 14.0)],
   etiquetaA3Recorte: [fq(1, 35.0), fq(10, 29.0), fq(50, 24.0), fq(100, 20.0)],
 };
+
+/**
+ * Alíquota de nota fiscal **padrão** dos produtos de preço MANUAL (Adesivos,
+ * Lona, Placas, Fachada, Toldo, Laser, DTF, Etiquetas, Gráfica, Letra Caixa no
+ * modo manual). Os preços aparecem com ela embutida; desmarcar a caixa de NF
+ * concede exatamente esse desconto (para quem não quer nota).
+ *
+ * **Deixou de ser constante em 17/12/26**, a pedido do Étto: a alíquota dele
+ * mudou (a contadora apurou **6%**) e ele precisava trocar sem depender de
+ * deploy. Agora ela mora em `defaultConfig.notaFiscal.percentual`, editável em
+ * **Configurações > Pagamento > Nota fiscal**, e chega nas calculadoras pelo
+ * `NotaFiscalContext`.
+ *
+ * Este valor continua existindo como **padrão e rede de segurança**: é o que
+ * vale para quem nunca salvou config, e o que o contexto usa quando o valor
+ * salvo não é um número utilizável. Segue em 9,35% de propósito — era a
+ * alíquota vigente até aqui, então ligar a tela **não muda preço nenhum** por
+ * conta própria; a troca para 6% é um ato explícito dele no campo.
+ */
+export const ALIQUOTA_NF = 9.35;
+
+/**
+ * Alíquota que o MOTOR da skill já embute em `preco_..._com_nota` (×1,0931,
+ * confirmado por SQL — ver CLAUDE.md). Só para exibir no checkbox "Emitir com
+ * nota fiscal" das abas Letra Caixa/Vidro/Luminoso/Cavaletes/Recorte 1-2 cores
+ * — o app nunca recalcula esse valor, só escolhe entre os dois preços que a
+ * skill já retorna (sem/com nota).
+ *
+ * ⚠️ **NÃO acompanha o campo de Configurações, e isso é limitação real, não
+ * descuido.** Quem calcula o valor com nota dessas abas é a skill; o app só
+ * escolhe uma das duas colunas que ela devolve. Baixar este número aqui
+ * mudaria só o RÓTULO na tela e passaria a anunciar uma alíquota diferente da
+ * que foi de fato cobrada — o defeito de "dois números para a mesma nota".
+ * Para as abas do motor seguirem os 6%, a mudança é nas funções `calc_*` da
+ * skill, fora deste app.
+ */
+export const ALIQUOTA_NF_MOTOR = 9.31;
 
 export const defaultConfig: PricingConfig = {
   adesivo: {
@@ -796,7 +837,16 @@ export const defaultConfig: PricingConfig = {
     lonaLarguraUtil: 1.35,
   },
   notaFiscal: {
-    percentual: 15.0,
+    /*
+     * Alíquota de NF dos produtos de preço manual, em %. Uma só para todos
+     * eles de propósito: havia um `notaFiscalPercentual` por seção e isso
+     * produzia dois números para a mesma nota na mesma tela (ver 11/11/26).
+     *
+     * Era 15,0 aqui, valor que NINGUÉM chegou a ver: a seção nunca teve tela
+     * e nenhuma calculadora lia este campo. Apontar para `ALIQUOTA_NF`
+     * garante que ganhar tela não mexeu em preço.
+     */
+    percentual: ALIQUOTA_NF,
   },
   arteFinal: {
     customVariations: [
@@ -863,25 +913,7 @@ export const defaultConfig: PricingConfig = {
   },
 };
 
-/**
- * Alíquota FIXA de nota fiscal aplicada aos produtos de preço MANUAL (Adesivos,
- * Lona, Placas, Laser, DTF, Etiquetas). É a alíquota real do imposto — decisão do
- * Étto (15/08/26): os preços definidos SEMPRE aparecem com 9,35% de NF embutido por
- * padrão; desmarcar a caixa de NF na calculadora concede exatamente esse desconto
- * (para clientes que não querem nota). É constante de propósito — assim vale igual
- * para todos e não depende de config salva por vendedor (que sobrescreveria o
- * default). Se a alíquota legal mudar, alterar aqui num único lugar.
- */
-export const ALIQUOTA_NF = 9.35;
 
-/**
- * Alíquota que o MOTOR da skill já embute em `preco_..._com_nota` (×1,0931,
- * confirmado por SQL — ver CLAUDE.md). Só para exibir no checkbox "Emitir com
- * nota fiscal" das abas Fachada/ACM3D/Letra Caixa/Vidro/Luminoso/Cavaletes —
- * o app nunca recalcula esse valor, só escolhe entre os dois preços que a
- * skill já retorna (sem/com nota).
- */
-export const ALIQUOTA_NF_MOTOR = 9.31;
 
 /**
  * Preço unitário do item para a quantidade pedida.

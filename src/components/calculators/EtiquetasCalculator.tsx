@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, EtiquetasConfig, formatNumero } from '../../types/pricing';
+import { formatCurrency, EtiquetasConfig, formatNumero } from '../../types/pricing';
+import { useAliquotaNf } from '../../contexts/NotaFiscalContext';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, OptionChip } from './CalcControls';
 import { Input } from '../ui/input';
@@ -36,6 +37,7 @@ const LOTES = [100, 250, 500, 1000];
 
 
 const EtiquetasCalculator: React.FC<Props> = ({ config }) => {
+  const aliquotaNf = useAliquotaNf();
   const [largura, setLargura] = useState<string>('');
   const [altura, setAltura] = useState<string>('');
   const [quantidade, setQuantidade] = useState<string>('');
@@ -57,11 +59,11 @@ const EtiquetasCalculator: React.FC<Props> = ({ config }) => {
     const pisoAplicado = precoUnitCalc < minUn;
     const precoUnit = Math.max(precoUnitCalc, minUn);
     const semNota = precoUnit * qtd;
-    const comNota = semNota * (1 + ALIQUOTA_NF / 100);
+    const comNota = semNota * (1 + aliquotaNf / 100);
     const descontoNota = comNota - semNota;
     const final = incluirNota ? comNota : semNota;
     return { areaUnit, precoUnitCalc, precoUnit, pisoAplicado, semNota, comNota, descontoNota, final };
-  }, [entradaValida, larguraCm, alturaCm, qtd, precoM2, minUn, incluirNota]);
+  }, [entradaValida, larguraCm, alturaCm, qtd, precoM2, minUn, incluirNota, aliquotaNf]);
 
   const temPreco = !!calc && calc.final > 0;
 
@@ -146,7 +148,7 @@ ${parc.linhaCopia}` : ''}`;
           </div>
 
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
-            Emitir com nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+            Emitir com nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%)
           </CalcCheckbox>
         </div>
 
@@ -161,10 +163,10 @@ ${parc.linhaCopia}` : ''}`;
                 <div className="text-xs uppercase tracking-wide text-gray-500">Preço de venda</div>
                 <div className="text-3xl font-bold text-blue-600">{formatCurrency(calc.final)}</div>
                 {incluirNota ? (
-                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%) incluída</div>
+                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%) incluída</div>
                 ) : (
                   <div className="mt-1 text-xs text-amber-600 font-medium">
-                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({aliquotaNf.toLocaleString('pt-BR')}%)
                   </div>
                 )}
                 <div className="mt-1 text-xs text-green-600 font-medium">

@@ -134,6 +134,7 @@ export const CONFIGS_PALETA: ItemPaleta[] = [
   { id: 'dtf', rotulo: 'DTF', busca: 'preço metro uber', icone: Settings },
   { id: 'etiquetas', rotulo: 'Etiquetas / Rótulos', busca: 'preço mínimo', icone: Settings },
   { id: 'grafica', rotulo: 'Gráfica', busca: 'preço folha rolo dobra papel', icone: Settings },
+  { id: 'notaFiscal', rotulo: 'Nota fiscal', busca: 'aliquota imposto nf percentual nota tributo', icone: CreditCard },
   { id: 'cartaoCredito', rotulo: 'Cartão de crédito (maquininha)', busca: 'taxa parcelamento infinitepay maquininha', icone: CreditCard },
   // destino proprio: a taxa do link e OUTRA tabela, nao a mesma com outro nome
   { id: 'linkPagamento', rotulo: 'Link de pagamento', busca: 'taxa parcelamento infinitepay link cobranca', icone: CreditCard },

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, PlacaPSConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { formatCurrency, PlacaPSConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { useAliquotaNf } from '../../contexts/NotaFiscalContext';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { Input } from '../ui/input';
 import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const PlacaPSManualCalculator: React.FC<Props> = ({ config }) => {
+  const aliquotaNf = useAliquotaNf();
   const opcoes = useMemo<ProductVariation[]>(() => config.itens ?? [], [config.itens]);
   const [tipo, setTipo] = useState<string>(opcoes[0]?.id ?? '');
   const [largura, setLargura] = useState<string>('');
@@ -49,7 +51,7 @@ const PlacaPSManualCalculator: React.FC<Props> = ({ config }) => {
     const areaUnit = larguraNum * alturaNum;
     const areaTotal = areaUnit * qtd;
     const semNota = precoM2 * areaTotal;
-    const comNota = semNota * (1 + ALIQUOTA_NF / 100);
+    const comNota = semNota * (1 + aliquotaNf / 100);
     const descontoNota = comNota - semNota;
     const final = incluirNota ? comNota : semNota;
     return {
@@ -61,7 +63,7 @@ const PlacaPSManualCalculator: React.FC<Props> = ({ config }) => {
       descontoNota,
       final,
     };
-  }, [entradaValida, larguraNum, alturaNum, qtd, precoM2, precoM2Laminacao, incluirNota]);
+  }, [entradaValida, larguraNum, alturaNum, qtd, precoM2, precoM2Laminacao, incluirNota, aliquotaNf]);
 
   const temPreco = !!calc && calc.final > 0;
 
@@ -138,7 +140,7 @@ ${parc.linhaCopia}` : ''}`;
           </CalcCheckbox>
 
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
-            Emitir com nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+            Emitir com nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%)
           </CalcCheckbox>
         </div>
 
@@ -153,10 +155,10 @@ ${parc.linhaCopia}` : ''}`;
                 <div className="text-xs uppercase tracking-wide text-gray-500">Preço de venda</div>
                 <div className="text-3xl font-bold text-blue-600">{formatCurrency(calc.final)}</div>
                 {incluirNota ? (
-                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%) incluída</div>
+                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%) incluída</div>
                 ) : (
                   <div className="mt-1 text-xs text-amber-600 font-medium">
-                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({aliquotaNf.toLocaleString('pt-BR')}%)
                   </div>
                 )}
                 {qtd > 1 && (

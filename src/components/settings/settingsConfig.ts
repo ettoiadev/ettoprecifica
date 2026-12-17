@@ -13,9 +13,10 @@ export interface ConfigSectionData {
 // A maioria dos produtos e taxas é calculada pelo motor da skill via Edge
 // Functions (NF já embutida em preco_com_nota, deslocamento à parte). As EXCEÇÕES
 // são os produtos de preço MANUAL (Adesivos, Lona, Placas, Laser, DTF, Etiquetas),
-// definidos aqui em Configurações. A alíquota de nota fiscal NÃO é mais editável
-// por produto: é uma constante fixa (ALIQUOTA_NF = 9,35% em types/pricing.ts),
-// aplicada igual a todos — por isso não há campo de NF nas seções abaixo.
+// definidos aqui em Configurações. A alíquota de nota fiscal continua sendo UMA
+// SÓ para todos eles — não volta a ser campo por produto, que é o que produzia
+// dois números para a mesma nota —, mas desde 17/12/26 ela é editável na seção
+// "Nota fiscal" abaixo, em vez de constante no código.
 export const settingsConfig: ConfigSectionData[] = [
   {
     // Os tipos de adesivo (nome, descrição, preço e ordem) são editados na lista
@@ -113,6 +114,30 @@ export const settingsConfig: ConfigSectionData[] = [
     section: 'lona',
     fields: [
       { key: 'lacaProtecaoM2', label: 'Laca de proteção', unit: 'm²' },
+    ],
+  },
+  {
+    /*
+     * Alíquota de nota fiscal dos produtos de preço MANUAL (Adesivos, Lona,
+     * Placas, Fachada, Toldo, Laser, DTF, Etiquetas, Gráfica e a Letra Caixa
+     * no modo manual).
+     *
+     * **Era constante no código até 17/12/26.** Virou campo a pedido do Étto,
+     * depois de a contadora apurar a alíquota real da empresa em 6%: imposto
+     * muda, e mudar imposto não pode depender de deploy.
+     *
+     * O padrão segue 9,35% de propósito — era a alíquota vigente até aqui,
+     * então a seção ganhar tela **não muda preço nenhum** sozinha.
+     *
+     * ⚠️ NÃO alcança as abas do MOTOR (Vidro, Luminoso, Cavaletes, Recorte
+     * 1-2 cores e a Letra Caixa quando cai no motor): nelas quem calcula o
+     * valor com nota é a skill, e o app só escolhe entre as duas colunas que
+     * ela devolve. Ver `ALIQUOTA_NF_MOTOR` em types/pricing.ts.
+     */
+    title: 'Nota fiscal',
+    section: 'notaFiscal',
+    fields: [
+      { key: 'percentual', label: 'Alíquota sobre produtos de preço manual' },
     ],
   },
   {

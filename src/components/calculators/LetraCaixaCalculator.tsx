@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, AlertTriangle, Copy, PlusCircle } from 'lucide-react';
 import type { LetraCaixaConfig } from '../../types/pricing';
-import { formatCurrency, ALIQUOTA_NF, ALIQUOTA_NF_MOTOR, formatNumero } from '../../types/pricing';
+import { formatCurrency, ALIQUOTA_NF_MOTOR, formatNumero } from '../../types/pricing';
+import { useAliquotaNf } from '../../contexts/NotaFiscalContext';
 import { supabase } from '../../lib/supabase/client';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, ChipProduto, OptionChip, selectClass } from './CalcControls';
@@ -101,14 +102,18 @@ const num = (v: number | string | undefined | null): number => Number(v ?? 0);
  * de uma vez levaria a aba inteira a ficar sem preço até a última linha ser
  * digitada. O painel diz qual dos dois está valendo, para não haver dúvida.
  *
- * ⚠️ A alíquota de NF muda junto: manual usa ALIQUOTA_NF (9,35%), motor usa
- * ALIQUOTA_NF_MOTOR (9,31%), igual às outras abas que já são manuais.
+ * ⚠️ A alíquota de NF muda junto: o caminho manual usa a de **Configurações >
+ * Pagamento > Nota fiscal** (`useAliquotaNf`, padrão 9,35%), e o do motor usa
+ * `ALIQUOTA_NF_MOTOR` (9,31%), que a skill calcula e o app não mexe. Por isso
+ * o rótulo da caixa de NF nesta aba troca conforme a origem do preço — é a
+ * única tela do app em que os dois caminhos convivem.
  */
 interface Props {
   config: LetraCaixaConfig;
 }
 
 const LetraCaixaCalculator: React.FC<Props> = ({ config }) => {
+  const aliquotaNf = useAliquotaNf();
   const [material, setMaterial] = useState<Material>('pvc');
   const [iluminacao, setIluminacao] = useState<Ilum>('sem');
   // PVC (por m² da placa)
@@ -325,14 +330,14 @@ const LetraCaixaCalculator: React.FC<Props> = ({ config }) => {
     if (usaManual && manual) {
       // manual: a NF é a dos produtos de preço local (9,35%), não a do motor
       const semNota = manual.total + tinta;
-      const comNota = semNota * (1 + ALIQUOTA_NF / 100);
+      const comNota = semNota * (1 + aliquotaNf / 100);
       return { semNota, comNota, descontoNota: comNota - semNota, final: incluirNota ? comNota : semNota };
     }
     if (!result) return null;
     const semNota = num(result.preco_final) + tinta;
     const comNota = num(result.preco_com_nota) + tinta * (1 + ALIQUOTA_NF_MOTOR / 100);
     return { semNota, comNota, descontoNota: comNota - semNota, final: incluirNota ? comNota : semNota };
-  }, [temPreco, usaManual, manual, result, incluirNota, custoTinta]);
+  }, [temPreco, usaManual, manual, result, incluirNota, custoTinta, aliquotaNf]);
 
   const parc = useParcelamento(precos?.final ?? 0);
 
@@ -616,7 +621,7 @@ ${parc.linhaCopia}` : ''}`;
               mesmo instante — dois números para a mesma nota, na mesma tela. */}
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
             Emitir com nota fiscal (
-            {(usaManual ? ALIQUOTA_NF : ALIQUOTA_NF_MOTOR).toLocaleString('pt-BR')}%)
+            {(usaManual ? aliquotaNf : ALIQUOTA_NF_MOTOR).toLocaleString('pt-BR')}%)
           </CalcCheckbox>
         </div>
 
@@ -681,12 +686,12 @@ ${parc.linhaCopia}` : ''}`;
                     <div className="text-3xl font-bold text-blue-600">{formatCurrency(precos.final)}</div>
                     {incluirNota ? (
                       <div className="mt-1 text-xs text-gray-500">
-                        Nota fiscal ({(usaManual ? ALIQUOTA_NF : ALIQUOTA_NF_MOTOR).toLocaleString('pt-BR')}%) incluída
+                        Nota fiscal ({(usaManual ? aliquotaNf : ALIQUOTA_NF_MOTOR).toLocaleString('pt-BR')}%) incluída
                       </div>
                     ) : (
                       <div className="mt-1 text-xs text-amber-600 font-medium">
                         Sem nota fiscal — desconto de {formatCurrency(precos.descontoNota)} (
-                        {(usaManual ? ALIQUOTA_NF : ALIQUOTA_NF_MOTOR).toLocaleString('pt-BR')}%)
+                        {(usaManual ? aliquotaNf : ALIQUOTA_NF_MOTOR).toLocaleString('pt-BR')}%)
                       </div>
                     )}
                   </div>

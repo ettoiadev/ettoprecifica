@@ -100,6 +100,43 @@ interface ConfigSectionProps {
   updateConfig: (section: string, field: string, value: any) => void;
 }
 
+/*
+ * Avisos do campo de alíquota de NF.
+ *
+ * 0% é configuração legítima (quem não emite nota), então **não é erro** — mas
+ * precisa ser dito, porque nessa hora "com nota" e "sem nota" passam a ser o
+ * mesmo preço e o desconto de dispensar a nota some da tela.
+ *
+ * Acima de 30% o aviso é de erro de digitação, e o caso real é um só: esquecer
+ * a vírgula. "935" em vez de "9,35" multiplicaria o preço por 10,35 em todas as
+ * abas manuais, e o campo aceita até 999,99.
+ */
+const AvisoNotaFiscal: React.FC<{ valor: unknown }> = ({ valor }) => {
+  const n = parseFloat(String(valor ?? '').replace(',', '.'));
+  return (
+    <div className="mt-3 space-y-2 text-xs">
+      <p className="text-gray-500">
+        Vale para os produtos de preço manual: Adesivos, Lona, Placas, Fachada, Toldo, Laser, DTF,
+        Etiquetas, Gráfica e Letra Caixa no modo manual. As abas calculadas pelo motor (Vidro,
+        Luminoso, Cavaletes, Recorte 1 e 2 cores) seguem com os 9,31% que vêm da própria tabela de
+        preços — esse número não é calculado aqui.
+      </p>
+      {Number.isFinite(n) && n === 0 && (
+        <p className="text-amber-600">
+          Com 0% o preço “com nota” fica igual ao “sem nota”, e a caixa de nota fiscal das
+          calculadoras deixa de mudar o valor.
+        </p>
+      )}
+      {Number.isFinite(n) && n > 30 && (
+        <p className="text-amber-600">
+          {n.toLocaleString('pt-BR')}% é muito acima de uma alíquota de serviço — confira se não
+          faltou a vírgula.
+        </p>
+      )}
+    </div>
+  );
+};
+
 const ConfigSection = React.memo<ConfigSectionProps>(({ title, section, fields, editConfig, updateConfig }) => {
   const getFieldValue = (field: string) => {
     if (field.includes('.')) {
@@ -238,6 +275,10 @@ const ConfigSection = React.memo<ConfigSectionProps>(({ title, section, fields, 
             onChange={(lista) => updateConfig(section, 'folhas', lista)}
           />
         )}
+        {/* Nota fiscal: o campo é um imposto, então o que a tela precisa dizer
+            é (a) até onde ele alcança e (b) quando o número digitado não
+            parece alíquota. Não trava nada — só ele sabe a alíquota real. */}
+        {section === 'notaFiscal' && <AvisoNotaFiscal valor={editConfig[section]?.percentual} />}
       </CardContent>
     </Card>
   );

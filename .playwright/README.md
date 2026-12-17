@@ -58,6 +58,7 @@ build de produção (o `vite build` gera só `index.html`).
 | `teste-numero-ptbr.mjs` | separador decimal pt-BR: varre as 9 abas com medida preenchida **e** lê a cópia para o cliente da área de transferência |
 | `teste-cotacao-copia.mjs` | cópia do carrinho vazar o desconto sem nota, total ≠ soma dos itens, id de parcelas repetido na página |
 | `teste-adesivos-painel.mjs` | painel “Orçamento” da aba Adesivos sair do alto da direita, lista de tipos voltar à largura cheia, seletor sumir no modo motor |
+| `teste-aliquota-nf.mjs` | alíquota de NF editada em Configurações não chegar no preço, resíduo de 9,31% virando a alíquota viva, abas do motor passando a anunciar a alíquota da tela |
 | `teste-folgas.mjs` | folga real entre peças/borda menor que a pedida |
 | `teste-sobreposicao.mjs` | peça em cima de peça (preço menor que o real) |
 | `teste-encaixe-ui.mjs` | fluxo de arquivo → encaixe → preço, ponta a ponta |

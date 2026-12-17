@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, LaserConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { formatCurrency, LaserConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { useAliquotaNf } from '../../contexts/NotaFiscalContext';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { useDeslocamentoCep } from '../../hooks/useDeslocamentoCep';
 import DeslocamentoField from './DeslocamentoField';
@@ -48,6 +49,7 @@ const ADESIVO_AJUDA: Record<TipoAdesivo, string> = {
 
 
 const LaserManualCalculator: React.FC<Props> = ({ config }) => {
+  const aliquotaNf = useAliquotaNf();
   const deslocamento = useDeslocamentoCep();
   const { incluirDeslocamento, custoDeslocamento } = deslocamento;
   const opcoes = useMemo<ProductVariation[]>(() => config.itens ?? [], [config.itens]);
@@ -124,11 +126,11 @@ const LaserManualCalculator: React.FC<Props> = ({ config }) => {
     const pisoAplicado = produtoSemNota > bruto;
     const desloc = incluirDeslocamento ? custoDeslocamentoNum : 0;
     const semNota = produtoSemNota + desloc;
-    const comNota = produtoSemNota * (1 + ALIQUOTA_NF / 100) + desloc;
+    const comNota = produtoSemNota * (1 + aliquotaNf / 100) + desloc;
     const descontoNota = comNota - semNota;
     const final = incluirNota ? comNota : semNota;
     return { areaUnit, areaTotal, corte, custoAdesivo, bruto, piso, pisoAplicado, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
-  }, [entradaValida, adesivoIncompleto, usaArquivo, areaArquivo, larguraNum, alturaNum, qtd, precoM2, adesivoM2, config.pedidoMinimo, incluirDeslocamento, custoDeslocamentoNum, incluirNota]);
+  }, [entradaValida, adesivoIncompleto, usaArquivo, areaArquivo, larguraNum, alturaNum, qtd, precoM2, adesivoM2, config.pedidoMinimo, incluirDeslocamento, custoDeslocamentoNum, incluirNota, aliquotaNf]);
 
   const temPreco = !!calc && calc.final > 0;
 
@@ -267,7 +269,7 @@ ${parc.linhaCopia}` : ''}`;
           </div>
 
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
-            Emitir com nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+            Emitir com nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%)
           </CalcCheckbox>
 
           <DeslocamentoField {...deslocamento} />
@@ -299,10 +301,10 @@ ${parc.linhaCopia}` : ''}`;
                 <div className="text-xs uppercase tracking-wide text-gray-500">Preço de venda</div>
                 <div className="text-3xl font-bold text-blue-600">{formatCurrency(calc.final)}</div>
                 {incluirNota ? (
-                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%) incluída</div>
+                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%) incluída</div>
                 ) : (
                   <div className="mt-1 text-xs text-amber-600 font-medium">
-                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({aliquotaNf.toLocaleString('pt-BR')}%)
                   </div>
                 )}
                 {!usaArquivo && qtd > 1 && (

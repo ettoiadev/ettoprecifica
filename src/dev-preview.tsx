@@ -16,6 +16,7 @@ import ModernCalculatorWrapper from './components/ModernCalculatorWrapper';
 import CotacaoBar from './components/CotacaoBar';
 import SettingsPanel from './components/SettingsPanel';
 import { ParcelamentoProvider } from './contexts/ParcelamentoContext';
+import { NotaFiscalProvider } from './contexts/NotaFiscalContext';
 import GuiaPanel from './components/guia/GuiaPanel';
 import PaletaComandos from './components/PaletaComandos';
 import AdesivosCalculator from './components/calculators/AdesivosCalculator';
@@ -117,6 +118,7 @@ const Preview: React.FC = () => {
    */
   return (
     <ParcelamentoProvider taxas={config.cartaoCredito} taxasLink={config.linkPagamento}>
+      <NotaFiscalProvider notaFiscal={config.notaFiscal}>
     <div className="min-h-screen bg-gray-50">
       <ModernHeader
         onSettingsClick={() => { setSecaoConfig(undefined); setShowSettings(true); }}
@@ -133,6 +135,7 @@ const Preview: React.FC = () => {
       </div>
       <CotacaoBar />
     </div>
+    </NotaFiscalProvider>
     </ParcelamentoProvider>
   );
 };

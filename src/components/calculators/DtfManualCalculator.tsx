@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, PlusCircle } from 'lucide-react';
-import { formatCurrency, ALIQUOTA_NF, DtfConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { formatCurrency, DtfConfig, ProductVariation, formatNumero } from '../../types/pricing';
+import { useAliquotaNf } from '../../contexts/NotaFiscalContext';
 import { useCotacao } from '../../contexts/CotacaoContext';
 import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
 import { Input } from '../ui/input';
@@ -24,6 +25,7 @@ const MIN_METROS: Record<string, number> = { uvPremium: 0.35 };
 
 
 const DtfManualCalculator: React.FC<Props> = ({ config }) => {
+  const aliquotaNf = useAliquotaNf();
   const opcoes = useMemo<ProductVariation[]>(() => config.itens ?? [], [config.itens]);
   const [tipo, setTipo] = useState<string>(opcoes[0]?.id ?? '');
   const [metros, setMetros] = useState<string>('');
@@ -54,11 +56,11 @@ const DtfManualCalculator: React.FC<Props> = ({ config }) => {
     const material = precoMetro * metrosCobrados;
     const uber = incluirUber ? uberValor : 0;
     const semNota = material + uber;
-    const comNota = (material + uber) * (1 + ALIQUOTA_NF / 100);
+    const comNota = (material + uber) * (1 + aliquotaNf / 100);
     const descontoNota = comNota - semNota;
     const final = incluirNota ? comNota : semNota;
     return { material, uber, semNota, comNota, descontoNota, final, metrosCobrados, minimoAplicado };
-  }, [entradaValida, opcaoSel, precoMetro, metrosNum, minMetros, incluirUber, uberValor, incluirNota]);
+  }, [entradaValida, opcaoSel, precoMetro, metrosNum, minMetros, incluirUber, uberValor, incluirNota, aliquotaNf]);
 
   const temPreco = !!calc && calc.final > 0;
 
@@ -128,7 +130,7 @@ ${parc.linhaCopia}` : ''}`;
           </p>
 
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
-            Emitir com nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+            Emitir com nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%)
           </CalcCheckbox>
         </div>
 
@@ -143,10 +145,10 @@ ${parc.linhaCopia}` : ''}`;
                 <div className="text-xs uppercase tracking-wide text-gray-500">Preço de venda</div>
                 <div className="text-3xl font-bold text-blue-600">{formatCurrency(calc.final)}</div>
                 {incluirNota ? (
-                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({ALIQUOTA_NF.toLocaleString('pt-BR')}%) incluída</div>
+                  <div className="mt-1 text-xs text-gray-500">Nota fiscal ({aliquotaNf.toLocaleString('pt-BR')}%) incluída</div>
                 ) : (
                   <div className="mt-1 text-xs text-amber-600 font-medium">
-                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({ALIQUOTA_NF.toLocaleString('pt-BR')}%)
+                    Sem nota fiscal — desconto de {formatCurrency(calc.descontoNota)} ({aliquotaNf.toLocaleString('pt-BR')}%)
                   </div>
                 )}
                 {metrosNum > 0 && (

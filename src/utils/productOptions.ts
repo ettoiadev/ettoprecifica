@@ -1,4 +1,4 @@
-import { PricingConfig, ProductVariation, defaultConfig } from '../types/pricing';
+import { PricingConfig, ProductVariation, NotaFiscalConfig, defaultConfig } from '../types/pricing';
 
 /**
  * Modelo unificado de opções de produto.
@@ -334,6 +334,35 @@ const seedVariations = (
  * Garante que cada seção de lista tenha `variations`. Idempotente: só semeia
  * quando ausente, preservando edições/preços já salvos pelo usuário.
  */
+/*
+ * Alíquota de NF que estava guardada SEM NUNCA TER TIDO TELA.
+ *
+ * `config.notaFiscal.percentual` existia desde um esquema antigo, nunca
+ * apareceu em Configurações e **nenhuma calculadora o lia** — as 11 abas
+ * manuais calculavam com a constante `ALIQUOTA_NF` (9,35%). Na config salva do
+ * Étto o valor era **9,31%**, que é a alíquota do MOTOR; o padrão de fábrica
+ * era 15%. Nenhum dos dois pode ter sido digitado por ele, porque o campo não
+ * tinha onde ser digitado.
+ *
+ * Ao ganhar tela em 17/12/26, deixar esse resíduo passar faria as 11 abas
+ * manuais trocarem de alíquota sozinhas no primeiro carregamento — uma
+ * mudança de preço em todo orçamento manual que ninguém pediu, e silenciosa.
+ * Por isso os dois valores conhecidos voltam ao padrão.
+ *
+ * Mesmo critério de `atualizarLaserIntocado`: só troca o que ainda é um valor
+ * ANTERIOR CONHECIDO. Qualquer outro número fica — a partir de agora ele tem
+ * como digitar, e sobrescrever a escolha dele seria o defeito oposto.
+ */
+const ALIQUOTAS_NF_RESIDUAIS = [15, 9.31];
+
+const limparAliquotaNfResidual = (nf: NotaFiscalConfig | undefined): NotaFiscalConfig => {
+  const atual = Number(nf?.percentual);
+  if (!Number.isFinite(atual) || ALIQUOTAS_NF_RESIDUAIS.includes(atual)) {
+    return { ...(nf ?? {}), percentual: defaultConfig.notaFiscal.percentual };
+  }
+  return nf as NotaFiscalConfig;
+};
+
 export const migrateConfig = (config: PricingConfig): PricingConfig => {
   const next: PricingConfig = { ...config };
 
@@ -399,6 +428,11 @@ export const migrateConfig = (config: PricingConfig): PricingConfig => {
       itens: atualizarLaserIntocado(laser.itens as ProductVariation[]),
     } as never;
   }
+
+  // Alíquota de NF: limpa o resíduo de quem tinha o campo salvo sem nunca ter
+  // tido tela (ver limparAliquotaNfResidual). Sem isto, ganhar tela mudaria o
+  // preço das 11 abas manuais sozinho.
+  next.notaFiscal = limparAliquotaNfResidual(next.notaFiscal);
 
   return next;
 };
