@@ -498,11 +498,20 @@ const FAIXAS_GRAFICA: Record<string, FaixaQuantidade[]> = {
  *
  * Este valor continua existindo como **padrão e rede de segurança**: é o que
  * vale para quem nunca salvou config, e o que o contexto usa quando o valor
- * salvo não é um número utilizável. Segue em 9,35% de propósito — era a
- * alíquota vigente até aqui, então ligar a tela **não muda preço nenhum** por
- * conta própria; a troca para 6% é um ato explícito dele no campo.
+ * salvo não é um número utilizável.
+ *
+ * **Era 9,35% até 17/12/26.** Virou 6% no mesmo dia, a pedido do Étto, depois
+ * de a contadora apurar a alíquota real da empresa — ou seja, 9,35% deixou de
+ * ser a alíquota vigente e passou a ser número histórico. Deixar o padrão em
+ * 9,35 obrigaria ele a digitar 6 na tela para pagar o imposto certo, e quem
+ * nunca abrisse Configurações seguiria cobrando 3,35 pontos a mais.
+ *
+ * ⚠️ Mudar este número **muda o preço de 11 abas**. A troca de 9,35 para 6
+ * baixou todo orçamento manual em ~3,06% (1,0935 -> 1,06), e por isso os 9
+ * testes que cifravam x1,0935 tiveram os valores esperados recalculados — não
+ * é ajuste de teste, é o preço mudando de verdade.
  */
-export const ALIQUOTA_NF = 9.35;
+export const ALIQUOTA_NF = 6.0;
 
 /**
  * Alíquota que o MOTOR da skill já embute em `preco_..._com_nota` (×1,0931,

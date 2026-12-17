@@ -352,6 +352,13 @@ const seedVariations = (
  * Mesmo critério de `atualizarLaserIntocado`: só troca o que ainda é um valor
  * ANTERIOR CONHECIDO. Qualquer outro número fica — a partir de agora ele tem
  * como digitar, e sobrescrever a escolha dele seria o defeito oposto.
+ *
+ * ⚠️ **9,35 NÃO entra nesta lista, de propósito**, mesmo tendo sido o padrão
+ * nas primeiras horas do campo (antes de o padrão virar 6%). Daqui em diante
+ * 9,35 é um número que ele PODE digitar, e pôr na lista o transformaria em
+ * valor impossível de salvar — voltaria a 6% em todo carregamento. Conferido
+ * por SQL em 17/12/26: a única config salva tinha 9,31, então ninguém chegou a
+ * guardar 9,35 e não há o que alcançar.
  */
 const ALIQUOTAS_NF_RESIDUAIS = [15, 9.31];
 

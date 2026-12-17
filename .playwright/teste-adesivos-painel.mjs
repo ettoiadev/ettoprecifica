@@ -92,7 +92,7 @@ await p.fill('#adesivo-largura', '0.60');
 await p.fill('#adesivo-altura', '0.30');
 await p.fill('#adesivo-quantidade', '20');
 await p.waitForTimeout(700);
-confere('Refletivo 0,60 x 0,30 x 20 un', (await p.locator('.text-3xl.font-bold').first().innerText()).replace(/\s+/g, ' ').trim(), 'R$ 511,76');
+confere('Refletivo 0,60 x 0,30 x 20 un', (await p.locator('.text-3xl.font-bold').first().innerText()).replace(/\s+/g, ' ').trim(), 'R$ 496,08');
 m = await ler();
 confere('o painel segue no alto da grade com preco', m.painelTop, m.gradeTop);
 

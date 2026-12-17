@@ -38,7 +38,7 @@ const preco = await p.evaluate(() => {
   return { m2, total };
 });
 const n = (s) => parseFloat(s.replace(/[^\d,]/g, '').replace(',', '.'));
-const esperado = n(preco.m2) * 2 * 1.5 * 2 * 1.0935;
+const esperado = n(preco.m2) * 2 * 1.5 * 2 * 1.06;
 console.log('— preço —', preco, 'esperado', esperado.toFixed(2), n(preco.total).toFixed(2) === esperado.toFixed(2) ? 'OK' : 'DIVERGE');
 
 await p.screenshot({ path: '.playwright/visual-adesivos-ordem.png', fullPage: false });

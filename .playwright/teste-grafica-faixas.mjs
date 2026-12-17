@@ -18,15 +18,15 @@
 //  5. A tela diz qual faixa esta valendo e qual e a proxima. Sem isso o
 //     vendedor ve o unitario cair ao digitar a quantidade e nao sabe por que.
 //
-// Escada do A3 fotografico (9,00 / 7,50 / 6,00 / 5,00) e as contas com NF 9,35%:
-//    9 un -> 9,00 cada ->  81,00 x 1,0935 =  88,57
-//   10 un -> 7,50 cada ->  75,00 x 1,0935 =  82,01
-//   49 un -> 7,50 cada -> 367,50 x 1,0935 = 401,86
-//   50 un -> 6,00 cada -> 300,00 x 1,0935 = 328,05
-//   99 un -> 6,00 cada -> 594,00 x 1,0935 = 649,54
-//  100 un -> 5,00 cada -> 500,00 x 1,0935 = 546,75
+// Escada do A3 fotografico (9,00 / 7,50 / 6,00 / 5,00) e as contas com NF 6%:
+//    9 un -> 9,00 cada ->  81,00 x 1,06 =  85,86
+//   10 un -> 7,50 cada ->  75,00 x 1,06 =  79,50
+//   49 un -> 7,50 cada -> 367,50 x 1,06 = 389,55
+//   50 un -> 6,00 cada -> 300,00 x 1,06 = 318,00
+//   99 un -> 6,00 cada -> 594,00 x 1,06 = 629,64
+//  100 un -> 5,00 cada -> 500,00 x 1,06 = 530,00
 //
-// Note que 10 folhas custam MENOS que 9 (82,01 contra 88,57). Isso e inerente a
+// Note que 10 folhas custam MENOS que 9 (79,50 contra 85,86). Isso e inerente a
 // tabela por faixa e e o que o mercado faz - a Imprimir Express tem a mesma
 // inversao (6 x 6,50 = 39,00 contra 7 x 5,50 = 38,50). E justamente por isso a
 // tela mostra a proxima faixa: em 9 un o vendedor ve que 10 sai mais barato.
@@ -82,19 +82,19 @@ confere('a descricao da aba nao cita A0', /A0/.test(await p.locator('body').inne
 console.log('\nlimites das faixas no A3 fotografico');
 await (await chipEm(A3, 'Fotográfico 180g')).click();
 await qtd(1);
-confere('1 un (avulso, 9,00)', await preco(), 'R$ 9,84');
+confere('1 un (avulso, 9,00)', await preco(), 'R$ 9,54');
 await qtd(9);
-confere('9 un ainda no avulso', await preco(), 'R$ 88,57');
+confere('9 un ainda no avulso', await preco(), 'R$ 85,86');
 await qtd(10);
-confere('10 un entra na faixa de 10 (7,50)', await preco(), 'R$ 82,01');
+confere('10 un entra na faixa de 10 (7,50)', await preco(), 'R$ 79,50');
 await qtd(49);
-confere('49 un ainda na faixa de 10', await preco(), 'R$ 401,86');
+confere('49 un ainda na faixa de 10', await preco(), 'R$ 389,55');
 await qtd(50);
-confere('50 un entra na faixa de 50 (6,00)', await preco(), 'R$ 328,05');
+confere('50 un entra na faixa de 50 (6,00)', await preco(), 'R$ 318,00');
 await qtd(99);
-confere('99 un ainda na faixa de 50', await preco(), 'R$ 649,54');
+confere('99 un ainda na faixa de 50', await preco(), 'R$ 629,64');
 await qtd(100);
-confere('100 un entra na faixa de 100 (5,00)', await preco(), 'R$ 546,75');
+confere('100 un entra na faixa de 100 (5,00)', await preco(), 'R$ 530,00');
 
 console.log('\na tela explica a faixa');
 await qtd(9);
@@ -113,17 +113,17 @@ confere('na ultima faixa nao promete proxima', /A partir de \d+ un o preço cai/
 console.log('\nplotagem NAO tem faixa de quantidade');
 await (await chipEm(PLOT, 'A1 — colorida')).click();
 await qtd(1);
-confere('A1 colorida, 1 un', await preco(), 'R$ 15,31');
+confere('A1 colorida, 1 un', await preco(), 'R$ 14,84');
 await qtd(100);
 // sem faixa, 100 un e exatamente 100 x o preco de 1 un
-confere('A1 colorida, 100 un = 100x o avulso', await preco(), 'R$ 1.530,90');
+confere('A1 colorida, 100 un = 100x o avulso', await preco(), 'R$ 1.484,00');
 confere('nao anuncia faixa na plotagem', /Faixa de quantidade/.test(await composicao()), false);
 
 console.log('\npapel seda NAO tem faixa (ja tem tres itens por tiragem)');
 await (await chipEm(SEDA, 'Até 24 folhas')).click();
 await qtd(100);
 // 100 x 4,00 = 400,00 -> x 1,0935 = 437,40. Se tivesse faixa, cairia.
-confere('seda "ate 24", 100 un = 100x R$4,00', await preco(), 'R$ 437,40');
+confere('seda "ate 24", 100 un = 100x R$4,00', await preco(), 'R$ 424,00');
 confere('nao anuncia faixa no seda', /Faixa de quantidade/.test(await composicao()), false);
 
 console.log('\na escada nunca sobe: 100 un nunca mais caro por unidade que 1 un');
@@ -149,7 +149,7 @@ confere('todos os 13 dao desconto de verdade em 100 un', semDesconto.length, 0);
 console.log('\npedido minimo continua zerado (balcao vende folha avulsa)');
 await (await chipEm('Impressão A4', 'Sulfite 90g')).click();
 await qtd(1);
-confere('A4 sulfite, 1 folha', await preco(), 'R$ 2,73');
+confere('A4 sulfite, 1 folha', await preco(), 'R$ 2,65');
 confere('sem linha de pedido minimo', /Pedido mínimo aplicado/.test(await composicao()), false);
 
 await b.close();

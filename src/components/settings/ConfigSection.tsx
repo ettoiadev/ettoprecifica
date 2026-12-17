@@ -108,8 +108,8 @@ interface ConfigSectionProps {
  * mesmo preço e o desconto de dispensar a nota some da tela.
  *
  * Acima de 30% o aviso é de erro de digitação, e o caso real é um só: esquecer
- * a vírgula. "935" em vez de "9,35" multiplicaria o preço por 10,35 em todas as
- * abas manuais, e o campo aceita até 999,99.
+ * a vírgula. "600" em vez de "6" multiplicaria o preço por 7 em todas as abas
+ * manuais, e o campo aceita até 999,99.
  */
 const AvisoNotaFiscal: React.FC<{ valor: unknown }> = ({ valor }) => {
   const n = parseFloat(String(valor ?? '').replace(',', '.'));

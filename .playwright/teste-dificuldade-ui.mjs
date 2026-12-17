@@ -44,40 +44,40 @@ await chip(REFLETIVO).click();
 await p.waitForTimeout(400);
 confere('refletivo: com caixa', await temCaixa(), true);
 
-// Refletivo R$130/m2, 0,60 x 0,30 = 0,18 m2, NF 9,35%
+// Refletivo R$130/m2, 0,60 x 0,30 = 0,18 m2, NF 6%
 console.log('\nrefletivo 0,60 x 0,30 m, 20 pecas (R$130/m2)');
 await p.getByLabel('Largura (m)').fill('0.60');
 await p.getByLabel('Altura (m)').fill('0.30');
 await p.getByLabel('Quantidade').fill('20');
 await p.waitForTimeout(500);
-// 130 x 0,18 x 20 = 468,00 -> x 1,0935 = 511,76
-confere('simples (padrao): sem adicional', await preco(), 'R$ 511,76');
+// 130 x 0,18 x 20 = 468,00 -> x 1,06 = 496,08
+confere('simples (padrao): sem adicional', await preco(), 'R$ 496,08');
 
 await chip('Complexo').click();
 await p.waitForTimeout(400);
 // bancada 20 x 8 min = 160 min = 2,6667 h x R$60 = R$160
-// (468 + 160) x 1,0935 = 686,72
-confere('complexo: +R$160 de bancada, antes da NF', await preco(), 'R$ 686,72');
+// (468 + 160) x 1,06 = 665,68
+confere('complexo: +R$160 de bancada, antes da NF', await preco(), 'R$ 665,68');
 const comp = await p.locator('.space-y-1').first().innerText();
 confere('a composicao mostra a bancada', /Recorte complexo \(8 min\/peça\):/.test(comp), true);
 confere('a conta aparece na caixa', (await p.locator('text=/20 peças . 8 min/').count()) > 0, true);
 
 await chip('Muito complexo').click();
 await p.waitForTimeout(400);
-// 20 x 15 min = 300 min = 5 h x 60 = R$300 -> (468+300) x 1,0935 = 839,81
-confere('muito complexo: +R$300', await preco(), 'R$ 839,81');
+// 20 x 15 min = 300 min = 5 h x 60 = R$300 -> (468+300) x 1,06 = 814,08
+confere('muito complexo: +R$300', await preco(), 'R$ 814,08');
 
 await chip('Médio').click();
 await p.waitForTimeout(400);
-// 20 x 3 = 60 min = 1 h x 60 = R$60 -> (468+60) x 1,0935 = 577,37
-confere('medio: +R$60', await preco(), 'R$ 577,37');
+// 20 x 3 = 60 min = 1 h x 60 = R$60 -> (468+60) x 1,06 = 559,68
+confere('medio: +R$60', await preco(), 'R$ 559,68');
 
 console.log('\nescala com a quantidade');
 await chip('Complexo').click();
 await p.getByLabel('Quantidade').fill('1');
 await p.waitForTimeout(500);
-// 130 x 0,18 = 23,40 + 8,00 = 31,40 -> x 1,0935 = 34,34
-confere('1 peca complexa: +R$8', await preco(), 'R$ 34,34');
+// 130 x 0,18 = 23,40 + 8,00 = 31,40 -> x 1,06 = 33,28
+confere('1 peca complexa: +R$8', await preco(), 'R$ 33,28');
 
 console.log('\nsem nota tira a aliquota do total inteiro, bancada inclusa');
 await p.getByLabel('Quantidade').fill('20');
@@ -92,8 +92,8 @@ console.log('\ntrocar de tipo nao deixa residuo');
 await chip(IMPRESSO).click();
 await p.waitForTimeout(500);
 confere('impresso nao tem caixa', await temCaixa(), false);
-// 100 x 0,18 x 20 = 360 -> x 1,0935 = 393,66  (sem nenhuma bancada somada)
-confere('impresso cobra so o m2', await preco(), 'R$ 393,66');
+// 100 x 0,18 x 20 = 360 -> x 1,06 = 381,60  (sem nenhuma bancada somada)
+confere('impresso cobra so o m2', await preco(), 'R$ 381,60');
 
 console.log('\nos dois tipos do motor tambem tem a caixa');
 for (const t of ['Adesivo Recorte 1 Cor', 'Adesivo Recorte 2 Cores']) {

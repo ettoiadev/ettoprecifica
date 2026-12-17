@@ -103,7 +103,7 @@ const num = (v: number | string | undefined | null): number => Number(v ?? 0);
  * digitada. O painel diz qual dos dois está valendo, para não haver dúvida.
  *
  * ⚠️ A alíquota de NF muda junto: o caminho manual usa a de **Configurações >
- * Pagamento > Nota fiscal** (`useAliquotaNf`, padrão 9,35%), e o do motor usa
+ * Pagamento > Nota fiscal** (`useAliquotaNf`, padrão 6%), e o do motor usa
  * `ALIQUOTA_NF_MOTOR` (9,31%), que a skill calcula e o app não mexe. Por isso
  * o rótulo da caixa de NF nesta aba troca conforme a origem do preço — é a
  * única tela do app em que os dois caminhos convivem.
@@ -328,7 +328,7 @@ const LetraCaixaCalculator: React.FC<Props> = ({ config }) => {
      */
     const tinta = custoTinta?.total ?? 0;
     if (usaManual && manual) {
-      // manual: a NF é a dos produtos de preço local (9,35%), não a do motor
+      // manual: a NF é a do campo de Configurações, não a do motor
       const semNota = manual.total + tinta;
       const comNota = semNota * (1 + aliquotaNf / 100);
       return { semNota, comNota, descontoNota: comNota - semNota, final: incluirNota ? comNota : semNota };
@@ -616,9 +616,10 @@ ${parc.linhaCopia}` : ''}`;
             </div>
           )}
 
-          {/* a alíquota muda com a origem do preço: 9,35% no manual, 9,31% no
-              motor. A caixa dizia 9,31% fixo e o painel ao lado dizia 9,35% no
-              mesmo instante — dois números para a mesma nota, na mesma tela. */}
+          {/* a alíquota muda com a origem do preço: a do campo no manual,
+              9,31% no motor. A caixa dizia 9,31% fixo e o painel ao lado dizia
+              outro número no mesmo instante — dois números para a mesma nota,
+              na mesma tela. */}
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
             Emitir com nota fiscal (
             {(usaManual ? aliquotaNf : ALIQUOTA_NF_MOTOR).toLocaleString('pt-BR')}%)

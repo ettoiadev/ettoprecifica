@@ -126,8 +126,10 @@ export const settingsConfig: ConfigSectionData[] = [
      * depois de a contadora apurar a alíquota real da empresa em 6%: imposto
      * muda, e mudar imposto não pode depender de deploy.
      *
-     * O padrão segue 9,35% de propósito — era a alíquota vigente até aqui,
-     * então a seção ganhar tela **não muda preço nenhum** sozinha.
+     * **O padrão é 6%**, o valor apurado pela contadora. Ele chegou a nascer
+     * em 9,35% (a alíquota anterior, para ligar a tela sem mexer em preço),
+     * mas no mesmo dia o Étto pediu o padrão em 6 — senão pagar o imposto
+     * certo dependeria de ele abrir esta tela e digitar.
      *
      * ⚠️ NÃO alcança as abas do MOTOR (Vidro, Luminoso, Cavaletes, Recorte
      * 1-2 cores e a Letra Caixa quando cai no motor): nelas quem calcula o

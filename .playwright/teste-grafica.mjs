@@ -10,15 +10,15 @@
 //  4. A tabela por folha e a tabela por m2 sao coerentes: a A1 colorida (R$14 a
 //     folha) bate com os R$28/m2 do sulfite na area da A1 (0,4995 m2 = R$13,99).
 //
-// Contas esperadas (NF 9,35%, piso de pedido = 0 no padrao):
-//   A4 sulfite R$2,50 x 1        = 2,50  x 1,0935 = 2,73
-//   A4 sulfite R$2,50 x 10       = 25,00 x 1,0935 = 27,34
-//   Plotagem A1 colorida R$14    = 14,00 x 1,0935 = 15,31
-//   A1 colorida + dobra R$1,50   = 15,50 x 1,0935 = 16,95
-//   A1 colorida + dobra x 4      = 62,00 x 1,0935 = 67,80  (sem nota: 62,00)
-//   Sulfite 90g R$28/m2, 0,60x1,00 = 16,80 x 1,0935 = 18,37
-//   Foto glossy R$75/m2, 0,60x1,00 = 45,00 x 1,0935 = 49,21
-//   Sulfite 90g, 0,80x0,90 (fora da largura) = 20,16 x 1,0935 = 22,04
+// Contas esperadas (NF 6%, piso de pedido = 0 no padrao):
+//   A4 sulfite R$2,50 x 1        = 2,50  x 1,06 = 2,65
+//   A4 sulfite x 10 (faixa R$2,00) = 20,00 x 1,06 = 21,20
+//   Plotagem A1 colorida R$14    = 14,00 x 1,06 = 14,84
+//   A1 colorida + dobra R$1,50   = 15,50 x 1,06 = 16,43
+//   A1 colorida + dobra x 4      = 62,00 x 1,06 = 65,72  (sem nota: 62,00)
+//   Sulfite 90g R$28/m2, 0,60x1,00 = 16,80 x 1,06 = 17,81
+//   Foto glossy R$75/m2, 0,60x1,00 = 45,00 x 1,06 = 47,70
+//   Sulfite 90g, 0,80x0,90 (fora da largura) = 20,16 x 1,06 = 21,37
 import { chromium } from 'playwright';
 
 const b = await chromium.launch();
@@ -62,14 +62,14 @@ const A3 = 'Impressão A3 e A3+';
 const temTexto = async (t) => (await p.locator(`text=${t}`).count()) > 0;
 
 console.log('modo POR FOLHA (padrao ao abrir)');
-confere('A4 sulfite, 1 folha', await preco(), 'R$ 2,73');
+confere('A4 sulfite, 1 folha', await preco(), 'R$ 2,65');
 confere('o chip anuncia /folha', /R\$\s*2,50/.test(await (await chipEm(A4, 'Sulfite 90g')).innerText()), true);
 confere('dobra tecnica NAO aparece no A4', await temTexto('Dobra técnica ABNT'), false);
 
 await p.getByLabel('Quantidade de folhas').fill('10');
 await p.waitForTimeout(400);
 // 10 folhas cai na faixa de 10 a 49: R$2,00 em vez de R$2,50 (07/12/26)
-confere('A4 sulfite, 10 folhas (faixa de 10)', await preco(), 'R$ 21,87');
+confere('A4 sulfite, 10 folhas (faixa de 10)', await preco(), 'R$ 21,20');
 
 console.log('\noffset 180g (A4 e A3) e a escada de preco do papel');
 /*
@@ -109,30 +109,30 @@ console.log('\noffset 180g (A4 e A3) e a escada de preco do papel');
 await (await chipEm(A4, 'Offset 180g')).click();
 await p.getByLabel('Quantidade de folhas').fill('1');
 await p.waitForTimeout(400);
-confere('A4 offset 180g, 1 folha (3,00)', await preco(), 'R$ 3,28');
+confere('A4 offset 180g, 1 folha (3,00)', await preco(), 'R$ 3,18');
 await p.getByLabel('Quantidade de folhas').fill('100');
 await p.waitForTimeout(400);
 // 100 folhas cai na faixa de 100+: R$2,00 em vez de R$3,00
-confere('A4 offset 180g, 100 folhas (faixa de 100)', await preco(), 'R$ 218,70');
+confere('A4 offset 180g, 100 folhas (faixa de 100)', await preco(), 'R$ 212,00');
 await (await chipEm(A3, 'Offset 180g')).click();
 await p.getByLabel('Quantidade de folhas').fill('1');
 await p.waitForTimeout(400);
-confere('A3 offset 180g, 1 folha (5,50)', await preco(), 'R$ 6,01');
+confere('A3 offset 180g, 1 folha (5,50)', await preco(), 'R$ 5,83');
 
 console.log('\nprancha de projeto e dobra tecnica');
 await p.getByLabel('Quantidade de folhas').fill('1');
 await (await chipEm('Plotagem de projeto', 'A1 — colorida')).click();
 await p.waitForTimeout(400);
-confere('A1 colorida, 1 folha', await preco(), 'R$ 15,31');
+confere('A1 colorida, 1 folha', await preco(), 'R$ 14,84');
 confere('dobra tecnica aparece na plotagem', await temTexto('Dobra técnica ABNT'), true);
 
 await p.locator('text=Dobra técnica ABNT').first().click();
 await p.waitForTimeout(400);
-confere('A1 colorida + dobra', await preco(), 'R$ 16,95');
+confere('A1 colorida + dobra', await preco(), 'R$ 16,43');
 
 await p.getByLabel('Quantidade de folhas').fill('4');
 await p.waitForTimeout(400);
-confere('A1 colorida + dobra, 4 folhas', await preco(), 'R$ 67,80');
+confere('A1 colorida + dobra, 4 folhas', await preco(), 'R$ 65,72');
 
 await p.locator('text=Emitir com nota fiscal').first().click();
 await p.waitForTimeout(400);
@@ -145,7 +145,7 @@ await (await chipEm(A4, 'Sulfite 90g')).click();
 await p.waitForTimeout(400);
 // 10,00 x 1,0935 da 10,934999... em ponto flutuante, nao 10,935 exato: o
 // arredondamento cai para 10,93. Mesmo comportamento das outras abas manuais.
-confere('voltar ao A4 derruba a dobra (4 x 2,50)', await preco(), 'R$ 10,93');
+confere('voltar ao A4 derruba a dobra (4 x 2,50)', await preco(), 'R$ 10,60');
 
 console.log('\nmodo POR MEDIDA (m²)');
 await chip('Por medida (m²)').click();
@@ -156,12 +156,12 @@ await p.getByLabel('Largura (m)').fill('0.60');
 await p.getByLabel('Altura (m)').fill('1.00');
 await p.getByLabel('Quantidade').fill('1');
 await p.waitForTimeout(500);
-confere('sulfite 90g, 0,60 x 1,00 m', await preco(), 'R$ 18,37');
+confere('sulfite 90g, 0,60 x 1,00 m', await preco(), 'R$ 17,81');
 confere('sem aviso de largura em 0,60 m', await temTexto('Os dois lados passam de'), false);
 
 await chip('Fotográfico glossy 180g').click();
 await p.waitForTimeout(400);
-confere('foto glossy 180g, 0,60 x 1,00 m', await preco(), 'R$ 49,21');
+confere('foto glossy 180g, 0,60 x 1,00 m', await preco(), 'R$ 47,70');
 
 console.log('\nlimite de 0,61 m da maquina');
 await chip('Sulfite 90g').click();
@@ -169,7 +169,7 @@ await p.getByLabel('Largura (m)').fill('0.80');
 await p.getByLabel('Altura (m)').fill('0.90');
 await p.waitForTimeout(500);
 confere('aviso aparece quando os DOIS lados passam', await temTexto('Os dois lados passam de'), true);
-confere('o aviso nao trava o preco', await preco(), 'R$ 22,04');
+confere('o aviso nao trava o preco', await preco(), 'R$ 21,37');
 
 await p.getByLabel('Largura (m)').fill('0.60');
 await p.waitForTimeout(400);
@@ -180,7 +180,7 @@ console.log('\ncoerencia entre as duas tabelas');
 await p.getByLabel('Largura (m)').fill('0.594');
 await p.getByLabel('Altura (m)').fill('0.841');
 await p.waitForTimeout(500);
-confere('area da A1 em sulfite ~= preco da folha A1', await preco(), 'R$ 15,30');
+confere('area da A1 em sulfite ~= preco da folha A1', await preco(), 'R$ 14,83');
 
 console.log('\npapel seda: as faixas por folha batem com as do rolo');
 /*
@@ -194,7 +194,7 @@ await p.waitForTimeout(300);
 await chip('100 ou mais').click();
 await p.getByLabel('Quantidade de folhas').fill('100');
 await p.waitForTimeout(500);
-confere('100 folhas a R$1,50 (= 1 bobina)', await preco(), 'R$ 164,02');
+confere('100 folhas a R$1,50 (= 1 bobina)', await preco(), 'R$ 159,00');
 
 await chip('Por medida (m²)').click();
 await p.waitForTimeout(300);
@@ -204,13 +204,13 @@ await p.getByLabel('Altura (m)').fill('50');
 await p.getByLabel('Quantidade').fill('1');
 await p.waitForTimeout(500);
 // 30 m2 x R$5,00 = R$150, igualzinho as 100 folhas: R$5,00 x 0,30 = R$1,50 exato
-confere('a mesma bobina pelo rolo de volume', await preco(), 'R$ 164,02');
+confere('a mesma bobina pelo rolo de volume', await preco(), 'R$ 159,00');
 
 await chip('Papel seda impressa — rolo 60 cm').first().click();
 await p.getByLabel('Altura (m)').fill('3');
 await p.waitForTimeout(500);
 // 3 m x 0,60 = 1,8 m2 x R$10 = R$18 = as mesmas 6 folhas de 60x50 a R$3,00
-confere('3 m de rolo = 6 folhas da faixa do meio', await preco(), 'R$ 19,68');
+confere('3 m de rolo = 6 folhas da faixa do meio', await preco(), 'R$ 19,08');
 
 await b.close();
 console.log(ruim === 0 ? '\n== GRAFICA RAPIDA OK ==' : `\n== ${ruim} PROBLEMAS NA ABA GRAFICA ==`);

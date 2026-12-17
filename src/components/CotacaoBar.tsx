@@ -132,7 +132,7 @@ const CotacaoBar: React.FC = () => {
               * Sem `id`: o CalcCheckbox já usa React.useId() por instância.
               *
               * E sem a ALÍQUOTA no rótulo, ao contrário das calculadoras. Lá a
-              * tela inteira é de um produto só e a alíquota é uma: 9,35% nas
+              * tela inteira é de um produto só e a alíquota é uma: a do campo nas
               * manuais, 9,31% nas do motor. Aqui o carrinho junta itens das
               * duas famílias, então cravar um número seria anunciar uma
               * alíquota que não vale para parte da lista — o mesmo defeito de

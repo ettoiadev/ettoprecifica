@@ -52,7 +52,7 @@ export const NotaFiscalProvider: React.FC<{
 };
 
 /**
- * Alíquota de NF em por cento (ex.: 9.35). Só para as abas de preço MANUAL —
+ * Alíquota de NF em por cento (ex.: 6 = 6%). Só para as abas de preço MANUAL —
  * as do motor usam `ALIQUOTA_NF_MOTOR`, que a skill calcula e o app não mexe.
  *
  * ⚠️ Quem usa isto dentro de um `useMemo` de preço precisa pôr o valor nas

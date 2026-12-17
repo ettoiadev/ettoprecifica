@@ -3,7 +3,7 @@
 // preco que o chip anuncia, digita uma medida conhecida e confere se o preco
 // final bate com area x preco x NF.
 import { chromium } from 'playwright';
-const NF = 1.0935;
+const NF = 1.06;
 const CASOS = [
   { tab:'adesivos', larg:'2', alt:'1', unidade:'m²' },
   { tab:'lona',     larg:'2', alt:'1', unidade:'m²' },
