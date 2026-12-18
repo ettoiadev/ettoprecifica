@@ -22,6 +22,10 @@
 //     não perguntar.
 //  6. **Não reabre a cada clique.** Trocar o tipo ou corrigir a medida mantém
 //     as respostas à vista; apagar a medida é que começa outro orçamento.
+//  7. **O Recorte 1 e 2 Cores (motor) pergunta SÓ a instalação** (18/12/26):
+//     recorte não tem laminação, e o que ela seria ali já está na máscara de
+//     transferência e no nível de dificuldade. A parte do motor é interceptada
+//     — ver o comentário do `p.route` abaixo.
 //
 // Contas (1,00 × 1,00 m = 1 m², NF 6%):
 //   Adesivo Impresso            100 x 1,06 = 106,00
@@ -41,6 +45,43 @@ const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1440, height: 1200 } });
 const erros = [];
 p.on('pageerror', (e) => erros.push(e.message.split('\n')[0]));
+
+/*
+ * O painel do MOTOR (Recorte 1 e 2 Cores) depende da Edge Function
+ * `calc-adesivo-recorte`, que pede login — no dev-preview ela nao responde, e
+ * sem material nao ha preco nenhum para reter. Entao a resposta DELA e
+ * interceptada com numeros fixos.
+ *
+ * Isso nao e fingir o componente: o app **nunca recalcula** o que a skill
+ * devolveu, so soma por fora. Travando a parte da skill, o que sobra medido e
+ * exatamente a nossa conta — a instalacao entrando antes da NF, uma vez por
+ * orcamento. A alternativa seria nao testar o caminho do motor.
+ */
+const MOTOR_SEM_NOTA = 200;
+const MOTOR_COM_NOTA = 218.62; // 200 x 1,0931 (ALIQUOTA_NF_MOTOR)
+await p.route('**/functions/v1/calc-adesivo-recorte', async (route) => {
+  const body = route.request().postDataJSON() || {};
+  if (body.action === 'materiais') {
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ materiais: [{ nome: 'Vinil Teste 1,22m', uso: 'externo', largura_rolo_m: 1.22 }] }),
+    });
+  }
+  return route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      resultado: {
+        produto_encontrado: 'Vinil Teste 1,22m',
+        area_adesivo_m2: body.area,
+        usa_mascara: !!body.mascara,
+        preco_final: MOTOR_SEM_NOTA,
+        preco_final_com_nota: MOTOR_COM_NOTA,
+      },
+    }),
+  });
+});
 
 const preco = async () => {
   const el = p.locator('.text-3xl.font-bold').first();
@@ -250,6 +291,113 @@ console.log('\ncelular (390px): a janela cabe e da para responder');
   await btn.click();
   await p.waitForTimeout(600);
   confere('respondeu no celular (200 + 250) x 1,06', await preco(), 'R$ 477,00');
+}
+
+// ---------------------------------------- 9) Recorte 1 e 2 Cores (motor)
+/*
+ * Estendido em 18/12/26 a pedido do Etto: "estenda para o recorte 1 e 2 cores
+ * tambem, porem adesivo recorte nao tem laminacao". Por isso aqui a janela tem
+ * UMA pergunta so — o que a laminacao seria no recorte ja esta na caixa de
+ * mascara de transferencia (que vai para o motor) e no nivel de dificuldade.
+ *
+ * Contas (motor travado em 200 / 218,62):
+ *   sem instalacao            218,62
+ *   instalacao 120   218,62 + 120 x 1,0931 = 349,79
+ *   instalacao  80   218,62 +  80 x 1,0931 = 306,07
+ *   sem nota, inst 120        200 + 120 = 320,00  (desconto 29,79)
+ */
+console.log('\nrecorte pelo motor: so a pergunta da instalacao');
+{
+  await p.setViewportSize({ width: 1440, height: 1200 });
+  await p.locator('button', { hasText: /Adesivo Recorte 1 Cor/i }).first().click();
+  await p.waitForTimeout(900);
+  confere('material veio do motor', await p.locator('#material-rec').inputValue(), 'Vinil Teste 1,22m');
+
+  await p.locator('#recorte-largura').fill('1.00');
+  await p.locator('#recorte-altura').fill('0.50');
+  await p.waitForTimeout(300);
+  confere('nao abre no meio da digitacao', await dialogo().count(), 0);
+  await p.waitForTimeout(1000);
+  confere('abriu depois da pausa', await dialogo().count(), 1);
+
+  const t = await texto();
+  confere('NAO pergunta laminacao no recorte', /É laminado\?/.test(t), false);
+  confere('pergunta a instalacao', /Vai ter instalação externa\?/.test(t), true);
+  confere('o texto fala em UMA pergunta', /Uma pergunta que muda/.test(t), true);
+  confere('o preco fica retido', await preco(), 'sem preco');
+  confere('com aviso de retido', /instalação externa não está na tabela/.test(t), true);
+
+  // Esc nao responde por ele
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(300);
+  confere('Esc fecha sem responder', await dialogo().count(), 0);
+  confere('e o preco continua retido', await preco(), 'sem preco');
+  await p.locator('button', { hasText: 'Responder a pergunta' }).first().click();
+  await p.waitForTimeout(300);
+  confere('o botao reabre a janela', await dialogo().count(), 1);
+
+  // nao
+  await chipDe('Instalação: não').click();
+  await verPreco().click();
+  await p.waitForTimeout(900);
+  confere('sem instalacao = so o motor', await preco(), 'R$ 218,62');
+  confere('sem linha de instalacao', /Instalação externa:/.test(await texto()), false);
+
+  // sim, 120
+  await p.locator('button', { hasText: 'Alterar' }).first().click();
+  await p.waitForTimeout(300);
+  await chipDe('Instalação: sim').click();
+  await p.waitForTimeout(150);
+  await chipValor('R$ 120,00').click();
+  await verPreco().click();
+  await p.waitForTimeout(900);
+  confere('instalacao 120 entra antes da NF', await preco(), 'R$ 349,79');
+  confere('a composicao mostra a instalacao', /Instalação externa:/.test(await texto()), true);
+
+  // quantidade NAO multiplica a instalacao (o motor esta travado de proposito)
+  await p.locator('#quantidade-rec').fill('3');
+  await p.waitForTimeout(1200);
+  confere('3 un: a instalacao conta UMA vez', await preco(), 'R$ 349,79');
+  confere('nao reabriu ao mudar a quantidade', await dialogo().count(), 0);
+  await p.locator('#quantidade-rec').fill('1');
+  await p.waitForTimeout(1200);
+
+  // sem nota: o desconto continua sendo exatamente a aliquota do motor
+  await p.locator('span', { hasText: /^Emitir com nota fiscal/ }).first().click();
+  await p.waitForTimeout(500);
+  confere('sem nota = 200 + 120', await preco(), 'R$ 320,00');
+  confere('desconto = aliquota do total', /desconto de R\$ 29,79/.test(await texto()), true);
+  await p.locator('span', { hasText: /^Emitir com nota fiscal/ }).first().click();
+  await p.waitForTimeout(500);
+
+  // trocar o valor sem reabrir a janela
+  await p.locator('button[aria-pressed]', { hasText: 'R$ 80,00' }).first().click();
+  await p.waitForTimeout(700);
+  confere('troca para 80 sem reabrir', await preco(), 'R$ 306,07');
+
+  /*
+   * Trocar 1 Cor -> 2 Cores NAO reabre a janela, e esta certo: e o mesmo
+   * componente, a mesma medida e o mesmo orcamento (so mudou o nº de cores).
+   * Quem comeca outro orcamento e apagar a medida — e e isso que reabre.
+   */
+  await p.locator('button', { hasText: /Adesivo Recorte 2 Cores/i }).first().click();
+  await p.waitForTimeout(900);
+  confere('trocar para 2 Cores nao reabre', await dialogo().count(), 0);
+  confere('e a resposta continua valendo', /Perguntas do orçamento/.test(await texto()), true);
+
+  await p.locator('#recorte-largura').fill('');
+  await p.locator('#recorte-altura').fill('');
+  await p.waitForTimeout(500);
+  confere('apagar a medida zera a resposta', /Perguntas do orçamento/.test(await texto()), false);
+  await p.locator('#recorte-largura').fill('1.00');
+  await p.locator('#recorte-altura').fill('0.50');
+  await p.waitForTimeout(1300);
+  confere('2 Cores tambem pergunta', await dialogo().count(), 1);
+  confere('2 Cores tambem sem laminacao', /É laminado\?/.test(await texto()), false);
+  await chipDe('Instalação: não').click();
+  await verPreco().click();
+  await p.waitForTimeout(900);
+  confere('2 Cores sem instalacao', await preco(), 'R$ 218,62');
 }
 
 confere('nenhum erro de console', erros.length, 0);

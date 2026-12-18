@@ -46,6 +46,15 @@ import {
  * Fechar sem responder (Esc, clique fora) NÃO responde por ele: o preço
  * continua retido com um aviso e um botão. Assumir "não" no silêncio seria
  * exatamente o erro que isto existe para evitar.
+ *
+ * ⚠️ **Nem toda tela faz as duas perguntas.** `perguntaLaminacao` liga a
+ * primeira, e ela fica DESLIGADA no Recorte 1 e 2 Cores (18/12/26, o Étto:
+ * "adesivo recorte não tem laminação... se vai máscara transparente"). No
+ * recorte, o que a laminação seria é a **máscara de transferência**, que já tem
+ * caixa própria e vai como `p_com_mascara` para o motor, e o tempo de limpeza
+ * já é cobrado pelo **nível de dificuldade**. Perguntar laminação ali
+ * duplicaria dois controles que já existem — e não há R$/m² laminado de vinil
+ * de recorte na tabela para sustentar a resposta.
  */
 
 /** Espera depois da última tecla antes de abrir — ver proteção 1 acima. */
@@ -159,7 +168,9 @@ export const PerguntasAdesivoDialog: React.FC<DialogProps> = ({
         <DialogHeader>
           <DialogTitle>Antes do preço</DialogTitle>
           <DialogDescription>
-            Duas perguntas que mudam o valor da tabela. Responda para ver o orçamento.
+            {perguntaLaminacao
+              ? 'Duas perguntas que mudam o valor da tabela. Responda para ver o orçamento.'
+              : 'Uma pergunta que muda o valor da tabela. Responda para ver o orçamento.'}
           </DialogDescription>
         </DialogHeader>
 

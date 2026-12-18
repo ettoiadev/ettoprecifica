@@ -16,6 +16,13 @@ import {
   dificuldadeIncompleta,
   DIFICULDADE_LABEL,
 } from './DificuldadeRecorte';
+import {
+  usePerguntasAdesivo,
+  PerguntasAdesivoDialog,
+  ResumoRespostas,
+  InstalacaoBox,
+  RespostasAdesivo,
+} from './PerguntasAdesivo';
 import { toast } from 'sonner';
 
 // Painel de Adesivo de RECORTE precificado pelo MOTOR da skill (calc_adesivo_recorte
@@ -129,6 +136,32 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config
   const entradaValida =
     modo === 'linear' ? metrosLinearesNum > 0 && larguraRolo > 0 : larguraNum > 0 && alturaNum > 0;
 
+  /*
+   * Pergunta do orçamento — aqui só a INSTALAÇÃO (ver PerguntasAdesivo.tsx:
+   * recorte não tem laminação). A chave carrega a medida inteira, nos dois
+   * modos: muda a cada tecla, o que adia a abertura enquanto ele digita, e vira
+   * null quando a medida é apagada, zerando a resposta. O `modo` entra na chave
+   * porque trocar de "por medida" para "medida linear" é outro orçamento.
+   */
+  const chaveMedida = entradaValida
+    ? `${modo}|${largura}|${altura}|${metrosLineares}|${quantidade}`
+    : null;
+  const { respostas, setRespostas, aberto, setAberto } = usePerguntasAdesivo(chaveMedida);
+
+  // valor zerado não é oferecido (mesmo critério do painel manual)
+  const valoresInstalacao = [
+    config.instalacaoValor1,
+    config.instalacaoValor2,
+    config.instalacaoValor3,
+    config.instalacaoValor4,
+  ].filter((v) => (v || 0) > 0);
+  const instalacao = respostas?.instalacao ? respostas.instalacaoValor : 0;
+
+  const confirmarRespostas = (r: RespostasAdesivo) => {
+    setRespostas(r);
+    setAberto(false);
+  };
+
   // Carrega materiais do motor (uma vez).
   useEffect(() => {
     let ativo = true;
@@ -207,17 +240,25 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config
      * o desconto de "sem nota" continua sendo exatamente a alíquota do total.
      */
     const bancada = custoBancada?.total ?? 0;
-    const semNota = num(result.preco_final) + bancada;
+    /*
+     * A instalação segue o mesmo caminho da bancada: soma por fora do motor e
+     * ANTES da nota, porque é serviço que nós prestamos e vai na nota — ao
+     * contrário do deslocamento, que é repasse e o próprio motor deixa fora
+     * dela. É valor FECHADO por orçamento: não multiplica pela quantidade.
+     */
+    const extras = bancada + instalacao;
+    const semNota = num(result.preco_final) + extras;
     const comNota =
-      num(result.preco_final_com_nota) + bancada * (1 + ALIQUOTA_NF_MOTOR / 100);
+      num(result.preco_final_com_nota) + extras * (1 + ALIQUOTA_NF_MOTOR / 100);
     return {
       semNota,
       comNota,
       descontoNota: comNota - semNota,
       bancada,
+      instalacao,
       final: incluirNota ? comNota : semNota,
     };
-  }, [result, incluirNota, custoBancada, bancadaIncompleta]);
+  }, [result, incluirNota, custoBancada, bancadaIncompleta, instalacao]);
 
   const materiaisPorUso = useMemo(() => {
     const grupos: Record<string, Material[]> = {};
@@ -237,9 +278,19 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config
   const parc = useParcelamento(precos?.final ?? 0);
 
   const handleCopy = () => {
-    if (!result || !precos || !result.produto_encontrado) return;
+    if (!result || !precos || !result.produto_encontrado || !respostas) return;
+    /*
+     * A instalação aparece na cópia (mesmo critério do painel manual e do
+     * adesivo no verso do Laser): o cliente precisa saber que a aplicação está
+     * inclusa no valor, senão vira discussão na entrega.
+     */
     const texto = `${titulo}
-Medida: ${medidaTexto}
+Medida: ${medidaTexto}${
+      precos.instalacao > 0
+        ? `
+Instalação inclusa: ${formatCurrency(precos.instalacao)}`
+        : ''
+    }
 Valor: ${formatCurrency(precos.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -249,11 +300,11 @@ ${parc.linhaCopia}` : ''}`;
   };
 
   const handleAddCotacao = () => {
-    if (!result || !precos || !result.produto_encontrado) return;
+    if (!result || !precos || !result.produto_encontrado || !respostas) return;
     addItem({
       descricao: `${titulo} ${medidaTexto}${comMascara ? ' + máscara' : ''}${
         dificuldade === 'simples' ? '' : ` · recorte ${DIFICULDADE_LABEL[dificuldade].toLowerCase()}`
-      }`,
+      }${precos.instalacao > 0 ? ' · com instalação' : ''}`,
       precoSemNota: precos.semNota,
       precoComNota: precos.comNota,
     });
@@ -398,6 +449,14 @@ ${parc.linhaCopia}` : ''}`;
           </div>
         </div>
 
+        {respostas && (
+          <ResumoRespostas
+            respostas={respostas}
+            mostrarLaminacao={false}
+            onAlterar={() => setAberto(true)}
+          />
+        )}
+
         <CalcCheckbox
           checked={comMascara}
           onCheckedChange={setComMascara}
@@ -412,6 +471,14 @@ ${parc.linhaCopia}` : ''}`;
           onChange={setDificuldade}
           quantidade={qtd}
         />
+
+        {respostas?.instalacao && valoresInstalacao.length > 0 && (
+          <InstalacaoBox
+            valores={valoresInstalacao}
+            valor={respostas.instalacaoValor}
+            onChange={(v) => setRespostas({ ...respostas, instalacaoValor: v })}
+          />
+        )}
 
         <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
           Emitir com nota fiscal
@@ -436,6 +503,24 @@ ${parc.linhaCopia}` : ''}`;
           <div className="flex items-start gap-2 text-sm text-red-600">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{error}</span>
+          </div>
+        ) : !respostas ? (
+          /*
+           * Preço RETIDO até a pergunta ser respondida. Fica depois do `error`
+           * de propósito: material não encontrado é informação que ele precisa
+           * ver mesmo sem ter respondido nada.
+           */
+          <div className="space-y-3">
+            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Falta a pergunta do orçamento: a instalação externa não está na tabela por m², então
+                o valor fica retido até você responder.
+              </span>
+            </div>
+            <Button type="button" onClick={() => setAberto(true)} className="w-full">
+              Responder a pergunta
+            </Button>
           </div>
         ) : result && precos ? (
           !result.produto_encontrado ? (
@@ -499,6 +584,12 @@ ${parc.linhaCopia}` : ''}`;
                     <span>{formatCurrency(num(result.custo_mascara) + num(result.custo_mascara_cor2))}</span>
                   </div>
                 )}
+                {precos.instalacao > 0 && (
+                  <div className="flex justify-between text-sm text-gray-600">
+                    <span>Instalação externa:</span>
+                    <span>{formatCurrency(precos.instalacao)}</span>
+                  </div>
+                )}
                 {incluirDeslocamento && num(result.custo_deslocamento) > 0 && (
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Deslocamento:</span>
@@ -521,6 +612,22 @@ ${parc.linhaCopia}` : ''}`;
           )
         ) : null}
       </div>
+
+      {/*
+        * Só a instalação: `perguntaLaminacao` fica falso porque recorte não tem
+        * laminação — a máscara de transferência (caixa acima) e o nível de
+        * dificuldade já cobrem o que a laminação seria aqui.
+        *
+        * É janela modal (portal), então não ocupa célula desta grade.
+        */}
+      <PerguntasAdesivoDialog
+        aberto={aberto}
+        onOpenChange={setAberto}
+        perguntaLaminacao={false}
+        valoresInstalacao={valoresInstalacao}
+        respostas={respostas}
+        onConfirmar={confirmarRespostas}
+      />
     </div>
   );
 };

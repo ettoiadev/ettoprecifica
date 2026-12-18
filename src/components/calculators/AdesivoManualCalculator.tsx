@@ -435,8 +435,12 @@ ${parc.linhaCopia}` : ''}`;
 
       {/*
         * Fica FORA do `isEngine`: é janela modal, não ocupa lugar no layout, e
-        * assim o ramo manual continua com a grade intocada. O motor (Recorte 1
-        * e 2 cores) ainda não usa as perguntas — ver PerguntasAdesivo.tsx.
+        * assim o ramo manual continua com a grade intocada.
+        *
+        * O `!isEngine` é necessário: o Recorte 1 e 2 Cores tem o diálogo DELE,
+        * dentro do `AdesivoRecorteEngineCalculator`, com a pergunta da
+        * instalação só (recorte não tem laminação). Dois diálogos montados ao
+        * mesmo tempo abririam duas janelas sobre a mesma medida.
         */}
       {!isEngine && (
         <PerguntasAdesivoDialog
