@@ -3,6 +3,7 @@
 // preco que o chip anuncia, digita uma medida conhecida e confere se o preco
 // final bate com area x preco x NF.
 import { chromium } from 'playwright';
+import { responderPerguntasAdesivo } from './ajuda-adesivos.mjs';
 const NF = 1.06;
 const CASOS = [
   { tab:'adesivos', larg:'2', alt:'1', unidade:'m²' },
@@ -29,6 +30,9 @@ for (const c of CASOS) {
   await chip.click();
   await p.getByLabel(/^Largura/).first().fill(c.larg);
   await p.getByLabel(/^Altura/).first().fill(c.alt);
+  // Adesivos retem o preco ate o dialogo de perguntas ser respondido;
+  // "nao/nao" devolve o mesmo preco de sempre (ver ajuda-adesivos.mjs)
+  if (c.tab === 'adesivos') await responderPerguntasAdesivo(p);
   await p.waitForTimeout(600);
 
   const final = num(await p.locator('.text-3xl').first().textContent());

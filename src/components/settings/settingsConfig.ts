@@ -34,6 +34,15 @@ export const settingsConfig: ConfigSectionData[] = [
       { key: 'dificuldadeMedioMin', label: 'Dificuldade Médio', unit: 'min/peça' },
       { key: 'dificuldadeComplexoMin', label: 'Dificuldade Complexo', unit: 'min/peça' },
       { key: 'dificuldadeMuitoComplexoMin', label: 'Dificuldade Muito complexo', unit: 'min/peça' },
+      /*
+       * Instalação externa: os quatro valores que aparecem no diálogo de
+       * perguntas da aba. Valor ZERADO não é oferecido — é assim que se
+       * trabalha com menos de quatro opções, sem precisar de lista dinâmica.
+       */
+      { key: 'instalacaoValor1', label: 'Instalação externa — valor 1' },
+      { key: 'instalacaoValor2', label: 'Instalação externa — valor 2' },
+      { key: 'instalacaoValor3', label: 'Instalação externa — valor 3' },
+      { key: 'instalacaoValor4', label: 'Instalação externa — valor 4' },
     ],
   },
   {

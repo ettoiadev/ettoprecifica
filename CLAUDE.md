@@ -113,6 +113,34 @@ A pedido do Étto ("preciso definir os preços na página de configurações"). 
 
 **O que falta, e é dado que só o Étto tem:** as faixas e os R$/cm de ACM, Galvanizado, Inox e 3D, as espessuras de PVC **10mm e 30mm**, e a tabela do frontal acrílico. Do motor só está confirmado **PVC 20mm = R$524/m² e piso R$300**. Enquanto não forem preenchidos, esses materiais seguem no motor — nada quebra, nada muda de preço.
 
+## Perguntas do orçamento na aba Adesivos (18/12/26)
+A pedido do Étto: *"é laminado? vai ter instalação externa? porque isso muda totalmente o preço da tabela, e reduz erros de quem está orçando"*. Janela que abre **depois da medida e antes do preço**, só na aba Adesivos. `PerguntasAdesivo.tsx` (hook + diálogo + resumo + caixa de instalação) consumido pelo `AdesivoManualCalculator`.
+
+**🔴 Laminação na aba Adesivos NÃO é uma "função" que se liga — são DOIS itens da tabela dele.** "Adesivo Impresso" R$100/m² (só refilado) e "Adesivo Impresso Laminado Fosco ou Brilho" R$150/m². Por isso responder SIM **troca o tipo selecionado** (`PAR_LAMINACAO = { sem: 'digital', com: 'digitalPeliculaTransparente' }`) em vez de somar adicional: a diferença de R$50/m² **já é** o preço da laminação, posto por ele. Criar um adicional de laminação por m² (como a Placa PS tem) daria **dois caminhos para o mesmo serviço** — "Impresso + laminação" e "Impresso Laminado" —, que concordam só enquanto ninguém editar um dos dois. É o defeito que a Gráfica já custou a evitar (offset 180g, 07/12/26).
+- **O chip do tipo troca junto**, à vista: sem isso o preço saltaria 50% sem o vendedor ver de onde veio.
+- ⚠️ **Só este par tem versão laminada na tabela.** Transparente, perfurado, jateado, refletivo e imã não têm — neles a pergunta **não aparece** (perguntar sem ter com o que cobrar é pior que não perguntar). Para estendê-la seria preciso o R$/m² laminado de cada um, que **só o Étto tem**.
+- A pergunta também some se ele **excluir** um dos dois itens em Configurações — o guarda olha a lista, não só o id selecionado.
+
+**Instalação externa**: quatro valores **pré-fixados informados por ele** — **R$80 / R$120 / R$150 / R$250** (`instalacaoValor1..4` em `AdesivoConfig`, editáveis em Configurações > Produtos > Adesivos). Campos fixos e não lista dinâmica, mesmo critério do Toldo e da Lona. **Valor zerado não é oferecido** — é assim que se trabalha com duas ou três opções.
+- **Entra ANTES da nota fiscal**, porque é serviço que nós prestamos e vai na nota — ao contrário do **deslocamento**, que é repasse e fica fora dela. Assim o desconto de "sem nota" continua sendo exatamente a alíquota do total. O diálogo diz essa diferença na tela, senão o vendedor cobraria as duas coisas achando que é a mesma.
+- ⚠️ **NÃO multiplica pela quantidade** — é valor fechado por orçamento (vinte adesivos no mesmo lugar são uma instalação). **Premissa minha**, coberta por teste: se ele quiser por peça, é uma linha.
+- Sai na **cópia para o cliente** ("Instalação inclusa: R$ X"), mesmo critério do adesivo no verso do Laser: senão vira discussão na entrega. Continua sem "com/sem nota" e sem linha de desconto, que são números internos.
+
+**É a PRIMEIRA janela modal de uma calculadora** (o `Dialog` existia, usado só em Configurações). Daí as proteções, todas cobertas por teste:
+- **Abre depois que ele PARA de digitar** (`ESPERA_MS = 700`), não a cada tecla. Sem isso, digitar "0,3" na altura abriria a janela entre o "0," e o "3" — a medida fica válida no meio da digitação.
+- **Abre UMA vez por orçamento.** Trocar o tipo ou corrigir a medida **não** reabre; as respostas ficam à vista (`ResumoRespostas`) com botão "Alterar". Reabrir a cada clique viraria obstáculo, e vendedor com pressa aprende a fechar sem ler. **Apagar a medida zera as respostas** — é o gesto de "começar outro orçamento".
+- **Fechar no Esc não responde por ele**: o preço fica **retido** com aviso âmbar e botão "Responder as perguntas". Assumir "não" no silêncio é exatamente o erro que isto existe para evitar.
+- **Não dá para confirmar pela metade**: o botão fica desligado enquanto faltar resposta, e marcar instalação **sem escolher valor** não passa — seria somar R$ 0,00 em silêncio (mesmo critério de "zero não vira preço").
+- **Conferida a 390px**: a janela cabe, não cria rolagem lateral e dá para responder — é o aparelho em que o app mais é usado.
+
+**⚠️ O motor (Recorte 1 Cor e 2 Cores) ainda NÃO tem as perguntas.** Aqueles dois tipos renderizam `AdesivoRecorteEngineCalculator`, com medidas e painel próprios (inclusive modo metro linear), onde "digitou tamanho e quantidade" nem é o mesmo gesto. O diálogo fica fora do ramo `isEngine`. Estender = somar a instalação **depois** do `preco_final` da skill e **antes** da NF (como a dificuldade do recorte já faz) e ligar o mesmo hook ao disparo de lá.
+
+- **Três testes que já existiam passaram a esbarrar na janela** (`verifica-chips`, `teste-dificuldade-ui`, `teste-adesivos-painel`): eles preenchem medida de adesivo e esperam o preço, que agora fica retido. Ganharam `responderPerguntasAdesivo()` (`.playwright/ajuda-adesivos.mjs`) — e **nenhum valor esperado mudou**, o que prova que responder "não/não" devolve exatamente o preço de antes.
+- Troca no `AdesivoManualCalculator` conferida **contando elementos antes e depois**: `<div>` 30→33 e `</div>` 30→33 (os 3 do bloco retido + a linha da instalação), `<Button>` 2→3, e `<Input>`, `CalcCheckbox`, `<label>`, `OptionChip`, `ChipProduto` **iguais**.
+- **Teste**: `.playwright/teste-perguntas-adesivo.mjs`, 40 verificações em 8 partes. **Provado contra o defeito**: tirando o ramo de retenção reprova em 1 ponto; tirando também o `!!respostas` do `temPreco`, em 2 — inclusive o grave, **"o preço continua retido → R$ 106,00"**.
+  - ⚠️ A primeira tentativa de prova **passou com o defeito dentro**: tirei só o `&& !!respostas` do `temPreco` e nada reprovou, porque quem de fato esconde o preço é o **ramo do JSX** (`!respostas ? aviso : …`). O `temPreco` é a segunda tranca (guarda copiar/cotação). Prova que não viu o defeito não prova nada — a injeção certa é no ramo.
+- Suíte rápida: 26 → **27 testes**. Lint foi de 27 para 28 avisos, o do `PerguntasAdesivo.tsx` — `react-refresh/only-export-components`, o mesmo que `DificuldadeRecorte.tsx` e `Parcelamento.tsx` já têm (hook e componente no mesmo arquivo).
+
 ## Alíquota de nota fiscal editável em Configurações (17/12/26)
 A pedido do Étto: *"preciso ter uma opção de mudar o custo de nota fiscal em configurações"* — **a contadora apurou a alíquota real da empresa em 6%**, e trocar imposto não pode depender de deploy. **Configurações > Pagamento > Nota fiscal.**
 

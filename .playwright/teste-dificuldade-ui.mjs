@@ -11,6 +11,7 @@
 //  3. Escala com a quantidade.
 //  4. Trocar para um tipo sem recorte nao deixa residuo de bancada no preco.
 import { chromium } from 'playwright';
+import { responderPerguntasAdesivo } from './ajuda-adesivos.mjs';
 
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1440, height: 1600 } });
@@ -48,6 +49,8 @@ confere('refletivo: com caixa', await temCaixa(), true);
 console.log('\nrefletivo 0,60 x 0,30 m, 20 pecas (R$130/m2)');
 await p.getByLabel('Largura (m)').fill('0.60');
 await p.getByLabel('Altura (m)').fill('0.30');
+// o dialogo de perguntas retem o preco ate ser respondido (ver ajuda-adesivos.mjs)
+await responderPerguntasAdesivo(p);
 await p.getByLabel('Quantidade').fill('20');
 await p.waitForTimeout(500);
 // 130 x 0,18 x 20 = 468,00 -> x 1,06 = 496,08

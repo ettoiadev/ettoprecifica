@@ -86,6 +86,22 @@ export interface AdesivoConfig {
   dificuldadeComplexoMin: number;
   /** minutos extras POR PEÇA no nível Muito complexo */
   dificuldadeMuitoComplexoMin: number;
+  /*
+   * INSTALAÇÃO EXTERNA (18/12/26, a pedido do Étto) — quatro valores
+   * PRÉ-FIXADOS que o vendedor escolhe, informados por ele: 80 / 120 / 150 /
+   * 250. Entram pelo diálogo de perguntas (`PerguntasAdesivo.tsx`).
+   *
+   * São campos fixos e não lista dinâmica, mesmo critério do Toldo e da Lona:
+   * é um conjunto estável de valores, não um catálogo que cresce. Valor zerado
+   * simplesmente não é oferecido na tela — dá para trabalhar com dois ou três.
+   *
+   * ⚠️ É valor FECHADO por orçamento, não por peça: não multiplica pela
+   * quantidade. Vinte adesivos instalados no mesmo lugar são uma instalação.
+   */
+  instalacaoValor1: number;
+  instalacaoValor2: number;
+  instalacaoValor3: number;
+  instalacaoValor4: number;
   // Lista editável de tipos de adesivo (nome, descrição, preço e ordem),
   // gerenciada em Configurações. Semeada por migrateConfig a partir dos campos
   // acima (preserva preços já salvos). A calculadora renderiza a partir dela.
@@ -554,6 +570,11 @@ export const defaultConfig: PricingConfig = {
     dificuldadeMedioMin: 3.0,
     dificuldadeComplexoMin: 8.0,
     dificuldadeMuitoComplexoMin: 15.0,
+    // valores de instalação informados pelo Étto em 18/12/26
+    instalacaoValor1: 80.0,
+    instalacaoValor2: 120.0,
+    instalacaoValor3: 150.0,
+    instalacaoValor4: 250.0,
   },
   lona: {
     bannerSemAcabamento: 100.0,

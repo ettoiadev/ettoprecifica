@@ -26,6 +26,7 @@
 //  5. O preco NAO mudou: Refletivo 0,60 x 0,30 x 20 un = R$ 511,76 (o mesmo
 //     valor registrado quando a dificuldade de recorte entrou, em 05/12/26).
 import { chromium } from 'playwright';
+import { responderPerguntasAdesivo } from './ajuda-adesivos.mjs';
 
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1420, height: 1200 } });
@@ -91,6 +92,8 @@ confere('os campos de medida voltaram', await p.evaluate(() => !!document.getEle
 await p.fill('#adesivo-largura', '0.60');
 await p.fill('#adesivo-altura', '0.30');
 await p.fill('#adesivo-quantidade', '20');
+// o dialogo de perguntas retem o preco ate ser respondido (ver ajuda-adesivos.mjs)
+await responderPerguntasAdesivo(p);
 await p.waitForTimeout(700);
 confere('Refletivo 0,60 x 0,30 x 20 un', (await p.locator('.text-3xl.font-bold').first().innerText()).replace(/\s+/g, ' ').trim(), 'R$ 496,08');
 m = await ler();

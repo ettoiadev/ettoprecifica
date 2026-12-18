@@ -14,6 +14,13 @@ import {
   DIFICULDADE_LABEL,
 } from './DificuldadeRecorte';
 import { CalcCheckbox, OptionChip, ChipProduto } from './CalcControls';
+import {
+  usePerguntasAdesivo,
+  PerguntasAdesivoDialog,
+  ResumoRespostas,
+  InstalacaoBox,
+  RespostasAdesivo,
+} from './PerguntasAdesivo';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { useParcelamento, ParcelamentoBox } from './Parcelamento';
@@ -40,6 +47,28 @@ const RECORTE_ENGINE_CORES: Record<string, 1 | 2> = { recorte1Cor: 1, recorte2Co
 // Recorte 1/2 cores saíram daqui (a máscara deles é tratada no motor); sobra o
 // Refletivo, que continua manual.
 const RECORTE_IDS = new Set(['refletivo']);
+
+/*
+ * LAMINAÇÃO: o par de tipos da tabela, não um adicional.
+ *
+ * Na aba Adesivos a laminação não é uma "função" que se liga — são DOIS itens
+ * da lista com preços próprios, que o Étto mantém em Configurações: "Adesivo
+ * Impresso" (R$100/m², só refilado) e "Adesivo Impresso Laminado Fosco ou
+ * Brilho" (R$150/m²). Responder SIM troca o tipo selecionado de um para o
+ * outro; a diferença de R$50/m² JÁ É o preço da laminação, posto por ele.
+ *
+ * Criar aqui um adicional de laminação por m² (como a Placa PS tem) daria dois
+ * caminhos para o mesmo serviço — "Impresso + laminação" e "Impresso
+ * Laminado" —, que concordariam só enquanto ninguém editasse um dos dois. É o
+ * defeito de "dois preços para o mesmo serviço" que a Gráfica já custou a
+ * evitar; por isso a resposta aponta para a tabela dele em vez de somar número
+ * novo.
+ *
+ * ⚠️ Só este par tem versão laminada na tabela. Transparente, perfurado,
+ * jateado, refletivo e imã não têm — para eles a pergunta não aparece, porque
+ * perguntar sem ter com o que cobrar seria pior que não perguntar.
+ */
+const PAR_LAMINACAO = { sem: 'digital', com: 'digitalPeliculaTransparente' } as const;
 
 
 const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
@@ -70,12 +99,52 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
   const custoDeslocamentoNum = parseFloat(custoDeslocamento) || 0;
   const entradaValida = larguraNum > 0 && alturaNum > 0;
 
+  /*
+   * Perguntas do orçamento (laminação / instalação). A chave carrega a medida
+   * inteira: muda a cada tecla — o que adia a abertura enquanto ele digita — e
+   * vira null quando a medida é apagada, zerando as respostas.
+   */
+  const chaveMedida = entradaValida ? `${largura}|${altura}|${quantidade}` : null;
+  const { respostas, setRespostas, aberto, setAberto } = usePerguntasAdesivo(chaveMedida);
+
   const opcaoSel = opcoes.find((o) => o.id === materialId) ?? opcoes[0];
   // Recorte 1/2 cores: precificados pelo motor (renderiza outro painel).
   const engineCores = RECORTE_ENGINE_CORES[opcaoSel?.id ?? ''];
   const isEngine = engineCores !== undefined;
   const precoM2 = opcaoSel?.price ?? 0;
   const mascaraM2 = config.mascaraTransferenciaM2 || 0;
+  /*
+   * A pergunta da laminação só existe para o par Impresso / Impresso Laminado,
+   * e só se os DOIS continuarem na lista: o Étto pode renomear, reordenar ou
+   * excluir item em Configurações, e perguntar algo que não tem para onde
+   * levar seria pior que não perguntar.
+   */
+  const perguntaLaminacao =
+    (opcaoSel?.id === PAR_LAMINACAO.sem || opcaoSel?.id === PAR_LAMINACAO.com) &&
+    opcoes.some((o) => o.id === PAR_LAMINACAO.sem) &&
+    opcoes.some((o) => o.id === PAR_LAMINACAO.com);
+  // valor zerado não é oferecido: é assim que se usa menos de quatro opções
+  const valoresInstalacao = [
+    config.instalacaoValor1,
+    config.instalacaoValor2,
+    config.instalacaoValor3,
+    config.instalacaoValor4,
+  ].filter((v) => (v || 0) > 0);
+  const instalacao = respostas?.instalacao ? respostas.instalacaoValor : 0;
+
+  /*
+   * Responder a laminação TROCA O TIPO (ver PAR_LAMINACAO). É a única resposta
+   * que mexe na tela: o chip do tipo muda junto, então o vendedor vê de onde
+   * veio o preço novo em vez de só ver o número subir.
+   */
+  const confirmarRespostas = (r: RespostasAdesivo) => {
+    setRespostas(r);
+    setAberto(false);
+    if (perguntaLaminacao) {
+      const alvo = r.laminado ? PAR_LAMINACAO.com : PAR_LAMINACAO.sem;
+      if (opcoes.some((o) => o.id === alvo)) setMaterialId(alvo);
+    }
+  };
   // Só os adesivos de recorte oferecem máscara de transferência.
   const mascaraDisponivel = RECORTE_IDS.has(opcaoSel?.id ?? '');
   const aplicarMascara = mascaraDisponivel && incluirMascara;
@@ -96,33 +165,54 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
     const areaUnit = larguraNum * alturaNum;
     const areaTotal = areaUnit * qtd;
     const mascara = aplicarMascara ? mascaraM2 * areaTotal : 0;
-    // bancada entra como produto (antes da NF); só o deslocamento é repasse
+    /*
+     * Bancada e instalação entram como PRODUTO (antes da NF); só o
+     * deslocamento é repasse e fica fora dela. A instalação é serviço que nós
+     * prestamos e que vai na nota, ao contrário do custo de chegar lá — e
+     * assim o desconto de "sem nota" continua sendo exatamente a alíquota do
+     * total. A instalação NÃO multiplica pela quantidade: é valor fechado do
+     * serviço.
+     */
     const bancada = custoBancada?.total ?? 0;
-    const produtoSemNota = precoM2 * areaTotal + mascara + bancada;
+    const produtoSemNota = precoM2 * areaTotal + mascara + bancada + instalacao;
     const desloc = incluirDeslocamento ? custoDeslocamentoNum : 0;
     const semNota = produtoSemNota + desloc;
     const comNota = produtoSemNota * (1 + aliquotaNf / 100) + desloc;
     const descontoNota = comNota - semNota; // valor exato da alíquota (repasse à parte)
     const final = incluirNota ? comNota : semNota;
-    return { areaUnit, areaTotal, mascara, bancada, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
-  }, [entradaValida, opcaoSel, larguraNum, alturaNum, qtd, precoM2, aplicarMascara, mascaraM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota, custoBancada, bancadaIncompleta, aliquotaNf]);
+    return { areaUnit, areaTotal, mascara, bancada, instalacao, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
+  }, [entradaValida, opcaoSel, larguraNum, alturaNum, qtd, precoM2, aplicarMascara, mascaraM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota, custoBancada, bancadaIncompleta, aliquotaNf, instalacao]);
 
-  const temPreco = !!calc && calc.final > 0;
+  /*
+   * Sem resposta não há preço — é o pedido do Étto ("antes de mostrar o preço
+   * abre esse popup"). Fechar a janela no Esc não responde por ele: o painel
+   * mostra aviso e botão, em vez de assumir "não" no silêncio.
+   */
+  const temPreco = !!calc && calc.final > 0 && !!respostas;
 
   const descricao = useMemo(
     () =>
       `${opcaoSel?.label ?? 'Adesivo'} ${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${qtd > 1 ? ` (${qtd}un)` : ''}${
         custoBancada ? ` · recorte ${DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()}` : ''
-      }`,
-    [opcaoSel, larguraNum, alturaNum, qtd, custoBancada]
+      }${instalacao > 0 ? ' · com instalação' : ''}`,
+    [opcaoSel, larguraNum, alturaNum, qtd, custoBancada, instalacao]
   );
 
   const parc = useParcelamento(calc?.final ?? 0);
 
   const handleCopy = () => {
     if (!temPreco || !calc || !opcaoSel) return;
+    /*
+     * A instalação aparece na cópia (mesmo critério do adesivo no verso do
+     * Laser): o cliente precisa saber que a aplicação está inclusa no valor,
+     * senão vira discussão na entrega. Continua sem "com/sem nota" e sem
+     * linha de desconto, que são números internos.
+     */
     const texto = `${opcaoSel.label}
-Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m — ${qtd} un
+Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m — ${qtd} un${
+      calc.instalacao > 0 ? `
+Instalação inclusa: ${formatCurrency(calc.instalacao)}` : ''
+    }
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
     navigator.clipboard.writeText(texto).then(
@@ -214,6 +304,14 @@ ${parc.linhaCopia}` : ''}`;
             </div>
           </div>
 
+          {respostas && (
+            <ResumoRespostas
+              respostas={respostas}
+              mostrarLaminacao={perguntaLaminacao}
+              onAlterar={() => setAberto(true)}
+            />
+          )}
+
           {listaTipos}
           {dificuldadeDisponivel && (
             <DificuldadeBox
@@ -230,6 +328,14 @@ ${parc.linhaCopia}` : ''}`;
             Incluir máscara de transferência ({formatCurrency(mascaraM2)}/m²)
           </CalcCheckbox>
             </div>
+          )}
+
+          {respostas?.instalacao && valoresInstalacao.length > 0 && (
+            <InstalacaoBox
+              valores={valoresInstalacao}
+              valor={respostas.instalacaoValor}
+              onChange={(v) => setRespostas({ ...respostas, instalacaoValor: v })}
+            />
           )}
 
           <CalcCheckbox checked={incluirNota} onCheckedChange={setIncluirNota}>
@@ -252,6 +358,19 @@ ${parc.linhaCopia}` : ''}`;
             </div>
           ) : !entradaValida ? (
             <p className="text-sm text-gray-500">Informe as dimensões para ver o preço.</p>
+          ) : !respostas ? (
+            <div className="space-y-3">
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Faltam as perguntas do orçamento: laminação e instalação mudam o preço da
+                  tabela, então o valor fica retido até você responder.
+                </span>
+              </div>
+              <Button type="button" onClick={() => setAberto(true)} className="w-full">
+                Responder as perguntas
+              </Button>
+            </div>
           ) : temPreco && calc && opcaoSel ? (
             <div className="space-y-4">
               <div className="bg-white rounded-lg border border-gray-200 p-4">
@@ -287,6 +406,9 @@ ${parc.linhaCopia}` : ''}`;
                     <span>{formatCurrency(calc.bancada)}</span>
                   </div>
                 )}
+                {calc.instalacao > 0 && (
+                  <div className="flex justify-between text-sm text-gray-600"><span>Instalação externa:</span><span>{formatCurrency(calc.instalacao)}</span></div>
+                )}
                 {aplicarMascara && calc.mascara > 0 && (
                   <div className="flex justify-between text-sm text-gray-600"><span>Máscara de transferência:</span><span>{formatCurrency(calc.mascara)}</span></div>
                 )}
@@ -309,6 +431,22 @@ ${parc.linhaCopia}` : ''}`;
           ) : null}
         </div>
       </div>
+      )}
+
+      {/*
+        * Fica FORA do `isEngine`: é janela modal, não ocupa lugar no layout, e
+        * assim o ramo manual continua com a grade intocada. O motor (Recorte 1
+        * e 2 cores) ainda não usa as perguntas — ver PerguntasAdesivo.tsx.
+        */}
+      {!isEngine && (
+        <PerguntasAdesivoDialog
+          aberto={aberto}
+          onOpenChange={setAberto}
+          perguntaLaminacao={perguntaLaminacao}
+          valoresInstalacao={valoresInstalacao}
+          respostas={respostas}
+          onConfirmar={confirmarRespostas}
+        />
       )}
     </div>
   );

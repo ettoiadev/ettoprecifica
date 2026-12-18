@@ -59,6 +59,7 @@ build de produção (o `vite build` gera só `index.html`).
 | `teste-cotacao-copia.mjs` | cópia do carrinho vazar o desconto sem nota, total ≠ soma dos itens, id de parcelas repetido na página |
 | `teste-adesivos-painel.mjs` | painel “Orçamento” da aba Adesivos sair do alto da direita, lista de tipos voltar à largura cheia, seletor sumir no modo motor |
 | `teste-aliquota-nf.mjs` | alíquota de NF editada em Configurações não chegar no preço, resíduo de 9,31% virando a alíquota viva, abas do motor passando a anunciar a alíquota da tela |
+| `teste-perguntas-adesivo.mjs` | preço de adesivo sair sem as perguntas respondidas, laminação virando adicional em vez de trocar o tipo, instalação multiplicando pela quantidade ou entrando depois da NF, janela reabrindo a cada clique |
 | `teste-folgas.mjs` | folga real entre peças/borda menor que a pedida |
 | `teste-sobreposicao.mjs` | peça em cima de peça (preço menor que o real) |
 | `teste-encaixe-ui.mjs` | fluxo de arquivo → encaixe → preço, ponta a ponta |
