@@ -35,6 +35,17 @@ import { toast } from 'sonner';
 // NF é a do motor (×1,0931 já embutida em preco_final_com_nota), não a constante
 // dos manuais.
 
+/*
+ * Um extra é um custo NOSSO somado por fora do motor (bancada de recorte,
+ * instalação). Carrega o rótulo junto com o valor de propósito: é assim que a
+ * linha da composição e o valor somado no preço ficam sendo a mesma coisa.
+ */
+interface ExtraRecorte {
+  chave: 'bancada' | 'instalacao';
+  rotulo: string;
+  valor: number;
+}
+
 // Resultado retornado por calc_adesivo_recorte. Campos numéricos podem chegar como string.
 interface RecorteResult {
   produto_encontrado?: string | null;
@@ -245,17 +256,39 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config
      * ANTES da nota, porque é serviço que nós prestamos e vai na nota — ao
      * contrário do deslocamento, que é repasse e o próprio motor deixa fora
      * dela. É valor FECHADO por orçamento: não multiplica pela quantidade.
+     *
+     * Os extras vão numa LISTA só, e é ela que a composição renderiza: o
+     * MESMO array é somado no preço. Antes cada extra era devolvido como
+     * número à parte, então tirar um deles da soma deixava a linha na tela
+     * anunciando um valor que não estava no total — a composição podia
+     * mentir sozinha, e só as verificações de preço pegavam. Agora tirar o
+     * extra da conta tira a linha junto, por construção.
      */
-    const extras = bancada + instalacao;
-    const semNota = num(result.preco_final) + extras;
+    const extras: ExtraRecorte[] = [];
+    if (bancada > 0 && custoBancada) {
+      extras.push({
+        chave: 'bancada',
+        rotulo: `Recorte ${DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()} (${custoBancada.minutosPeca.toLocaleString('pt-BR')} min/peça):`,
+        valor: bancada,
+      });
+    }
+    if (instalacao > 0) {
+      extras.push({
+        chave: 'instalacao',
+        rotulo: 'Instalação externa:',
+        valor: instalacao,
+      });
+    }
+    const totalExtras = extras.reduce((soma, e) => soma + e.valor, 0);
+    const semNota = num(result.preco_final) + totalExtras;
     const comNota =
-      num(result.preco_final_com_nota) + extras * (1 + ALIQUOTA_NF_MOTOR / 100);
+      num(result.preco_final_com_nota) +
+      totalExtras * (1 + ALIQUOTA_NF_MOTOR / 100);
     return {
       semNota,
       comNota,
       descontoNota: comNota - semNota,
-      bancada,
-      instalacao,
+      extras,
       final: incluirNota ? comNota : semNota,
     };
   }, [result, incluirNota, custoBancada, bancadaIncompleta, instalacao]);
@@ -277,6 +310,13 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config
 
   const parc = useParcelamento(precos?.final ?? 0);
 
+  /*
+   * A cópia e a cotação leem a MESMA lista que entrou no preço, pelo mesmo
+   * motivo da composição: instalação que não foi cobrada não pode ser
+   * prometida ao cliente.
+   */
+  const extraInstalacao = precos?.extras.find((e) => e.chave === 'instalacao');
+
   const handleCopy = () => {
     if (!result || !precos || !result.produto_encontrado || !respostas) return;
     /*
@@ -286,9 +326,9 @@ const AdesivoRecorteEngineCalculator: React.FC<Props> = ({ cores, titulo, config
      */
     const texto = `${titulo}
 Medida: ${medidaTexto}${
-      precos.instalacao > 0
+      extraInstalacao
         ? `
-Instalação inclusa: ${formatCurrency(precos.instalacao)}`
+Instalação inclusa: ${formatCurrency(extraInstalacao.valor)}`
         : ''
     }
 Valor: ${formatCurrency(precos.final)}${parc.linhaCopia ? `
@@ -304,7 +344,7 @@ ${parc.linhaCopia}` : ''}`;
     addItem({
       descricao: `${titulo} ${medidaTexto}${comMascara ? ' + máscara' : ''}${
         dificuldade === 'simples' ? '' : ` · recorte ${DIFICULDADE_LABEL[dificuldade].toLowerCase()}`
-      }${precos.instalacao > 0 ? ' · com instalação' : ''}`,
+      }${extraInstalacao ? ' · com instalação' : ''}`,
       precoSemNota: precos.semNota,
       precoComNota: precos.comNota,
     });
@@ -569,27 +609,18 @@ ${parc.linhaCopia}` : ''}`;
                     </div>
                   </>
                 )}
-                {precos.bancada > 0 && custoBancada && (
-                  <div className="flex justify-between text-sm text-gray-600">
-                    <span>
-                      Recorte {DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()} (
-                      {custoBancada.minutosPeca.toLocaleString('pt-BR')} min/peça):
-                    </span>
-                    <span>{formatCurrency(precos.bancada)}</span>
-                  </div>
-                )}
                 {result.usa_mascara && (
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Máscara de transferência:</span>
                     <span>{formatCurrency(num(result.custo_mascara) + num(result.custo_mascara_cor2))}</span>
                   </div>
                 )}
-                {precos.instalacao > 0 && (
-                  <div className="flex justify-between text-sm text-gray-600">
-                    <span>Instalação externa:</span>
-                    <span>{formatCurrency(precos.instalacao)}</span>
+                {precos.extras.map((extra) => (
+                  <div key={extra.chave} className="flex justify-between text-sm text-gray-600">
+                    <span>{extra.rotulo}</span>
+                    <span>{formatCurrency(extra.valor)}</span>
                   </div>
-                )}
+                ))}
                 {incluirDeslocamento && num(result.custo_deslocamento) > 0 && (
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Deslocamento:</span>

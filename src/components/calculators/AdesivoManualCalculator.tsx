@@ -36,6 +36,17 @@ import { toast } from 'sonner';
 // 2 Cores" voltaram ao MOTOR da skill (calc_adesivo_recorte) — ao selecioná-los, a
 // calculadora renderiza o painel AdesivoRecorteEngineCalculator em vez do cálculo
 // manual. O vínculo é por id (renomear/reordenar mantém), via RECORTE_ENGINE_CORES.
+/*
+ * Um extra é um custo que somamos por fora do preço/m² (bancada de recorte,
+ * instalação, máscara). Carrega o rótulo junto com o valor de propósito: é assim
+ * que a linha da composição e o valor somado no preço ficam sendo a mesma coisa.
+ */
+interface ExtraAdesivo {
+  chave: 'bancada' | 'instalacao' | 'mascara';
+  rotulo: string;
+  valor: number;
+}
+
 interface Props {
   config: AdesivoConfig;
 }
@@ -174,13 +185,35 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
      * serviço.
      */
     const bancada = custoBancada?.total ?? 0;
-    const produtoSemNota = precoM2 * areaTotal + mascara + bancada + instalacao;
+    /*
+     * Os extras vão numa LISTA só, e é ela que a composição renderiza: o MESMO
+     * array é somado no preço. Devolvidos como números à parte, tirar um deles
+     * da soma deixava a linha na tela anunciando valor que não estava no total
+     * — a composição podia mentir sozinha, e só as verificações de preço
+     * pegavam. Agora tirar o extra da conta tira a linha junto.
+     */
+    const extras: ExtraAdesivo[] = [];
+    if (bancada > 0 && custoBancada) {
+      extras.push({
+        chave: 'bancada',
+        rotulo: `Recorte ${DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()} (${custoBancada.minutosPeca.toLocaleString('pt-BR')} min/peça):`,
+        valor: bancada,
+      });
+    }
+    if (instalacao > 0) {
+      extras.push({ chave: 'instalacao', rotulo: 'Instalação externa:', valor: instalacao });
+    }
+    if (mascara > 0) {
+      extras.push({ chave: 'mascara', rotulo: 'Máscara de transferência:', valor: mascara });
+    }
+    const produtoSemNota =
+      precoM2 * areaTotal + extras.reduce((soma, e) => soma + e.valor, 0);
     const desloc = incluirDeslocamento ? custoDeslocamentoNum : 0;
     const semNota = produtoSemNota + desloc;
     const comNota = produtoSemNota * (1 + aliquotaNf / 100) + desloc;
     const descontoNota = comNota - semNota; // valor exato da alíquota (repasse à parte)
     const final = incluirNota ? comNota : semNota;
-    return { areaUnit, areaTotal, mascara, bancada, instalacao, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
+    return { areaUnit, areaTotal, extras, produtoSemNota, desloc, semNota, comNota, descontoNota, final };
   }, [entradaValida, opcaoSel, larguraNum, alturaNum, qtd, precoM2, aplicarMascara, mascaraM2, incluirDeslocamento, custoDeslocamentoNum, incluirNota, custoBancada, bancadaIncompleta, aliquotaNf, instalacao]);
 
   /*
@@ -190,12 +223,19 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
    */
   const temPreco = !!calc && calc.final > 0 && !!respostas;
 
+  /*
+   * A cópia e a cotação leem a MESMA lista que entrou no preço, pelo mesmo
+   * motivo da composição: instalação que não foi cobrada não pode ser prometida
+   * ao cliente.
+   */
+  const extraInstalacao = calc?.extras.find((e) => e.chave === 'instalacao');
+
   const descricao = useMemo(
     () =>
       `${opcaoSel?.label ?? 'Adesivo'} ${formatNumero(larguraNum, 2)}×${formatNumero(alturaNum, 2)}m${qtd > 1 ? ` (${qtd}un)` : ''}${
         custoBancada ? ` · recorte ${DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()}` : ''
-      }${instalacao > 0 ? ' · com instalação' : ''}`,
-    [opcaoSel, larguraNum, alturaNum, qtd, custoBancada, instalacao]
+      }${extraInstalacao ? ' · com instalação' : ''}`,
+    [opcaoSel, larguraNum, alturaNum, qtd, custoBancada, extraInstalacao]
   );
 
   const parc = useParcelamento(calc?.final ?? 0);
@@ -210,8 +250,8 @@ const AdesivoManualCalculator: React.FC<Props> = ({ config }) => {
      */
     const texto = `${opcaoSel.label}
 Medida: ${formatNumero(larguraNum, 2)} x ${formatNumero(alturaNum, 2)} m — ${qtd} un${
-      calc.instalacao > 0 ? `
-Instalação inclusa: ${formatCurrency(calc.instalacao)}` : ''
+      extraInstalacao ? `
+Instalação inclusa: ${formatCurrency(extraInstalacao.valor)}` : ''
     }
 Valor: ${formatCurrency(calc.final)}${parc.linhaCopia ? `
 ${parc.linhaCopia}` : ''}`;
@@ -397,21 +437,9 @@ ${parc.linhaCopia}` : ''}`;
                 {qtd > 1 && (
                   <div className="flex justify-between text-sm text-gray-600"><span>Área total:</span><span>{formatNumero(calc.areaTotal, 2)} m²</span></div>
                 )}
-                {calc.bancada > 0 && custoBancada && (
-                  <div className="flex justify-between text-sm text-gray-600">
-                    <span>
-                      Recorte {DIFICULDADE_LABEL[custoBancada.nivel].toLowerCase()} (
-                      {custoBancada.minutosPeca.toLocaleString('pt-BR')} min/peça):
-                    </span>
-                    <span>{formatCurrency(calc.bancada)}</span>
-                  </div>
-                )}
-                {calc.instalacao > 0 && (
-                  <div className="flex justify-between text-sm text-gray-600"><span>Instalação externa:</span><span>{formatCurrency(calc.instalacao)}</span></div>
-                )}
-                {aplicarMascara && calc.mascara > 0 && (
-                  <div className="flex justify-between text-sm text-gray-600"><span>Máscara de transferência:</span><span>{formatCurrency(calc.mascara)}</span></div>
-                )}
+                {calc.extras.map((extra) => (
+                  <div key={extra.chave} className="flex justify-between text-sm text-gray-600"><span>{extra.rotulo}</span><span>{formatCurrency(extra.valor)}</span></div>
+                ))}
                 {incluirDeslocamento && calc.desloc > 0 && (
                   <div className="flex justify-between text-sm text-gray-600"><span>Deslocamento:</span><span>{formatCurrency(calc.desloc)}</span></div>
                 )}
