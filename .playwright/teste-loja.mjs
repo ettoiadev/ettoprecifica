@@ -45,8 +45,8 @@ const novoBanco = () => ({
   loja_config: [{ ...regra }],
   loja_categorias: [cat('c1', 'Cartão de Visita', 0), cat('c2', 'Folhetos', 1), cat('c3', 'Vazia', 2)],
   loja_produtos: [
-    prod('p1', 'c1', 'Cartão Couché Brilho', 0, ['/loja/giv-001.webp', '/loja/giv-002.webp']),
-    prod('p2', 'c2', 'Folheto Couché', 0, ['/loja/giv-018.webp']),
+    prod('p1', 'c1', 'Cartão Couché Brilho', 0, ['/loja/loja-001.webp', '/loja/loja-002.webp']),
+    prod('p2', 'c2', 'Folheto Couché', 0, ['/loja/loja-018.webp']),
     prod('p3', 'c2', 'Folheto Desligado', 1, [], false),
   ],
   loja_variacoes: [
@@ -150,6 +150,7 @@ console.log('\nloja no computador');
   const texto = await p.locator('body').innerText();
   confere('o custo não aparece na tela', /239,99|custo/i.test(texto), false);
   confere('a marca do fornecedor não aparece no texto', /giv/i.test(texto), false);
+  confere('nem no endereço das fotos', await p.evaluate(() => [...document.images].some((i) => /giv/i.test(i.src))), false);
   await p.getByRole('button', { name: 'Copiar orçamento' }).click();
   const copia = (await p.evaluate(() => navigator.clipboard.readText())).replace(/\u00a0/g, ' ');
   confere('cópia tem o valor', copia.includes('Valor: R$ 490,00'), true);
