@@ -68,7 +68,7 @@ const ModernTabs: React.FC<ModernTabsProps> = ({
     { id: 'vidro', label: 'Vidro', icon: Shield },
     { id: 'laser', label: 'Laser', icon: Zap },
     { id: 'dtf', label: 'DTF', icon: Shirt },
-    { id: 'grafica', label: 'Gráfica', icon: Printer },
+    { id: 'grafica', label: 'Gráfica Rápida', icon: Printer },
   ];
   return (
     /*

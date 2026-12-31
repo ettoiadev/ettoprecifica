@@ -263,7 +263,7 @@ ${parc.linhaCopia}` : ''}`;
             </label>
             {(porFolha ? folhas : rolo).length === 0 ? (
               <span className="text-sm text-gray-500">
-                Nenhum item cadastrado — adicione em Configurações &gt; Produtos &gt; Gráfica.
+                Nenhum item cadastrado — adicione em Configurações &gt; Produtos &gt; Gráfica Rápida.
               </span>
             ) : porFolha ? (
               <div className="space-y-7">
@@ -303,7 +303,7 @@ ${parc.linhaCopia}` : ''}`;
               <div className="flex items-start gap-2 mt-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>
-                  Este item está sem preço em Configurações &gt; Produtos &gt; Gráfica. Enquanto estiver
+                  Este item está sem preço em Configurações &gt; Produtos &gt; Gráfica Rápida. Enquanto estiver
                   zerado o orçamento não sai — impressão não pode entrar de graça.
                 </span>
               </div>

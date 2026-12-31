@@ -43,7 +43,7 @@ const confere = (nome, obtido, esperado) => {
 console.log('o primeiro resultado e o que a pessoa digitou');
 for (const [termo, esperado] of [
   ['toldo', 'Toldo'], ['laser', 'Laser'], ['lona', 'Lona'], ['dtf', 'DTF'],
-  ['grafica', 'Gráfica'], ['gráfica', 'Gráfica'], ['vidro', 'Vidro'],
+  ['grafica', 'Gráfica Rápida'], ['gráfica', 'Gráfica Rápida'], ['vidro', 'Vidro'],
   ['letra', 'Letra Caixa'], ['fachada', 'Fachada'], ['cavalete', 'Cavaletes'],
   ['placas', 'Placas'], ['estrut', 'Estruturas'], ['lumin', 'Luminoso'],
 ]) confere(`"${termo}"`, buscar(termo)[0]?.rotulo, esperado);
@@ -51,7 +51,7 @@ for (const [termo, esperado] of [
 console.log('\nsinonimo do balcao encontra o produto certo');
 for (const [termo, esperado] of [
   ['banner', 'Lona'], ['camiseta', 'DTF'], ['acrilico', 'Laser'],
-  ['plotagem', 'Gráfica'], ['letreiro', 'Letra Caixa'], ['temperado', 'Vidro'],
+  ['plotagem', 'Gráfica Rápida'], ['letreiro', 'Letra Caixa'], ['temperado', 'Vidro'],
   ['maquininha', 'Cartão de crédito (maquininha)'], ['infinitepay', 'Cartão de crédito (maquininha)'],
   // destino proprio desde 07/12/26: a taxa do link e outra tabela
   ['link de pagamento', 'Link de pagamento'], ['cobranca', 'Link de pagamento'],

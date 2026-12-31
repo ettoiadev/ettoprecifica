@@ -104,7 +104,7 @@ export const ABAS_PALETA: ItemPaleta[] = [
   { id: 'vidro', rotulo: 'Vidro', busca: 'temperado box', icone: Shield },
   { id: 'laser', rotulo: 'Laser', busca: 'corte acrílico mdf gravação encaixe', icone: Zap },
   { id: 'dtf', rotulo: 'DTF', busca: 'camiseta têxtil transfer uv', icone: Shirt },
-  { id: 'grafica', rotulo: 'Gráfica', busca: 'impressão a4 a3 plotagem papel seda offset couché projeto', icone: Printer },
+  { id: 'grafica', rotulo: 'Gráfica Rápida', busca: 'impressão a4 a3 plotagem papel seda offset couché projeto', icone: Printer },
 ];
 
 /*
@@ -133,7 +133,7 @@ export const CONFIGS_PALETA: ItemPaleta[] = [
   { id: 'laser', rotulo: 'Laser', busca: 'preço material adesivo verso', icone: Settings },
   { id: 'dtf', rotulo: 'DTF', busca: 'preço metro uber', icone: Settings },
   { id: 'etiquetas', rotulo: 'Etiquetas / Rótulos', busca: 'preço mínimo', icone: Settings },
-  { id: 'grafica', rotulo: 'Gráfica', busca: 'preço folha rolo dobra papel', icone: Settings },
+  { id: 'grafica', rotulo: 'Gráfica Rápida', busca: 'preço folha rolo dobra papel', icone: Settings },
   { id: 'notaFiscal', rotulo: 'Nota fiscal', busca: 'aliquota imposto nf percentual nota tributo', icone: CreditCard },
   { id: 'cartaoCredito', rotulo: 'Cartão de crédito (maquininha)', busca: 'taxa parcelamento infinitepay maquininha', icone: CreditCard },
   // destino proprio: a taxa do link e OUTRA tabela, nao a mesma com outro nome
