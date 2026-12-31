@@ -50,7 +50,7 @@ for (const [termo, esperado] of [
 
 console.log('\nsinonimo do balcao encontra o produto certo');
 for (const [termo, esperado] of [
-  ['banner', 'Lona'], ['camiseta', 'DTF'], ['acrilico', 'Laser'],
+  ['banner', 'Lona'], ['folhinha', 'Gráfica'], ['calendario', 'Gráfica'], ['camiseta', 'DTF'], ['acrilico', 'Laser'],
   ['plotagem', 'Gráfica Rápida'], ['letreiro', 'Letra Caixa'], ['temperado', 'Vidro'],
   ['maquininha', 'Cartão de crédito (maquininha)'], ['infinitepay', 'Cartão de crédito (maquininha)'],
   // destino proprio desde 07/12/26: a taxa do link e outra tabela

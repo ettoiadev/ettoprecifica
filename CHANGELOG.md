@@ -12,7 +12,7 @@ que não muda nada na tela não precisa de linha própria.
 
 ### Adicionado
 - Aba **Gráfica**: loja com cartões de visita, folhetos, blocos e talões,
-  marcadores de página e wind banners, com fotos, opções e preço. Produtos,
+  marcadores de página, wind banners e folhinhas, com fotos, opções e preço. Produtos,
   fotos, custos e regra de preço são editáveis em Configurações.
 - Aba **Fachada** com preço por m² editável em Configurações (tipos de ACM e
   de lona, cada um com preço e valor mínimo próprios).
