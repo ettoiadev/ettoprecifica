@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FileText, Package, Layers, Building, Type, Shield, Zap, Shirt, Printer } from 'lucide-react';
+import { FileText, Package, Layers, Building, Type, Shield, Zap, Shirt, Printer, Store } from 'lucide-react';
 interface ModernTabsProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
@@ -68,6 +68,8 @@ const ModernTabs: React.FC<ModernTabsProps> = ({
     { id: 'vidro', label: 'Vidro', icon: Shield },
     { id: 'laser', label: 'Laser', icon: Zap },
     { id: 'dtf', label: 'DTF', icon: Shirt },
+    // vitrine dos impressos de revenda; não confundir com a Gráfica Rápida (nossa plotter)
+    { id: 'loja', label: 'Gráfica', icon: Store },
     { id: 'grafica', label: 'Gráfica Rápida', icon: Printer },
   ];
   return (

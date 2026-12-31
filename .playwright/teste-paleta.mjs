@@ -43,7 +43,7 @@ const confere = (nome, obtido, esperado) => {
 console.log('o primeiro resultado e o que a pessoa digitou');
 for (const [termo, esperado] of [
   ['toldo', 'Toldo'], ['laser', 'Laser'], ['lona', 'Lona'], ['dtf', 'DTF'],
-  ['grafica', 'Gráfica Rápida'], ['gráfica', 'Gráfica Rápida'], ['vidro', 'Vidro'],
+  ['grafica', 'Gráfica'], ['gráfica', 'Gráfica'], ['grafica rap', 'Gráfica Rápida'], ['vidro', 'Vidro'],
   ['letra', 'Letra Caixa'], ['fachada', 'Fachada'], ['cavalete', 'Cavaletes'],
   ['placas', 'Placas'], ['estrut', 'Estruturas'], ['lumin', 'Luminoso'],
 ]) confere(`"${termo}"`, buscar(termo)[0]?.rotulo, esperado);
@@ -69,8 +69,8 @@ confere('termo sem nada devolve lista vazia', buscar('xyzqw').length, 0);
 confere('busca vazia mostra tudo', buscar('').length, TODOS.length);
 
 console.log('\ntoda aba do menu esta na paleta');
-const idsMenu = ['adesivos','lona','placas','estruturas','letra-caixa','vidro','laser','dtf','grafica'];
-confere('9 abas', ABAS_PALETA.length, 9);
+const idsMenu = ['adesivos','lona','placas','estruturas','letra-caixa','vidro','laser','dtf','loja','grafica'];
+confere('10 abas', ABAS_PALETA.length, 10);
 confere('ids batem com o menu', ABAS_PALETA.map((a) => a.id).join(','), idsMenu.join(','));
 
 
@@ -98,7 +98,7 @@ const buscarNaTela = async (termo) => {
     [...document.querySelectorAll('[cmdk-item]')].map((e) => e.innerText.split(String.fromCharCode(10))[0].trim()));
 };
 
-for (const [termo, esperado] of [['toldo', 'Toldo'], ['laser', 'Laser'], ['cavalete', 'Cavaletes']]) {
+for (const [termo, esperado] of [['toldo', 'Toldo'], ['laser', 'Laser'], ['cavalete', 'Cavaletes'], ['grafica', 'Gráfica']]) {
   const itens = await buscarNaTela(termo);
   confere('"' + termo + '" primeiro da lista', itens[0], esperado);
   await p.keyboard.press('Escape');

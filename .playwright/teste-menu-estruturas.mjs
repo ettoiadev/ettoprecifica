@@ -3,13 +3,13 @@
 // ficava cortada.
 //
 // O que este teste protege:
-//  1. O menu tem 9 abas e CABE sem rolar num desktop de 1366px -- que e o
+//  1. O menu tem 10 abas (a loja "Gráfica" entrou em 31/12/26) e CABE sem rolar num desktop de 1366px -- que e o
 //     problema que o agrupamento existe para resolver.
 //  2. Os 4 produtos continuam alcancaveis, cada um com a propria calculadora.
 //     Agrupar a UI nao pode sumir com produto.
 //  3. Letra Caixa ficou FORA do grupo, de proposito (e das mais usadas).
 //  4. A sombra de rolagem so aparece quando ha aba fora da tela. Uma sombra
-//     fixa mentiria no desktop, onde as 9 abas cabem.
+//     fixa mentiria no desktop, onde as 10 abas cabem.
 import { chromium } from 'playwright';
 
 const b = await chromium.launch();
@@ -38,7 +38,7 @@ console.log('o menu encolheu e cabe no desktop');
 {
   const p = await abrir(1366, 'adesivos');
   const m = await menu(p);
-  confere('9 abas no menu', m.nomes.length, 9);
+  confere('10 abas no menu', m.nomes.length, 10);
   confere('tem "Estruturas"', m.nomes.includes('Estruturas'), true);
   confere('Letra Caixa seguiu fora do grupo', m.nomes.includes('Letra Caixa'), true);
   confere('sumiram do menu: Fachada/Toldo/Luminoso/Cavaletes',

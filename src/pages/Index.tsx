@@ -9,6 +9,7 @@ import VidroCalculator from '../components/calculators/VidroCalculator';
 import LaserManualCalculator from '../components/calculators/LaserManualCalculator';
 import DtfManualCalculator from '../components/calculators/DtfManualCalculator';
 import GraficaCalculator from '../components/calculators/GraficaCalculator';
+import LojaGrafica from '../components/loja/LojaGrafica';
 import SettingsPanel from '../components/SettingsPanel';
 import GuiaPanel from '../components/guia/GuiaPanel';
 import ModernHeader from '../components/ModernHeader';
@@ -134,6 +135,7 @@ const Index = () => {
       'vidro': 'Calculadora de Vidro Temperado',
       'laser': 'Calculadora de Laser',
       'dtf': 'Calculadora de DTF',
+      'loja': 'Gráfica',
       'grafica': 'Calculadora de Gráfica Rápida',
     };
     return titles[activeTab];
@@ -157,6 +159,8 @@ const Index = () => {
         return <LaserManualCalculator config={config.laser} />;
       case 'dtf':
         return <DtfManualCalculator config={config.dtf} />;
+      case 'loja':
+        return <LojaGrafica />;
       case 'grafica':
         return <GraficaCalculator config={config.grafica} />;
       default:

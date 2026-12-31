@@ -43,6 +43,7 @@ const TESTES = [
   ['teste-aliquota-nf.mjs', [], true],
   ['teste-perguntas-adesivo.mjs', [], true],
   ['teste-composicao.mjs', [], true],
+  ['teste-loja.mjs', [], true],
   ['teste-folgas.mjs', [], false],
   ['teste-sobreposicao.mjs', [], false],
   ['teste-encaixe-ui.mjs', [], false],

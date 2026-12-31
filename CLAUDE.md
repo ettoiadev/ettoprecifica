@@ -17,6 +17,19 @@ Botão **Guia** no cabeçalho (ao lado de Configurações) → tela com os docum
 - `GuiaPanel.tsx` + `guideService.ts`; usa `Tabs`/`Button`/`Input`/`Textarea`/`AlertDialog` do shadcn, nenhum componente visual novo.
 - O arquivo `regulamento-interno.md` na raiz é o **material de origem** do conteúdo da aba Normas. Depois de colado no app, a fonte da verdade passa a ser o banco — o .md fica só como original.
 
+## Aba "Gráfica" — loja dos impressos de revenda (31/12/26)
+Menu novo a pedido do Étto: vitrine tipo loja virtual com produtos da GIV Online (`www.givonline.com.br`), que ele revende. **Não confundir com "Gráfica Rápida"** (id `grafica`, a antiga aba "Gráfica", impressão própria na T3170x). O id da loja é `loja`.
+- **Preço = custo × 2 + R$ 10,00, sempre arredondado para cima em real inteiro.** Calculado **só no banco**, na view `loja_variacoes_preco`; o app nunca recalcula. `preco_manual` ("Preço fixo") passa por cima da regra; custo zero vira `null` e a opção não é vendida.
+- **Sem os 6% de NF por cima**: a regra dele já dá o preço final, então as duas colunas da cotação recebem o mesmo valor. **Frete da GIV não está incluído** (a tela diz).
+- **O custo não aparece na aba**, porque a tela pode ser virada para o cliente. Só em Configurações.
+- **Tabelas** (`supabase/migrations/`): `loja_config` (a regra), `loja_categorias`, `loja_produtos`, `loja_variacoes` (atributos em `jsonb` + quantidade + custo). **Compartilhadas pela empresa**, como `guide_sections`; RLS só para `authenticated`, anônimo sem acesso. Carga: 5 categorias, 25 produtos, 1.459 opções.
+- **Configurações > Produtos > Gráfica** (`LojaManager`/`LojaProdutoEditor`) **grava na hora**, não no botão "Salvar" do cabeçalho, que guarda a config do vendedor.
+- **Fotos** importadas em `public/loja/`; as enviadas em Configurações vão para o bucket `loja` do Storage. ⚠️ Várias artes de exemplo trazem a marca/site da GIV impressos.
+- **Custos são foto de 31/12/26, sem atualização automática.** A GIV responde 429 a coleta em paralelo: se refizer, em série e com intervalo.
+- **Escolhas da importação**: folhetos em couché brilho 90g, 100x140 e 140x200. Verniz localizado só existe na GIV em papel 300g, não em 250g. Adicionais opcionais da GIV ficaram de fora. "Bloco de Pedido Revendedor Gráfico" entrou desligado.
+- Trocar uma opção nunca cai em combinação inexistente (`trocarAtributo` em `src/lib/loja.ts` procura a mais parecida que exista).
+- **Teste**: `.playwright/teste-loja.mjs`, com o banco simulado em memória (o dev-preview não tem login). A view imitada **não** prova a regra do banco: ao mexer nela, conferir por SQL.
+
 ## Toldo — substituiu a aba ACM3D (27/10/26)
 Preço **MANUAL** (`config.toldo`), editável em Configurações > Produtos > Toldo. `ToldoCalculator.tsx`.
 - **ACM3D saiu do menu pelo padrão do GIV**: `calc-acm3d` continua intacta na skill; o `Acm3dCalculator.tsx` foi **apagado em 31/10/26** (ver "Código morto removido"). Reativar = recriar o componente no padrão dos outros e religar no menu — a função do motor continua funcionando.

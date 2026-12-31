@@ -6,6 +6,7 @@ import SettingsLayout from './settings/SettingsLayout';
 import SettingsHeader from './settings/SettingsHeader';
 import ConfigSection from './settings/ConfigSection';
 import BudgetObservationsSettings from './settings/BudgetObservationsSettings';
+import LojaManager from './settings/LojaManager';
 import { settingsConfig } from './settings/settingsConfig';
 import { convertConfigToCurrency, convertCurrencyToNumbers } from './settings/configUtils';
 import { APP_NAME, APP_VERSION, BUILD_COMMIT, envLabel } from '../lib/version';
@@ -23,13 +24,15 @@ interface Props {
 }
 
 const GERAL = '__geral__';
+// loja "Gráfica": não é config do vendedor, grava direto nas tabelas loja_*
+const LOJA = '__loja__';
 
 // Agrupamento das seções para a navegação lateral.
 // A maioria dos produtos é precificada pelo motor da skill (Edge Functions) e não
 // é editável no app. A EXCEÇÃO é a Lona, cujo preço é manual (seção "Lona"). A
 // seção "Geral" traz status do banco + observações de orçamento.
 const SECTION_GROUPS: { label: string; sections: string[] }[] = [
-  { label: 'Produtos', sections: ['adesivo', 'lona', 'placaPS', 'placaACM', 'fachada', 'toldo', 'letraCaixa', 'laser', 'dtf', 'etiquetas', 'grafica'] },
+  { label: 'Produtos', sections: ['adesivo', 'lona', 'placaPS', 'placaACM', 'fachada', 'toldo', 'letraCaixa', 'laser', 'dtf', 'etiquetas', LOJA, 'grafica'] },
   { label: 'Pagamento', sections: ['notaFiscal', 'cartaoCredito', 'linkPagamento'] },
   { label: 'Geral', sections: [GERAL] },
 ];
@@ -59,7 +62,7 @@ const SettingsPanel: React.FC<Props> = ({ config, onSave, onClose, secaoInicial 
 
   // Título de cada seção (a partir do settingsConfig; "Geral" é especial)
   const titleFor = (section: string) =>
-    section === GERAL ? 'Geral' : (settingsConfig.find(s => s.section === section)?.title || section);
+    section === GERAL ? 'Geral' : section === LOJA ? 'Gráfica' : (settingsConfig.find(s => s.section === section)?.title || section);
 
   const normalizedSearch = search.trim().toLowerCase();
 
@@ -154,6 +157,8 @@ const SettingsPanel: React.FC<Props> = ({ config, onSave, onClose, secaoInicial 
         </div>
       );
     }
+
+    if (effectiveActive === LOJA) return <LojaManager />;
 
     if (!activeConfig) return null;
 

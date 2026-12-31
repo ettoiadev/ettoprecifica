@@ -28,6 +28,7 @@ import VidroCalculator from './components/calculators/VidroCalculator';
 import LaserManualCalculator from './components/calculators/LaserManualCalculator';
 import DtfManualCalculator from './components/calculators/DtfManualCalculator';
 import GraficaCalculator from './components/calculators/GraficaCalculator';
+import LojaGrafica from './components/loja/LojaGrafica';
 
 const TITLES: Record<string, string> = {
   adesivos: 'Calculadora de Adesivos',
@@ -42,6 +43,7 @@ const TITLES: Record<string, string> = {
   laser: 'Calculadora de Laser',
   dtf: 'Calculadora de DTF',
   cavaletes: 'Calculadora de Cavaletes',
+  loja: 'Gráfica',
   grafica: 'Calculadora de Gráfica Rápida',
 };
 
@@ -85,6 +87,8 @@ const Preview: React.FC = () => {
         return <LaserManualCalculator config={config.laser} />;
       case 'dtf':
         return <DtfManualCalculator config={config.dtf} />;
+      case 'loja':
+        return <LojaGrafica />;
       case 'grafica':
         return <GraficaCalculator config={config.grafica} />;
       default:
