@@ -3,7 +3,7 @@ import { Plus, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatCurrency, formatNumero } from '../../types/pricing';
 import { lojaService, LojaCategoria, LojaProduto } from '../../services/supabase/lojaService';
-import { Atributos, lerDinheiro, LojaVariacao, nomesAtributos, valoresAtributo } from '../../lib/loja';
+import { Atributos, lerDinheiro, LojaVariacao, nomesAtributos, textoPrazo, valoresAtributo } from '../../lib/loja';
 import { selectClass } from '../calculators/CalcControls';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -66,6 +66,7 @@ const LojaProdutoEditor: React.FC<Props> = ({ produto, categorias, gravar, onExc
   const [nome, setNome] = useState(produto.nome);
   const [descricao, setDescricao] = useState(produto.descricao);
   const [categoriaId, setCategoriaId] = useState(produto.categoria_id);
+  const [prazo, setPrazo] = useState(produto.prazo_cliente === null ? '' : String(produto.prazo_cliente));
   const [variacoes, setVariacoes] = useState<LojaVariacao[]>([]);
   const [filtro, setFiltro] = useState('');
   const [pagina, setPagina] = useState(0);
@@ -179,9 +180,14 @@ const LojaProdutoEditor: React.FC<Props> = ({ produto, categorias, gravar, onExc
           <label htmlFor="loja-desc" className="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
           <Textarea id="loja-desc" rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
         </div>
+        <div>
+          <label htmlFor="loja-prazo" className="block text-sm font-medium text-gray-700 mb-1">Prazo para o cliente (dias úteis)</label>
+          <Input id="loja-prazo" type="number" min="1" step="1" className="sm:max-w-xs" placeholder="Automático" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
+          <p className="text-xs text-gray-500 mt-1">Em branco, segue a regra de prazo. Preenchido, vale para todas as opções deste produto.</p>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" disabled={!nome.trim()} onClick={() =>
-            gravar(() => lojaService.salvarProduto(produto.id, { nome: nome.trim(), descricao: descricao.trim(), categoria_id: categoriaId }), 'Produto salvo')
+          <Button type="button" disabled={!nome.trim() || (prazo !== '' && !(Number.isInteger(Number(prazo)) && Number(prazo) > 0))} onClick={() =>
+            salvarVar(() => lojaService.salvarProduto(produto.id, { nome: nome.trim(), descricao: descricao.trim(), categoria_id: categoriaId, prazo_cliente: prazo === '' ? null : Number(prazo) }), 'Produto salvo')
           }>
             Salvar produto
           </Button>
@@ -247,7 +253,12 @@ const LojaProdutoEditor: React.FC<Props> = ({ produto, categorias, gravar, onExc
                 const id = `${texto}, ${v.quantidade} un`;
                 return (
                   <tr key={v.id} className="border-t border-gray-100">
-                    <td className="py-2 pr-2 text-gray-700">{texto || 'Padrão'}</td>
+                    <td className="py-2 pr-2 text-gray-700">
+                      {texto || 'Padrão'}
+                      <div className="text-xs text-gray-500">
+                        Prazo: {textoPrazo(v.prazo_dias)}{v.prazo && ` (produção do fornecedor: ${v.prazo})`}
+                      </div>
+                    </td>
                     <td className="px-2 text-right tabular-nums">{v.quantidade.toLocaleString('pt-BR')}</td>
                     <td className="px-2">
                       <CampoDinheiro rotulo={`Custo: ${id}`} valor={v.custo} onSalvar={(n) => salvarVar(() => lojaService.salvarVariacao(v.id, { custo: n ?? 0 }))} />

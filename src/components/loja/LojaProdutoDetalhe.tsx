@@ -10,6 +10,7 @@ import {
   mesmosAtributos,
   nomesAtributos,
   quantidadeMaisProxima,
+  textoPrazo,
   trocarAtributo,
   valoresAtributo,
 } from '../../lib/loja';
@@ -225,12 +226,10 @@ const LojaProdutoDetalhe: React.FC<{ produto: LojaProduto; onVoltar: () => void 
                       <dd className="text-right">{v}</dd>
                     </div>
                   ))}
-                  {sel.prazo && (
-                    <div className="flex justify-between gap-3 text-sm text-gray-600">
-                      <dt>Produção:</dt>
-                      <dd className="text-right">{sel.prazo} + entrega</dd>
-                    </div>
-                  )}
+                  <div className="flex justify-between gap-3 text-sm text-gray-600">
+                    <dt>Prazo:</dt>
+                    <dd className="text-right" data-testid="loja-prazo">{textoPrazo(sel.prazo_dias)}</dd>
+                  </div>
                 </dl>
                 <ParcelamentoBox parc={parc} />
                 <div className="space-y-2">

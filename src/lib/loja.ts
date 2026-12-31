@@ -12,12 +12,18 @@ export interface LojaVariacao {
   quantidade: number;
   custo: number;
   preco_manual: number | null;
+  /** produção do fornecedor; uso interno, não mostrar ao cliente */
   prazo: string;
   imagem: string | null;
   ativo: boolean;
   /** null = sem custo cadastrado: não pode virar preço */
   preco: number | null;
+  /** dias úteis prometidos ao cliente; null = a confirmar */
+  prazo_dias: number | null;
 }
+
+export const textoPrazo = (dias: number | null): string =>
+  dias === null ? 'a confirmar' : `${dias} ${dias === 1 ? 'dia útil' : 'dias úteis'}`;
 
 /** Ordem de leitura dos atributos; o que não estiver aqui vai para o fim. */
 const ORDEM = ['Modelo', 'Material', 'Formato', 'Impressão', 'Enobrecimento', 'Acabamento'];

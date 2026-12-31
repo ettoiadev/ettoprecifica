@@ -32,10 +32,10 @@ confere('trocar cai sempre em combinação que existe', combos.some((c) => L.mes
 confere('quantidade mais próxima', L.quantidadeMaisProxima([1000, 2500, 5000], 2000), 2500);
 
 // ---------------------------------------------------------------- banco falso
-const regra = { id: 1, multiplicador: 2, acrescimo: 10 };
+const regra = { id: 1, multiplicador: 2, acrescimo: 10, prazo_simples: 7, prazo_complexo: 15, limite_simples: 4 };
 const cat = (id, nome, ordem) => ({ id, slug: id, nome, ordem, ativo: true });
 const prod = (id, categoria_id, nome, ordem, imagens, ativo = true) => ({
-  id, categoria_id, slug: id, nome, ordem, ativo, imagens, descricao: 'Descrição', url_origem: 'https://www.givonline.com.br/x',
+  id, categoria_id, slug: id, nome, ordem, ativo, imagens, prazo_cliente: null, descricao: 'Descrição', url_origem: 'https://www.givonline.com.br/x',
 });
 let seq = 0;
 const vari = (produto_id, atributos, quantidade, custo, extra = {}) => ({
@@ -57,13 +57,19 @@ const novoBanco = () => ({
     vari('p1', { Impressão: '4x9', Enobrecimento: 'Verniz Frente', Material: 'Couché 250g' }, 1000, 0),
     ...[['100x140mm', '4x0', [99.99, 139.99, 211.99]], ['100x140mm', '4x4', [114.99, 153.99, 239.99]],
       ['140x200mm', '4x0', [176.99, 256.99, 399.99]], ['140x200mm', '4x4', [207.99, 285.99, 457.99]]]
-      .flatMap(([f, i, cs]) => cs.map((c, k) => vari('p2', { Formato: f, Impressão: i }, [1000, 2500, 5000][k], c))),
+      .flatMap(([f, i, cs]) => cs.map((c, k) => vari('p2', { Formato: f, Impressão: i }, [1000, 2500, 5000][k], c, { prazo: ['4 dias úteis', '5 dias úteis', '15 dias úteis'][k] }))),
   ],
 });
 const precoDe = (b, v) => {
   const r = b.loja_config[0];
   if (v.preco_manual !== null) return v.preco_manual;
   return v.custo > 0 ? Math.ceil(+(v.custo * r.multiplicador + r.acrescimo).toFixed(4)) : null;
+};
+const prazoDe = (b, v) => {
+  const r = b.loja_config[0];
+  const fixo = b.loja_produtos.find((x) => x.id === v.produto_id).prazo_cliente;
+  const d = parseInt(v.prazo, 10);
+  return fixo ?? (d <= r.limite_simples ? r.prazo_simples : d < r.prazo_complexo ? r.prazo_complexo : null);
 };
 const ligarBanco = async (p, b) => {
   await p.route('**/rest/v1/loja_*', async (rota) => {
@@ -76,7 +82,7 @@ const ligarBanco = async (p, b) => {
     const bate = (x) => filtros.every(([k, v]) => String(x[k]) === v);
     const um = (req.headers().accept ?? '').includes('pgrst.object');
     let linhas;
-    if (tabela === 'loja_variacoes_preco') linhas = b.loja_variacoes.map((v) => ({ ...v, preco: precoDe(b, v) })).filter(bate);
+    if (tabela === 'loja_variacoes_preco') linhas = b.loja_variacoes.map((v) => ({ ...v, preco: precoDe(b, v), prazo_dias: prazoDe(b, v) })).filter(bate);
     else if (tabela === 'loja_produtos_resumo') {
       linhas = b.loja_produtos.map((x) => {
         const ps = b.loja_variacoes.filter((v) => v.produto_id === x.id && v.ativo).map((v) => precoDe(b, v)).filter((v) => v !== null);
@@ -128,6 +134,13 @@ console.log('\nloja no computador');
   await menu.getByRole('button', { name: 'Folheto Couché' }).click();
   await p.getByTestId('loja-preco').waitFor();
   confere('abre na mais barata', await preco(p), 'R$ 210,00');
+  const qtd = (n) => p.getByRole('group', { name: 'Quantidade' }).getByRole('button', { name: n });
+  const prazo = () => p.getByTestId('loja-prazo').innerText();
+  confere('produção de 4 dias: cliente vê 7', await prazo(), '7 dias úteis');
+  await qtd(/2\.500/).click();
+  confere('produção de 5 dias: cliente vê 15', await prazo(), '15 dias úteis');
+  await qtd(/5\.000/).click();
+  confere('produção que não cabe no prazo: a confirmar', await prazo(), 'a confirmar');
   await chip(p, 'Formato', '140x200mm').click();
   await chip(p, 'Impressão', '4x4').click();
   await p.getByRole('group', { name: 'Quantidade' }).getByRole('button', { name: /5\.000/ }).click();
@@ -175,14 +188,25 @@ console.log('\nárea em Configurações');
   await p.getByRole('button', { name: 'Salvar regra' }).click();
   await p.waitForTimeout(300);
   confere('regra gravada no banco', banco.loja_config[0].acrescimo, 20);
+  await p.getByLabel('Simples: produção até').fill('7');
+  await p.getByRole('button', { name: 'Salvar prazos' }).click();
+  await p.waitForTimeout(300);
+  confere('limite sem folga é recusado', banco.loja_config[0].limite_simples, 4);
+  await p.getByLabel('Simples: produção até').fill('5');
+  await p.getByRole('button', { name: 'Salvar prazos' }).click();
+  await p.waitForTimeout(300);
+  confere('prazo gravado sem mexer no preço', `${banco.loja_config[0].limite_simples}|${banco.loja_config[0].acrescimo}`, '5|20');
   await p.getByRole('switch', { name: 'Mostrar Cartão Couché Brilho na loja' }).click();
   await p.waitForTimeout(300);
   confere('desligar produto grava', banco.loja_produtos[0].ativo, false);
   await p.getByRole('button', { name: 'Editar Cartão Couché Brilho' }).click();
   await p.getByLabel('Nome', { exact: true }).fill('Cartão Novo');
+  await p.getByLabel('Prazo para o cliente (dias úteis)').fill('10');
   await p.getByRole('button', { name: 'Salvar produto' }).click();
   await p.waitForTimeout(300);
   confere('nome gravado', banco.loja_produtos[0].nome, 'Cartão Novo');
+  confere('prazo fixo do produto gravado', banco.loja_produtos[0].prazo_cliente, 10);
+  confere('prazo fixo vale nas opções', (await p.getByText('Prazo: 10 dias úteis').count()) > 0, true);
   const alvo = 'Couché 250g · 4x0 · Verniz Frente, 1000 un';
   const custo = p.getByLabel(`Custo: ${alvo}`);
   await custo.fill('100,01');

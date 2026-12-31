@@ -53,6 +53,7 @@ const LojaManager: React.FC = () => {
   const [estado, setEstado] = useState<'carregando' | 'pronto' | 'erro'>('carregando');
   const [mult, setMult] = useState('');
   const [acresc, setAcresc] = useState('');
+  const [prazos, setPrazos] = useState({ prazo_simples: '', prazo_complexo: '', limite_simples: '' });
   const [novaCategoria, setNovaCategoria] = useState('');
   const [novoProduto, setNovoProduto] = useState('');
   const [categoriaId, setCategoriaId] = useState('');
@@ -79,6 +80,11 @@ const LojaManager: React.FC = () => {
       .then((r) => {
         setMult(String(r.multiplicador).replace('.', ','));
         setAcresc(formatNumero(r.acrescimo, 2));
+        setPrazos({
+          prazo_simples: String(r.prazo_simples),
+          prazo_complexo: String(r.prazo_complexo),
+          limite_simples: String(r.limite_simples),
+        });
       })
       .catch((e) => console.error('Erro ao carregar a regra de preço:', e));
   }, [carregar]);
@@ -106,6 +112,18 @@ const LojaManager: React.FC = () => {
       return;
     }
     gravar(() => lojaService.salvarRegra({ multiplicador: m, acrescimo: a }), 'Regra de preço salva');
+  };
+
+  const salvarPrazos = () => {
+    const s = Number(prazos.prazo_simples);
+    const c = Number(prazos.prazo_complexo);
+    const l = Number(prazos.limite_simples);
+    // a produção tem de caber no prazo prometido
+    if (![s, c, l].every(Number.isInteger) || l < 0 || s <= l || c < s) {
+      toast.error('O prazo simples deve ser maior que o limite de produção, e o complexo não pode ser menor que o simples.');
+      return;
+    }
+    gravar(() => lojaService.salvarRegra({ prazo_simples: s, prazo_complexo: c, limite_simples: l }), 'Prazos salvos');
   };
 
   if (estado === 'carregando') return <p className="text-sm text-gray-500">Carregando…</p>;
@@ -162,6 +180,27 @@ const LojaManager: React.FC = () => {
         <p className="text-xs text-gray-500">
           O resultado é sempre arredondado para cima, em real inteiro. Exemplo: custo de R$ 55,99 vira{' '}
           {formatCurrency(Math.ceil(Math.round((55.99 * m + a) * 1e4) / 1e4))}. Opções com preço fixo não seguem a regra.
+        </p>
+      </section>
+
+      <section className="bg-white rounded-lg border p-4 sm:p-6 space-y-4">
+        <h2 className="text-base font-semibold text-gray-900">Prazo para o cliente (dias úteis)</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+          {([
+            ['prazo_simples', 'Produto simples'],
+            ['prazo_complexo', 'Produto complexo'],
+            ['limite_simples', 'Simples: produção até'],
+          ] as const).map(([k, rotulo]) => (
+            <div key={k}>
+              <label htmlFor={`loja-${k}`} className="block text-sm font-medium text-gray-700 mb-1">{rotulo}</label>
+              <Input id={`loja-${k}`} type="number" min="0" step="1" value={prazos[k]} onChange={(e) => setPrazos({ ...prazos, [k]: e.target.value })} />
+            </div>
+          ))}
+          <Button type="button" onClick={salvarPrazos}>Salvar prazos</Button>
+        </div>
+        <p className="text-xs text-gray-500">
+          Opção que o fornecedor produz em até {prazos.limite_simples || '…'} dias sai com o prazo simples; acima disso, com o complexo. Se só a
+          produção já ocupa todo o prazo complexo, a loja mostra "a confirmar". Dá para fixar outro prazo em cada produto.
         </p>
       </section>
 

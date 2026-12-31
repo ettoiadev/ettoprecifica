@@ -21,6 +21,8 @@ export interface LojaProduto {
   url_origem: string | null;
   ordem: number;
   ativo: boolean;
+  /** dias úteis para todas as opções; null = automático, pela produção */
+  prazo_cliente: number | null;
   /** menor preço entre as variações à venda; null = nada à venda */
   preco_min: number | null;
 }
@@ -28,6 +30,10 @@ export interface LojaProduto {
 export interface LojaRegra {
   multiplicador: number;
   acrescimo: number;
+  prazo_simples: number;
+  prazo_complexo: number;
+  /** produção do fornecedor até este nº de dias conta como simples */
+  limite_simples: number;
 }
 
 const PAGINA = 1000; // teto de linhas por resposta do Supabase
@@ -43,7 +49,7 @@ export const lojaService = {
       supabase.from('loja_categorias').select('id, slug, nome, ordem, ativo').order('ordem').order('nome'),
       supabase
         .from('loja_produtos')
-        .select('id, categoria_id, slug, nome, descricao, imagens, url_origem, ordem, ativo')
+        .select('id, categoria_id, slug, nome, descricao, imagens, url_origem, ordem, ativo, prazo_cliente')
         .order('ordem')
         .order('nome'),
       supabase.from('loja_produtos_resumo').select('produto_id, preco_min'),
@@ -64,7 +70,7 @@ export const lojaService = {
     for (let de = 0; ; de += PAGINA) {
       const { data, error } = await supabase
         .from('loja_variacoes_preco')
-        .select('id, produto_id, atributos, quantidade, custo, preco_manual, prazo, imagem, ativo, preco')
+        .select('id, produto_id, atributos, quantidade, custo, preco_manual, prazo, imagem, ativo, preco, prazo_dias')
         .eq('produto_id', produtoId)
         .order('quantidade')
         .order('id')
@@ -76,11 +82,11 @@ export const lojaService = {
   },
 
   async regra(): Promise<LojaRegra> {
-    const { data, error } = await supabase.from('loja_config').select('multiplicador, acrescimo').eq('id', 1).single();
+    const { data, error } = await supabase.from('loja_config').select('multiplicador, acrescimo, prazo_simples, prazo_complexo, limite_simples').eq('id', 1).single();
     if (error) throw error;
     return data as LojaRegra;
   },
-  async salvarRegra(regra: LojaRegra) {
+  async salvarRegra(regra: Partial<LojaRegra>) {
     conferir(await supabase.from('loja_config').update(regra).eq('id', 1).select('id').single());
   },
 
@@ -105,7 +111,7 @@ export const lojaService = {
   },
   async salvarProduto(
     id: string,
-    patch: Partial<Pick<LojaProduto, 'nome' | 'descricao' | 'categoria_id' | 'imagens' | 'ordem' | 'ativo'>>
+    patch: Partial<Pick<LojaProduto, 'nome' | 'descricao' | 'categoria_id' | 'imagens' | 'ordem' | 'ativo' | 'prazo_cliente'>>
   ) {
     conferir(await supabase.from('loja_produtos').update(patch).eq('id', id).select('id').single());
   },
