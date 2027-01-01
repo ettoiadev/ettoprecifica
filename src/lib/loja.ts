@@ -25,6 +25,8 @@ export interface LojaVariacao {
 export const textoPrazo = (dias: number | null): string =>
   dias === null ? 'a confirmar' : `${dias} ${dias === 1 ? 'dia útil' : 'dias úteis'}`;
 
+export const unidades = (n: number): string => `${n.toLocaleString('pt-BR')} ${n === 1 ? 'unidade' : 'unidades'}`;
+
 /** Ordem de leitura dos atributos; o que não estiver aqui vai para o fim. */
 const ORDEM = ['Modelo', 'Material', 'Formato', 'Impressão', 'Enobrecimento', 'Acabamento'];
 const posicao = (n: string) => (ORDEM.indexOf(n) === -1 ? ORDEM.length : ORDEM.indexOf(n));
@@ -73,6 +75,36 @@ export const trocarAtributo = (
 /** Quantidade equivalente ao trocar de combinação: a mesma, ou a mais próxima. */
 export const quantidadeMaisProxima = (qtds: number[], desejada: number): number =>
   qtds.reduce((m, q) => (Math.abs(q - desejada) < Math.abs(m - desejada) ? q : m), qtds[0] ?? 0);
+
+const embaralhar = <T,>(lista: T[]): T[] => {
+  const r = [...lista];
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+};
+
+/**
+ * Vitrine da página inicial: até `porGrupo` opções sorteadas de cada grupo
+ * (categoria), sem repetir foto dentro do grupo, tudo embaralhado. Cada
+ * combinação entra com a quantidade mais barata dela. Só o que está à venda.
+ */
+export const sortearVitrine = <T extends LojaVariacao>(grupos: T[][], porGrupo: number): T[] =>
+  embaralhar(
+    grupos.flatMap((vs) => {
+      const fotos = new Map<string, T>();
+      for (const v of embaralhar(vs.filter((x) => x.ativo && x.preco !== null))) {
+        const foto = v.imagem ?? v.produto_id;
+        if (!fotos.has(foto)) fotos.set(foto, v);
+      }
+      return [...fotos.values()].slice(0, porGrupo).map((s) =>
+        vs
+          .filter((v) => v.ativo && v.preco !== null && v.produto_id === s.produto_id && mesmosAtributos(v.atributos, s.atributos))
+          .reduce((m, v) => ((v.preco ?? 0) < (m.preco ?? 0) ? v : m), s)
+      );
+    })
+  );
 
 /** "1.234,56", "1234,56" e "1234.56" → 1234.56. Vazio ou inválido → null. */
 export const lerDinheiro = (texto: string): number | null => {

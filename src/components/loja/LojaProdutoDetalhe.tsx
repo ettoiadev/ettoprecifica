@@ -12,6 +12,7 @@ import {
   quantidadeMaisProxima,
   textoPrazo,
   trocarAtributo,
+  unidades,
   valoresAtributo,
 } from '../../lib/loja';
 import { OptionChip } from '../calculators/CalcControls';
@@ -19,11 +20,13 @@ import { ParcelamentoBox, useParcelamento } from '../calculators/Parcelamento';
 import { Button } from '../ui/button';
 import LojaImagem from './LojaImagem';
 
-const milhar = (n: number) => n.toLocaleString('pt-BR');
-const unidades = (n: number) => `${milhar(n)} ${n === 1 ? 'unidade' : 'unidades'}`;
-
 /** Ficha do produto: fotos e opções à esquerda, "Orçamento" fixo à direita. */
-const LojaProdutoDetalhe: React.FC<{ produto: LojaProduto; onVoltar: () => void }> = ({ produto, onVoltar }) => {
+const LojaProdutoDetalhe: React.FC<{
+  produto: LojaProduto;
+  /** opção em que a ficha abre; sem ela, a mais barata */
+  opcaoId?: string;
+  onVoltar: () => void;
+}> = ({ produto, opcaoId, onVoltar }) => {
   const [variacoes, setVariacoes] = useState<LojaVariacao[] | null>(null);
   const [erro, setErro] = useState(false);
   const [atributos, setAtributos] = useState<Atributos>({});
@@ -40,8 +43,8 @@ const LojaProdutoDetalhe: React.FC<{ produto: LojaProduto; onVoltar: () => void 
         // sem preço não entra na vitrine: item sem custo não pode ser vendido
         const vs = todas.filter((v) => v.ativo && v.preco !== null);
         setVariacoes(vs);
-        // abre na mais barata, a mesma do "a partir de" do cartão
-        const inicial = vs.reduce<LojaVariacao | null>(
+        // sem opção pedida, abre na mais barata, a mesma do "a partir de" do cartão
+        const inicial = vs.find((v) => v.id === opcaoId) ?? vs.reduce<LojaVariacao | null>(
           (m, v) => (!m || (v.preco ?? 0) < (m.preco ?? 0) ? v : m),
           null
         );
@@ -57,7 +60,7 @@ const LojaProdutoDetalhe: React.FC<{ produto: LojaProduto; onVoltar: () => void 
     return () => {
       vivo = false;
     };
-  }, [produto.id]);
+  }, [produto.id, opcaoId]);
 
   const vs = useMemo(() => variacoes ?? [], [variacoes]);
   const grupos = useMemo(

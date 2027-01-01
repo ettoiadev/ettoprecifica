@@ -31,9 +31,21 @@ const t = L.trocarAtributo(combos, combos[2].atributos, 'Impressão', '4x0');
 confere('trocar cai sempre em combinação que existe', combos.some((c) => L.mesmosAtributos(c.atributos, t)), true);
 confere('quantidade mais próxima', L.quantidadeMaisProxima([1000, 2500, 5000], 2000), 2500);
 
+{
+  const v = (id, imagem, preco, quantidade = 100) => ({ id, produto_id: 'x', atributos: { Foto: imagem }, quantidade, preco, imagem, ativo: true });
+  const grupos = [
+    [...Array(8)].flatMap((_, i) => [v(`a${i}`, `a${i}`, 90, 500), v(`b${i}`, `a${i}`, 50)]),
+    [v('c1', 'c', 70), v('c2', 'c', null), { ...v('c3', 'd', 10), ativo: false }],
+  ];
+  const sorteios = [...Array(30)].map(() => L.sortearVitrine(grupos, 3));
+  confere('vitrine: 3 de um grupo + 1 do outro, sem repetir foto', sorteios.every((s) => s.length === 4 && new Set(s.map((x) => x.imagem)).size === 4), true);
+  confere('vitrine: sempre a mais barata e à venda', sorteios.every((s) => s.every((x) => (x.id[0] === 'b' || x.id === 'c1'))), true);
+  confere('vitrine: o sorteio varia', new Set(sorteios.map((s) => s.map((x) => x.id).join())).size > 1, true);
+}
+
 // ---------------------------------------------------------------- banco falso
 const regra = { id: 1, multiplicador: 2, acrescimo: 10, prazo_simples: 7, prazo_complexo: 15, limite_simples: 4 };
-const cat = (id, nome, ordem) => ({ id, slug: id, nome, ordem, ativo: true });
+const cat = (id, nome, ordem, slug = id) => ({ id, slug, nome, ordem, ativo: true });
 const prod = (id, categoria_id, nome, ordem, imagens, ativo = true) => ({
   id, categoria_id, slug: id, nome, ordem, ativo, imagens, prazo_cliente: null, descricao: 'Descrição', url_origem: 'https://www.givonline.com.br/x',
 });
@@ -43,7 +55,7 @@ const vari = (produto_id, atributos, quantidade, custo, extra = {}) => ({
 });
 const novoBanco = () => ({
   loja_config: [{ ...regra }],
-  loja_categorias: [cat('c1', 'Cartão de Visita', 0), cat('c2', 'Folhetos', 1), cat('c3', 'Vazia', 2)],
+  loja_categorias: [cat('c1', 'Cartão de Visita', 0, 'cartao-de-visita'), cat('c2', 'Folhetos', 1, 'folhetos'), cat('c3', 'Vazia', 2)],
   loja_produtos: [
     prod('p1', 'c1', 'Cartão Couché Brilho', 0, ['/loja/loja-001.webp', '/loja/loja-002.webp']),
     prod('p2', 'c2', 'Folheto Couché', 0, ['/loja/loja-018.webp']),
@@ -127,6 +139,19 @@ console.log('\nloja no computador');
   await menu.waitFor({ timeout: 10000 }).catch(() => {});
   confere('menu lateral visível', await menu.isVisible(), true);
   confere('categoria sem produto não aparece', await menu.getByText('Vazia').count(), 0);
+  const vitrine = p.getByRole('heading', { name: 'Destaques' });
+  await vitrine.waitFor();
+  confere('abre com todas as categorias fechadas', await menu.locator('[aria-expanded="true"]').count(), 0);
+  const destaque = p.getByRole('button', { name: /Folheto Couché.*unidades/ }).first();
+  const anunciado = (await destaque.innerText()).replace(/\s/g, ' ').match(/R\$ [\d.,]+/)[0];
+  await destaque.click();
+  await p.getByTestId('loja-preco').waitFor();
+  confere('destaque abre na opção anunciada', await preco(p), anunciado);
+  await p.getByRole('button', { name: 'Voltar aos produtos' }).click();
+  confere('voltar retorna aos destaques', await vitrine.isVisible(), true);
+  await menu.getByRole('button', { name: 'Folhetos' }).click();
+  await menu.getByRole('button', { name: 'Folhetos' }).click();
+  confere('clicar na categoria aberta fecha', await vitrine.isVisible(), true);
   await menu.getByRole('button', { name: 'Folhetos' }).click();
   confere('submenu abre com o produto', await menu.getByRole('button', { name: 'Folheto Couché' }).isVisible(), true);
   confere('produto desligado não aparece', await p.getByText('Folheto Desligado').count(), 0);
