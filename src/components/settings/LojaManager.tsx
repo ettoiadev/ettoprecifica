@@ -199,7 +199,7 @@ const LojaManager: React.FC = () => {
           <Button type="button" onClick={salvarPrazos}>Salvar prazos</Button>
         </div>
         <p className="text-xs text-gray-500">
-          Opção que o fornecedor produz em até {prazos.limite_simples || '…'} dias sai com o prazo simples; acima disso, com o complexo. Se só a
+          Opção que o fornecedor produz em até {prazos.limite_simples || '…'} dias sai com o prazo simples; acima disso, com o complexo. Verniz localizado sai sempre com o complexo. Se só a
           produção já ocupa todo o prazo complexo, a loja mostra "a confirmar". Dá para fixar outro prazo em cada produto.
         </p>
       </section>
